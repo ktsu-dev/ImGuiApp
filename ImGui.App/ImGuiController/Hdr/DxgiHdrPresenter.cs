@@ -8,7 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Presents an OpenGL window in HDR on Windows: a Direct3D 11 flip swap chain in scRGB on the
@@ -338,9 +338,9 @@ internal sealed unsafe partial class DxgiHdrPresenter : IHdrPresenter
 			return false;
 		}
 
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
-		gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0, TextureTarget.Texture2D, glTexture, 0);
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, framebuffer);
+		gl.FramebufferTexture2D(GLFramebufferTarget.Framebuffer, GLFramebufferAttachment.ColorAttachment0, GLTextureTarget.Texture2D, glTexture, 0);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, 0);
 		return true;
 	}
 

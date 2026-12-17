@@ -22,7 +22,7 @@ internal sealed class OpenGLProvider(IOpenGLFactory factory) : IDisposable
 
 		if (_gl == null)
 		{
-			Silk.NET.OpenGL.GL gl = _factory.CreateGL();
+			Hexa.NET.OpenGL.GL gl = _factory.CreateGL();
 			_gl = new GLWrapper(gl);
 		}
 

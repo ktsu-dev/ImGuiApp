@@ -142,13 +142,13 @@ public class AdvancedCoverageTests
 			Location = 5,
 			Name = "testUniform",
 			Size = 1,
-			Type = Silk.NET.OpenGL.UniformType.Float
+			Type = Hexa.NET.OpenGL.GLUniformType.Float
 		};
 
 		Assert.AreEqual(5, uniformInfo.Location);
 		Assert.AreEqual("testUniform", uniformInfo.Name);
 		Assert.AreEqual(1, uniformInfo.Size);
-		Assert.AreEqual(Silk.NET.OpenGL.UniformType.Float, uniformInfo.Type);
+		Assert.AreEqual(Hexa.NET.OpenGL.GLUniformType.Float, uniformInfo.Type);
 	}
 
 	#endregion

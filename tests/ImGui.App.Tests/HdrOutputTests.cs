@@ -12,7 +12,7 @@ using ktsu.ImGui.App.ImGuiController.Hdr;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// The parts of HDR presentation that hold without a GPU: the encoding half-float textures use, what a

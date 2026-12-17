@@ -14,7 +14,8 @@
 
   <ItemGroup>
     <PackageReference Include="Moq" />
-    <PackageReference Include="Silk.NET.OpenGL" />
+    <PackageReference Include="Hexa.NET.OpenGL.Core" />
+    <PackageReference Include="Hexa.NET.OpenGL4" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\ImGui.App\ImGui.App.csproj" />

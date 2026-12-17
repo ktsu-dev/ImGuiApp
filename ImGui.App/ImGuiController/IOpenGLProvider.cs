@@ -2,7 +2,7 @@
 
 namespace ktsu.ImGui.App.ImGuiController;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Provides an interface for accessing an OpenGL context.

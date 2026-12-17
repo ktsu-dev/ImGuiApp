@@ -14,7 +14,7 @@ using ktsu.ImGui.App.ImGuiController;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Drives <see cref="OpenGLRenderer"/> over a stand-in for OpenGL, with real draw data from an
@@ -109,7 +109,7 @@ public sealed class OpenGLRendererTests
 		gl.Integers[GLEnum.ArrayBufferBinding] = 5;
 		gl.Integers[GLEnum.VertexArrayBinding] = 6;
 		gl.BlendEquationSeparate(GLEnum.FuncSubtract, GLEnum.Max);
-		gl.BlendFuncSeparate(GLEnum.One, GLEnum.Zero, GLEnum.DstColor, GLEnum.SrcColor);
+		gl.BlendFuncSeparate(GLBlendingFactor.One, GLBlendingFactor.Zero, GLBlendingFactor.DstColor, GLBlendingFactor.SrcColor);
 		gl.Enable(GLEnum.CullFace);
 		gl.Enable(GLEnum.DepthTest);
 		gl.Enable(GLEnum.StencilTest);
@@ -236,8 +236,8 @@ public sealed class OpenGLRendererTests
 		CollectionAssert.AreEqual(
 			new List<string>
 			{
-				$"BlendFuncSeparate({GLEnum.SrcAlpha}, {GLEnum.One}, {GLEnum.One}, {GLEnum.One})",
-				$"BlendFuncSeparate({GLEnum.SrcAlpha}, {GLEnum.OneMinusSrcAlpha}, {GLEnum.One}, {GLEnum.OneMinusSrcAlpha})",
+				$"BlendFuncSeparate({GLBlendingFactor.SrcAlpha}, {GLBlendingFactor.One}, {GLBlendingFactor.One}, {GLBlendingFactor.One})",
+				$"BlendFuncSeparate({GLBlendingFactor.SrcAlpha}, {GLBlendingFactor.OneMinusSrcAlpha}, {GLBlendingFactor.One}, {GLBlendingFactor.OneMinusSrcAlpha})",
 			},
 			gl.Calls);
 	}

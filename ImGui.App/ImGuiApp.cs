@@ -18,7 +18,7 @@ using ktsu.ScopedAction;
 using ktsu.Semantics.Paths;
 using ktsu.Semantics.Strings;
 using Silk.NET.Input;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 using Silk.NET.Windowing;
 
 /// <summary>
@@ -655,7 +655,7 @@ public static partial class ImGuiApp
 			return;
 		}
 
-		gl?.Viewport(window.FramebufferSize);
+		gl?.Viewport(0, 0, window.FramebufferSize.X, window.FramebufferSize.Y);
 		CaptureWindowNormalState();
 		UpdateDpiScale();
 		CheckAndHandleContextChange();

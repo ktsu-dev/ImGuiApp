@@ -3,7 +3,7 @@
 namespace ktsu.ImGui.App.Tests;
 
 using ktsu.ImGui.App.ImGuiController;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// A test implementation of IOpenGLProvider that returns a mock GL instance.

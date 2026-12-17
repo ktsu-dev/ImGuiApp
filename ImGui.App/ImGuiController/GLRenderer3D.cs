@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 using ktsu.ImGui.Rendering;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// The OpenGL backend's <see cref="IRenderer3D"/>: offscreen framebuffers and a second shader
@@ -222,12 +222,12 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 			gl.Disable(GLEnum.ScissorTest);
 			gl.ClearColor(color.X, color.Y, color.Z, color.W);
 
-			ClearBufferMask mask = ClearBufferMask.ColorBufferBit;
+			GLClearBufferMask mask = GLClearBufferMask.ColorBufferBit;
 			if (resolved.Depth != 0)
 			{
 				gl.DepthMask(true);
 				gl.ClearDepth(depth);
-				mask |= ClearBufferMask.DepthBufferBit;
+				mask |= GLClearBufferMask.DepthBufferBit;
 			}
 
 			gl.Clear(mask);
@@ -403,7 +403,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 		}
 
 		gl.Enable(GLEnum.CullFace);
-		gl.FrontFace(GLEnum.CW);
+		gl.FrontFace(GLEnum.Cw);
 		gl.CullFace(mode == CullMode.Back ? GLEnum.Back : GLEnum.Front);
 	}
 
@@ -417,7 +417,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 
 		gl.Enable(GLEnum.Blend);
 		gl.BlendEquationSeparate(GLEnum.FuncAdd, GLEnum.FuncAdd);
-		gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+		gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 	}
 
 	/// <summary>
@@ -544,7 +544,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 			gl.CullFace((GLEnum)cullFaceMode);
 			gl.FrontFace((GLEnum)frontFace);
 			gl.BlendEquationSeparate((GLEnum)blendEquationRgb, (GLEnum)blendEquationAlpha);
-			gl.BlendFuncSeparate((GLEnum)blendSrcRgb, (GLEnum)blendDstRgb, (GLEnum)blendSrcAlpha, (GLEnum)blendDstAlpha);
+			gl.BlendFuncSeparate((GLBlendingFactor)blendSrcRgb, (GLBlendingFactor)blendDstRgb, (GLBlendingFactor)blendSrcAlpha, (GLBlendingFactor)blendDstAlpha);
 			SetCapability(gl, GLEnum.DepthTest, depthTest);
 			SetCapability(gl, GLEnum.CullFace, cullFace);
 			SetCapability(gl, GLEnum.Blend, blend);

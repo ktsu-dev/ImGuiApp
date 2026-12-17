@@ -3,7 +3,7 @@
 namespace ktsu.ImGui.App.ImGuiController;
 
 using Silk.NET.Maths;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 using Color = System.Drawing.Color;
 
 /// <summary>
@@ -22,39 +22,40 @@ internal sealed class GLWrapper(GL gl) : IGL
 	public void GetInteger(GLEnum pname, out int data)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.GetInteger(pname, out data);
+		UnderlyingGL.GetIntegerv((GLGetPName)pname, out data);
 	}
 
 	/// <inheritdoc/>
 	public float GetFloat(GLEnum pname)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		return UnderlyingGL.GetFloat(pname);
+		UnderlyingGL.GetFloatv((GLGetPName)pname, out float data);
+		return data;
 	}
 
 	/// <inheritdoc/>
 	public void Enable(GLEnum cap)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.Enable(cap);
+		UnderlyingGL.Enable((GLEnableCap)cap);
 	}
 
 	/// <inheritdoc/>
 	public void Disable(GLEnum cap)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.Disable(cap);
+		UnderlyingGL.Disable((GLEnableCap)cap);
 	}
 
 	/// <inheritdoc/>
 	public void BlendEquation(GLEnum mode)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.BlendEquation(mode);
+		UnderlyingGL.BlendEquation((GLBlendEquationModeEXT)mode);
 	}
 
 	/// <inheritdoc/>
-	public void BlendFuncSeparate(GLEnum srcRGB, GLEnum dstRGB, GLEnum srcAlpha, GLEnum dstAlpha)
+	public void BlendFuncSeparate(GLBlendingFactor srcRGB, GLBlendingFactor dstRGB, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		UnderlyingGL.BlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
@@ -64,7 +65,7 @@ internal sealed class GLWrapper(GL gl) : IGL
 	public void Viewport(Vector2D<int> size)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.Viewport(size);
+		UnderlyingGL.Viewport(0, 0, size.X, size.Y);
 	}
 
 	/// <inheritdoc/>
@@ -78,14 +79,14 @@ internal sealed class GLWrapper(GL gl) : IGL
 	public void Clear(uint mask)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.Clear(mask);
+		UnderlyingGL.Clear((GLClearBufferMask)mask);
 	}
 
 	/// <inheritdoc/>
 	public void BindTexture(GLEnum target, uint texture)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.BindTexture(target, texture);
+		UnderlyingGL.BindTexture((GLTextureTarget)target, texture);
 	}
 
 	/// <inheritdoc/>
@@ -106,14 +107,14 @@ internal sealed class GLWrapper(GL gl) : IGL
 	public void TexParameter(GLEnum target, GLEnum pname, int param)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.TexParameter(target, pname, param);
+		UnderlyingGL.TexParameteri((GLTextureTarget)target, (GLTextureParameterName)pname, param);
 	}
 
 	/// <inheritdoc/>
 	public void PixelStore(GLEnum pname, int param)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.PixelStore(pname, param);
+		UnderlyingGL.PixelStorei((GLPixelStoreParameter)pname, param);
 	}
 
 	/// <inheritdoc/>
@@ -128,7 +129,7 @@ internal sealed class GLWrapper(GL gl) : IGL
 	public unsafe void TexImage2D(GLEnum target, int level, int internalformat, uint width, uint height, int border, GLEnum format, GLEnum type, void* pixels)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.TexImage2D(target, level, internalformat, width, height, border, format, type, pixels);
+		UnderlyingGL.TexImage2D((GLTextureTarget)target, level, (GLInternalFormat)internalformat, (int)width, (int)height, border, (GLPixelFormat)format, (GLPixelType)type, pixels);
 	}
 
 	/// <inheritdoc/>
@@ -136,7 +137,7 @@ internal sealed class GLWrapper(GL gl) : IGL
 	public unsafe void TexSubImage2D(GLEnum target, int level, int xoffset, int yoffset, uint width, uint height, GLEnum format, GLEnum type, void* pixels)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		UnderlyingGL.TexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
+		UnderlyingGL.TexSubImage2D((GLTextureTarget)target, level, xoffset, yoffset, (int)width, (int)height, (GLPixelFormat)format, (GLPixelType)type, pixels);
 	}
 
 	/// <inheritdoc/>
