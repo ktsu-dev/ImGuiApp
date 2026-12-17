@@ -278,27 +278,26 @@ public sealed class VolumeRay
 	{
 		enter = 0f;
 		exit = 1f;
-		for (int axis = 0; axis < 3; axis++)
+		return ClipAxis(origin.X, direction.X, ref enter, ref exit)
+			&& ClipAxis(origin.Y, direction.Y, ref enter, ref exit)
+			&& ClipAxis(origin.Z, direction.Z, ref enter, ref exit)
+			&& exit > enter;
+	}
+
+	/// <summary>Narrows <paramref name="enter"/> and <paramref name="exit"/> to the slab [0, 1] on one axis.</summary>
+	/// <returns><see langword="false"/> if a ray parallel to the slab lies outside it.</returns>
+	private static bool ClipAxis(float o, float d, ref float enter, ref float exit)
+	{
+		if (MathF.Abs(d) < 1e-12f)
 		{
-			float o = axis == 0 ? origin.X : axis == 1 ? origin.Y : origin.Z;
-			float d = axis == 0 ? direction.X : axis == 1 ? direction.Y : direction.Z;
-			if (MathF.Abs(d) < 1e-12f)
-			{
-				if (o is < 0f or > 1f)
-				{
-					return false;
-				}
-
-				continue;
-			}
-
-			float t0 = -o / d;
-			float t1 = (1f - o) / d;
-			enter = MathF.Max(enter, MathF.Min(t0, t1));
-			exit = MathF.Min(exit, MathF.Max(t0, t1));
+			return o is >= 0f and <= 1f;
 		}
 
-		return exit > enter;
+		float t0 = -o / d;
+		float t1 = (1f - o) / d;
+		enter = MathF.Max(enter, MathF.Min(t0, t1));
+		exit = MathF.Min(exit, MathF.Max(t0, t1));
+		return true;
 	}
 
 	private Vector3 Unproject(Vector4 clip)

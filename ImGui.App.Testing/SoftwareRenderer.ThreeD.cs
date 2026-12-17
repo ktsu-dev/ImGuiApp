@@ -33,11 +33,6 @@ public sealed partial class SoftwareRenderer : IRenderer3D
 	public nint CreateRenderTarget(int width, int height, bool depth) =>
 		CreateRenderTarget(width, height, depth, RenderTargetFormat.Rgba8);
 
-	/// <summary>Whether this renderer can create targets in a format: it can create both.</summary>
-	/// <param name="format">The format.</param>
-	/// <returns><see langword="true"/> for every <see cref="RenderTargetFormat"/>.</returns>
-	public bool SupportsFormat(RenderTargetFormat format) => format is RenderTargetFormat.Rgba8 or RenderTargetFormat.Rgba16F;
-
 	/// <summary>Creates an offscreen target with a colour attachment in the given format.</summary>
 	/// <param name="width">Width in pixels.</param>
 	/// <param name="height">Height in pixels.</param>
@@ -59,18 +54,23 @@ public sealed partial class SoftwareRenderer : IRenderer3D
 
 		nint handle = nextId++;
 		nint textureId = nextId++;
-		RenderTarget3D target = new(width, height, depth, textureId, format);
+		RenderTarget3D created = new(width, height, depth, textureId, format);
 
-		targets[handle] = target;
+		targets[handle] = created;
 		targetTextureIds.Add(textureId);
 
 		// Registered in the same table the 2D path samples from, and holding the target's own
 		// bitmap rather than a copy of it, so a draw into the target is visible to the next
 		// ImGui.Image of it with nothing to flush in between.
-		textures[textureId] = new TextureSource(target.Color);
+		textures[textureId] = new TextureSource(created.Color);
 
 		return handle;
 	}
+
+	/// <summary>Whether this renderer can create targets in a format: it can create both.</summary>
+	/// <param name="format">The format.</param>
+	/// <returns><see langword="true"/> for every <see cref="RenderTargetFormat"/>.</returns>
+	public bool SupportsFormat(RenderTargetFormat format) => format is RenderTargetFormat.Rgba8 or RenderTargetFormat.Rgba16F;
 
 	/// <summary>Resizes a target, discarding its contents.</summary>
 	/// <param name="target">A handle from <see cref="CreateRenderTarget(int, int, bool)"/>.</param>

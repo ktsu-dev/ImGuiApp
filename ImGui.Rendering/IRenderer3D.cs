@@ -134,7 +134,7 @@ public readonly record struct ToneMap3D(float Exposure, float Power, ToneCurve C
 	public float Channel(float value)
 	{
 		float exposed = MathF.Max(value, 0f) * Exposure;
-		if (Power != 1f && exposed > 0f)
+		if (MathF.Abs(Power - 1f) > float.Epsilon && exposed > 0f)
 		{
 			exposed = MathF.Pow(exposed, Power);
 		}
@@ -399,6 +399,18 @@ public interface IRenderer3D
 	/// <returns>An opaque handle, released with <see cref="DeleteRenderTarget"/>.</returns>
 	public nint CreateRenderTarget(int width, int height, bool depth);
 
+	/// <summary>Creates an offscreen target with a colour attachment in the given format.</summary>
+	/// <param name="width">Width in pixels. Must be positive.</param>
+	/// <param name="height">Height in pixels. Must be positive.</param>
+	/// <param name="depth">Whether to attach a depth buffer.</param>
+	/// <param name="format">The colour attachment's format. <see cref="ResizeRenderTarget"/> keeps it.</param>
+	/// <returns>An opaque handle, released with <see cref="DeleteRenderTarget"/>.</returns>
+	/// <exception cref="NotSupportedException">The renderer does not support <paramref name="format"/>; see <see cref="SupportsFormat"/>.</exception>
+	public nint CreateRenderTarget(int width, int height, bool depth, RenderTargetFormat format) =>
+		format == RenderTargetFormat.Rgba8
+			? CreateRenderTarget(width, height, depth)
+			: throw new NotSupportedException($"This renderer has no {format} render targets.");
+
 	/// <summary>Resizes an existing target, discarding its contents.</summary>
 	/// <param name="target">A handle from <see cref="CreateRenderTarget(int, int, bool)"/>.</param>
 	/// <param name="width">New width in pixels. Must be positive.</param>
@@ -447,18 +459,6 @@ public interface IRenderer3D
 	/// <returns><see langword="true"/> if <see cref="CreateRenderTarget(int, int, bool, RenderTargetFormat)"/> accepts it.</returns>
 	/// <remarks>The default answers only for <see cref="RenderTargetFormat.Rgba8"/>, which every renderer supports.</remarks>
 	public bool SupportsFormat(RenderTargetFormat format) => format == RenderTargetFormat.Rgba8;
-
-	/// <summary>Creates an offscreen target with a colour attachment in the given format.</summary>
-	/// <param name="width">Width in pixels. Must be positive.</param>
-	/// <param name="height">Height in pixels. Must be positive.</param>
-	/// <param name="depth">Whether to attach a depth buffer.</param>
-	/// <param name="format">The colour attachment's format. <see cref="ResizeRenderTarget"/> keeps it.</param>
-	/// <returns>An opaque handle, released with <see cref="DeleteRenderTarget"/>.</returns>
-	/// <exception cref="NotSupportedException">The renderer does not support <paramref name="format"/>; see <see cref="SupportsFormat"/>.</exception>
-	public nint CreateRenderTarget(int width, int height, bool depth, RenderTargetFormat format) =>
-		format == RenderTargetFormat.Rgba8
-			? CreateRenderTarget(width, height, depth)
-			: throw new NotSupportedException($"This renderer has no {format} render targets.");
 
 	/// <summary>
 	/// Draws <paramref name="source"/> into <paramref name="destination"/> through a tone map, replacing

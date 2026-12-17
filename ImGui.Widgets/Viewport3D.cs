@@ -240,21 +240,7 @@ public static partial class ImGuiWidgets
 
 			if (entry is not null && ReferenceEquals(entry.Owner, renderer))
 			{
-				if (entry.Width != width || entry.Height != height)
-				{
-					if (!renderer.ResizeRenderTarget(entry.Handle, width, height))
-					{
-						entry.Handle = renderer.CreateRenderTarget(width, height, depth: true, format);
-					}
-
-					if (entry.Display != 0 && !renderer.ResizeRenderTarget(entry.Display, width, height))
-					{
-						entry.Display = renderer.CreateRenderTarget(width, height, depth: false);
-					}
-
-					entry.Width = width;
-					entry.Height = height;
-				}
+				Resize(entry, renderer, width, height, format);
 			}
 			else
 			{
@@ -270,6 +256,28 @@ public static partial class ImGuiWidgets
 
 			entry.LastFrame = frame;
 			return entry;
+		}
+
+		/// <summary>Resizes an entry's targets to a new bucket, recreating any the renderer will not resize.</summary>
+		private static void Resize(Entry entry, IRenderer3D renderer, int width, int height, RenderTargetFormat format)
+		{
+			if (entry.Width == width && entry.Height == height)
+			{
+				return;
+			}
+
+			if (!renderer.ResizeRenderTarget(entry.Handle, width, height))
+			{
+				entry.Handle = renderer.CreateRenderTarget(width, height, depth: true, format);
+			}
+
+			if (entry.Display != 0 && !renderer.ResizeRenderTarget(entry.Display, width, height))
+			{
+				entry.Display = renderer.CreateRenderTarget(width, height, depth: false);
+			}
+
+			entry.Width = width;
+			entry.Height = height;
 		}
 
 		/// <summary>Deletes an entry's targets through the renderer that made them.</summary>
@@ -311,9 +319,9 @@ public static partial class ImGuiWidgets
 			{
 				Entry entry = Entries[id];
 				Entries.Remove(id);
-				if (ReferenceEquals(entry.Owner, renderer))
+				if (renderer is not null && ReferenceEquals(entry.Owner, renderer))
 				{
-					Release(entry, renderer!);
+					Release(entry, renderer);
 				}
 			}
 		}

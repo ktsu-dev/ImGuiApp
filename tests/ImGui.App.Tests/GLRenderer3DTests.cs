@@ -229,7 +229,7 @@ public sealed class GLRenderer3DTests
 		renderer.Draw(target, Triangle, TriangleIndices, new DrawState3D { Blend = BlendMode.Additive });
 
 		FakeGL3D.DrawRecord draw = gl.Draws.Single();
-		Assert.IsTrue(draw.Enabled.Contains(GLEnum.Blend));
+		Assert.Contains(GLEnum.Blend, draw.Enabled);
 		Assert.AreEqual(GLEnum.SrcAlpha, draw.BlendSrcRgb);
 		Assert.AreEqual(GLEnum.One, draw.BlendDstRgb, "Additive keeps the whole destination.");
 	}
@@ -244,7 +244,7 @@ public sealed class GLRenderer3DTests
 		renderer.Draw(target, Triangle, TriangleIndices, new DrawState3D { Blend = BlendMode.Premultiplied });
 
 		FakeGL3D.DrawRecord draw = gl.Draws.Single();
-		Assert.IsTrue(draw.Enabled.Contains(GLEnum.Blend));
+		Assert.Contains(GLEnum.Blend, draw.Enabled);
 		Assert.AreEqual(GLEnum.One, draw.BlendSrcRgb, "The source is already weighted.");
 		Assert.AreEqual(GLEnum.OneMinusSrcAlpha, draw.BlendDstRgb);
 	}
@@ -265,9 +265,9 @@ public sealed class GLRenderer3DTests
 		Assert.AreEqual((int)FakeGL3D.FirstFramebuffer + 1, draw.Framebuffer, "It draws into the destination's framebuffer.");
 		Assert.AreEqual((int)hdr, draw.Texture, "It samples the source's colour texture.");
 		Assert.AreEqual("0,0,32,24", draw.Viewport);
-		Assert.IsFalse(draw.Enabled.Contains(GLEnum.Blend), "The destination is replaced, not blended into.");
-		Assert.IsFalse(draw.Enabled.Contains(GLEnum.DepthTest));
-		Assert.IsFalse(draw.Enabled.Contains(GLEnum.ScissorTest));
+		Assert.DoesNotContain(GLEnum.Blend, draw.Enabled, "The destination is replaced, not blended into.");
+		Assert.DoesNotContain(GLEnum.DepthTest, draw.Enabled);
+		Assert.DoesNotContain(GLEnum.ScissorTest, draw.Enabled);
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), 0.5f);
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), 0.8f);
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), (int)ToneCurve.Exponential);
@@ -444,7 +444,7 @@ public sealed class GLRenderer3DTests
 		Assert.AreEqual((int)volume, draw.Texture3D, "The volume is bound as a 3D texture.");
 		Assert.AreEqual("0,0,32,24", draw.Viewport);
 		Assert.AreEqual(GLEnum.One, draw.BlendDstRgb, "Additive keeps the whole destination.");
-		Assert.IsFalse(draw.Enabled.Contains(GLEnum.DepthTest));
+		Assert.DoesNotContain(GLEnum.DepthTest, draw.Enabled);
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), new Vector4(0.5f, 0.25f, 0.125f, 1f));
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), new Vector3(4, 4, 4));
 	}
@@ -611,13 +611,13 @@ public sealed class GLRenderer3DTests
 		Assert.AreEqual(3, draw.Count);
 		Assert.AreEqual((int)FakeGL3D.FirstFramebuffer, draw.Framebuffer);
 		Assert.AreEqual("0,0,32,24", draw.Viewport, "The viewport has to be the target's, not the window's.");
-		Assert.IsTrue(draw.Enabled.Contains(GLEnum.DepthTest));
+		Assert.Contains(GLEnum.DepthTest, draw.Enabled);
 		Assert.IsFalse(draw.DepthWrite, "DepthMode.Test tests without writing.");
-		Assert.IsTrue(draw.Enabled.Contains(GLEnum.CullFace));
+		Assert.Contains(GLEnum.CullFace, draw.Enabled);
 		Assert.AreEqual(GLEnum.CW, draw.FrontFace, "The shader flips y, which flips the winding that counts as front.");
 		Assert.AreEqual(GLEnum.Back, draw.CullFaceMode);
-		Assert.IsFalse(draw.Enabled.Contains(GLEnum.Blend));
-		Assert.IsFalse(draw.Enabled.Contains(GLEnum.ScissorTest), "The frame's scissor rectangle has nothing to do with the target.");
+		Assert.DoesNotContain(GLEnum.Blend, draw.Enabled);
+		Assert.DoesNotContain(GLEnum.ScissorTest, draw.Enabled, "The frame's scissor rectangle has nothing to do with the target.");
 	}
 
 	[TestMethod]
@@ -629,7 +629,7 @@ public sealed class GLRenderer3DTests
 
 		renderer.Draw(target, Triangle, TriangleIndices, new DrawState3D { Depth = DepthMode.TestAndWrite });
 
-		Assert.IsFalse(gl.Draws.Single().Enabled.Contains(GLEnum.DepthTest));
+		Assert.DoesNotContain(GLEnum.DepthTest, gl.Draws.Single().Enabled);
 	}
 
 	[TestMethod]

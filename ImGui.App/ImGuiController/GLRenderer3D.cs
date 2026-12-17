@@ -416,9 +416,6 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 		CreateRenderTarget(width, height, depth, RenderTargetFormat.Rgba8);
 
 	/// <inheritdoc />
-	public bool SupportsFormat(RenderTargetFormat format) => format is RenderTargetFormat.Rgba8 or RenderTargetFormat.Rgba16F;
-
-	/// <inheritdoc />
 	/// <exception cref="NotSupportedException">The format is not one this renderer knows.</exception>
 	public nint CreateRenderTarget(int width, int height, bool depth, RenderTargetFormat format)
 	{
@@ -473,6 +470,9 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 		targets[(nint)color] = created;
 		return (nint)color;
 	}
+
+	/// <inheritdoc />
+	public bool SupportsFormat(RenderTargetFormat format) => format is RenderTargetFormat.Rgba8 or RenderTargetFormat.Rgba16F;
 
 	/// <inheritdoc />
 	public bool ResizeRenderTarget(nint target, int width, int height)

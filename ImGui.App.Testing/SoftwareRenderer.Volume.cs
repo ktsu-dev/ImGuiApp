@@ -92,14 +92,14 @@ public sealed partial class SoftwareRenderer
 
 		RasterizeDeferredDrawData();
 
-		int width = resolved.Color.Width;
-		int height = resolved.Color.Height;
+		int targetWidth = resolved.Color.Width;
+		int targetHeight = resolved.Color.Height;
 		VolumeRay ray = VolumeRay.Create(state);
-		for (int y = 0; y < height; y++)
+		for (int y = 0; y < targetHeight; y++)
 		{
-			for (int x = 0; x < width; x++)
+			for (int x = 0; x < targetWidth; x++)
 			{
-				VolumeIntegral integral = ray.Integrate(x, y, width, height, data.Sample, detail, data.Width, data.Height, data.Depth);
+				VolumeIntegral integral = ray.Integrate(x, y, targetWidth, targetHeight, data.Sample, detail, data.Width, data.Height, data.Depth);
 				Vector4 output = integral.Output(state);
 				if (output.X <= 0f && output.Y <= 0f && output.Z <= 0f && (state.Blend == BlendMode.Additive || output.W <= 0f))
 				{

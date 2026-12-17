@@ -134,6 +134,10 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 	public nint CreateRenderTarget(int width, int height, bool depth) => _renderer3D.CreateRenderTarget(width, height, depth);
 
 	/// <inheritdoc />
+	public nint CreateRenderTarget(int width, int height, bool depth, RenderTargetFormat format) =>
+		_renderer3D.CreateRenderTarget(width, height, depth, format);
+
+	/// <inheritdoc />
 	public bool ResizeRenderTarget(nint target, int width, int height) => _renderer3D.ResizeRenderTarget(target, width, height);
 
 	/// <inheritdoc />
@@ -154,10 +158,6 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 
 	/// <inheritdoc />
 	public bool SupportsFormat(RenderTargetFormat format) => _renderer3D.SupportsFormat(format);
-
-	/// <inheritdoc />
-	public nint CreateRenderTarget(int width, int height, bool depth, RenderTargetFormat format) =>
-		_renderer3D.CreateRenderTarget(width, height, depth, format);
 
 	/// <inheritdoc />
 	public void ToneMap(nint source, nint destination, in ToneMap3D toneMap) => _renderer3D.ToneMap(source, destination, toneMap);
