@@ -3,7 +3,7 @@
 namespace ktsu.ImGui.App.ImGuiController;
 
 using Hexa.NET.OpenGL;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Implementation of <see cref="IOpenGLFactory"/> that creates OpenGL contexts from a window.

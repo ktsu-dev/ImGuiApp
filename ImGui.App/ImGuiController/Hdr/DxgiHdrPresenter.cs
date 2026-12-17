@@ -29,7 +29,7 @@ using Hexa.NET.OpenGL;
 /// fails and the window presents in SDR as before.
 /// </para>
 /// <para>
-/// COM is called through each interface's function table by index, which keeps Silk.NET's 12 MB of
+/// COM is called through each interface's function table by index, which keeps a 12 MB set of
 /// Direct3D bindings out of every application. The indices were checked against those bindings.
 /// </para>
 /// </remarks>

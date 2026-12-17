@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using ktsu.Invoker;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Tests for changing the window title while the application runs, and for cancelling a close.
@@ -214,22 +214,22 @@ public sealed class WindowTitleAndClosingTests
 	[TestMethod]
 	public void RestoreAndFocusRestoresAMinimizedWindowAndFocusesIt()
 	{
-		mockWindow.SetupProperty(w => w.WindowState, WindowState.Minimized);
+		mockWindow.SetupProperty(w => w.WindowState, WindowLayoutState.Minimized);
 
 		ImGuiApp.RestoreAndFocus();
 
-		Assert.AreEqual(WindowState.Normal, mockWindow.Object.WindowState, "A minimized window was left minimized.");
+		Assert.AreEqual(WindowLayoutState.Normal, mockWindow.Object.WindowState, "A minimized window was left minimized.");
 		mockWindow.Verify(w => w.Focus(), Times.Once());
 	}
 
 	[TestMethod]
 	public void RestoreAndFocusLeavesAMaximizedWindowMaximized()
 	{
-		mockWindow.SetupProperty(w => w.WindowState, WindowState.Maximized);
+		mockWindow.SetupProperty(w => w.WindowState, WindowLayoutState.Maximized);
 
 		ImGuiApp.RestoreAndFocus();
 
-		Assert.AreEqual(WindowState.Maximized, mockWindow.Object.WindowState);
+		Assert.AreEqual(WindowLayoutState.Maximized, mockWindow.Object.WindowState);
 		mockWindow.Verify(w => w.Focus(), Times.Once());
 	}
 
@@ -247,12 +247,12 @@ public sealed class WindowTitleAndClosingTests
 	public void ShowWithoutAWin32HandleRestoresAndFocusesThroughTheWindowingBackend()
 	{
 		// The stand-in window has no native handle, which is what Linux and macOS look like.
-		mockWindow.SetupProperty(w => w.WindowState, WindowState.Minimized);
+		mockWindow.SetupProperty(w => w.WindowState, WindowLayoutState.Minimized);
 
 		ImGuiApp.Show();
 		PumpInvoker();
 
-		Assert.AreEqual(WindowState.Normal, mockWindow.Object.WindowState, "Show left the window minimized.");
+		Assert.AreEqual(WindowLayoutState.Normal, mockWindow.Object.WindowState, "Show left the window minimized.");
 		mockWindow.Verify(w => w.Focus(), Times.Once());
 	}
 

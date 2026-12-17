@@ -17,7 +17,7 @@ public class PublicSurfaceTests
 		BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
 	[TestMethod]
-	public void PublicSurface_NamesNoSilkNetType()
+	public void PublicSurface_NamesNoWindowingLibraryType()
 	{
 		List<string> leaks = [];
 
@@ -26,16 +26,7 @@ public class PublicSurfaceTests
 			leaks.AddRange(LeaksOf(type));
 		}
 
-		Assert.AreEqual(0, leaks.Count, "Public members that name a Silk.NET type:" + Environment.NewLine + string.Join(Environment.NewLine, leaks));
-	}
-
-	[TestMethod]
-	public void WindowLayoutState_RoundTripsThroughTheWindowingLibrary()
-	{
-		foreach (WindowLayoutState state in Enum.GetValues<WindowLayoutState>())
-		{
-			Assert.AreEqual(state, state.ToWindowState().ToLayoutState(), $"{state} did not survive the round trip");
-		}
+		Assert.AreEqual(0, leaks.Count, "Public members that name a windowing library type:" + Environment.NewLine + string.Join(Environment.NewLine, leaks));
 	}
 
 	[TestMethod]
@@ -48,19 +39,19 @@ public class PublicSurfaceTests
 
 	private static IEnumerable<string> LeaksOf(Type type)
 	{
-		if (type.BaseType is { } baseType && IsSilk(baseType))
+		if (type.BaseType is { } baseType && IsWindowingLibrary(baseType))
 		{
 			yield return $"{type.FullName} : {baseType.FullName}";
 		}
 
-		foreach (Type implemented in type.GetInterfaces().Where(IsSilk))
+		foreach (Type implemented in type.GetInterfaces().Where(IsWindowingLibrary))
 		{
 			yield return $"{type.FullName} : {implemented.FullName}";
 		}
 
 		foreach (MemberInfo member in type.GetMembers(VisibleMembers).Where(IsVisibleOutsideAssembly))
 		{
-			foreach (Type named in TypesNamedBy(member).Where(IsSilk))
+			foreach (Type named in TypesNamedBy(member).Where(IsWindowingLibrary))
 			{
 				yield return $"{type.FullName}.{member.Name} -> {named.FullName}";
 			}
@@ -86,18 +77,21 @@ public class PublicSurfaceTests
 		_ => [],
 	};
 
-	private static bool IsSilk(Type type)
+	private static bool IsWindowingLibrary(Type type)
 	{
 		if (type.HasElementType && type.GetElementType() is { } element)
 		{
-			return IsSilk(element);
+			return IsWindowingLibrary(element);
 		}
 
-		if (type.IsGenericType && type.GetGenericArguments().Any(IsSilk))
+		if (type.IsGenericType && type.GetGenericArguments().Any(IsWindowingLibrary))
 		{
 			return true;
 		}
 
-		return type.Namespace?.StartsWith("Silk.NET", StringComparison.Ordinal) ?? false;
+		// SDL3 is the windowing library now. Silk.NET, the one before it, stays on the list so it
+		// can't come back into the public surface unnoticed.
+		string? ns = type.Namespace;
+		return ns is not null && (ns.StartsWith("Hexa.NET.SDL", StringComparison.Ordinal) || ns.StartsWith("Silk.NET", StringComparison.Ordinal));
 	}
 }

@@ -5,8 +5,7 @@ namespace ktsu.ImGui.App.Tests;
 using System.Runtime.InteropServices;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Input;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Tests for what happens after the blocking run loop returns. A window that closes cleanly has to
@@ -80,7 +79,7 @@ public sealed class WindowTeardownTests
 		// A consumer's OnRender/OnUpdate callback runs inside the frame action the window drives, so
 		// a throw from there surfaces as a throw out of Run() — nothing raises Closing on the way.
 		InvalidOperationException fromTheRenderCallback = new("OnRender threw");
-		mockWindow.Setup(w => w.Run(It.IsAny<Action>())).Throws(fromTheRenderCallback);
+		mockWindow.Setup(w => w.Run()).Throws(fromTheRenderCallback);
 
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.inputContext = mockInput.Object;
