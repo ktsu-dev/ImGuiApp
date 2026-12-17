@@ -1,6 +1,9 @@
-## v3.80.1-pre.1 (prerelease)
+## v3.81.0 (minor)
 
 Changes since v3.80.0:
 
-- Bump MSTest.Sdk from 4.5.2 to 4.5.3 (#756) (dependabot[bot])
+- Pin System.Text.Json to 10.0.16 and enable transitive pinning (#777) (matt-edmondson)
+- Make Monsoon's begin/end pairs scoped actions (Claude)
+- Address code quality findings in Monsoon (Claude)
+- [minor] Add ktsu.ImGui.Monsoon, a neon-noir theme and widget library (Claude)
 
