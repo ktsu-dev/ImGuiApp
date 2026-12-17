@@ -90,6 +90,12 @@ CommonMark markdown renderer built on Markdig, with pipe tables, task lists, and
 
 A phosphor-terminal look inspired by the ship computers of late-70s science fiction: green and amber themes, a CRT overlay with scanlines, vignette and optional flicker, glowing text, readouts, status lights, segment bars, alert banners, an oscilloscope, a radar sweep, a perspective grid, titled frames and a terminal that types its output. An original homage with no bundled fonts or artwork.
 
+### ImGui.Bulkhead - Starship Console Theme
+
+[![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Bulkhead?label=ktsu.ImGui.Bulkhead&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Bulkhead)
+
+An LCARS-inspired look for Dear ImGui: a black-backed theme with warm pastel accents, and widgets drawn from end caps, elbows, pill buttons, segmented gauges and framed panels. See [its README](ImGui.Bulkhead/README.md).
+
 ### SyntaxHighlighting - Tokenizing (UI-Agnostic)
 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.SyntaxHighlighting?label=ktsu.SyntaxHighlighting&logo=nuget)](https://nuget.org/packages/ktsu.SyntaxHighlighting)
