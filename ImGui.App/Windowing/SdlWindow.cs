@@ -257,6 +257,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	public event Action<string[]>? FileDrop;
 
 	/// <inheritdoc/>
+	[ExcludeFromCodeCoverage(Justification = "Runs a live SDL window and OpenGL context, which unit tests do not have. Each event it pumps goes through HandleEvent, which is tested.")]
 	public void Run()
 	{
 		ObjectDisposedException.ThrowIf(disposed, this);
@@ -306,6 +307,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	}
 
 	/// <inheritdoc/>
+	[ExcludeFromCodeCoverage(Justification = "Raises a live SDL window, which unit tests do not have.")]
 	public void Focus()
 	{
 		if (!Handle.IsNull)
@@ -347,6 +349,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	/// <summary>The SDL cursor for a system shape, created the first time it is asked for.</summary>
 	/// <param name="cursor">The shape.</param>
 	/// <returns>The cursor, or null if SDL has none.</returns>
+	[ExcludeFromCodeCoverage(Justification = "Creates native SDL cursors, which need a display.")]
 	internal SDLCursorPtr SystemCursor(SDLSystemCursor cursor)
 	{
 		if (!systemCursors.TryGetValue(cursor, out SDLCursorPtr handle))
@@ -397,6 +400,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		}
 	}
 
+	[ExcludeFromCodeCoverage(Justification = "Creates the native window and OpenGL context, which need a display and a GPU driver.")]
 	private void Create()
 	{
 		// A click on an unfocused window reaches it rather than only focusing it, as it did before.
@@ -462,6 +466,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		SDL.StartTextInput(Handle);
 	}
 
+	[ExcludeFromCodeCoverage(Justification = "Changes a live SDL window, which unit tests do not have.")]
 	private void ApplyState(WindowLayoutState state)
 	{
 		switch (state)
@@ -484,6 +489,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		}
 	}
 
+	[ExcludeFromCodeCoverage(Justification = "Hands pixels to a live SDL window, which unit tests do not have.")]
 	private void ApplyIcons(IReadOnlyList<RawImage> icons)
 	{
 		RawImage[] bySize = [.. icons.Where(icon => icon.Width > 0 && icon.Height > 0 && icon.Pixels.Length >= icon.Width * icon.Height * 4).OrderByDescending(icon => icon.Width * icon.Height)];
@@ -534,6 +540,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		Closing?.Invoke();
 	}
 
+	[ExcludeFromCodeCoverage(Justification = "Reads SDL's native event queue. What it does with each event is HandleEvent, which is tested.")]
 	private void PumpEvents()
 	{
 		SDLEvent sdlEvent = default;
@@ -543,8 +550,10 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		}
 	}
 
+	/// <summary>Acts on one event from SDL's queue: window events here, input events through the input context.</summary>
+	/// <param name="sdlEvent">The event.</param>
 	[SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "SDL raises many events the window has no use for.")]
-	private void HandleEvent(in SDLEvent sdlEvent)
+	internal void HandleEvent(in SDLEvent sdlEvent)
 	{
 		switch ((SDLEventType)sdlEvent.Type)
 		{
@@ -593,6 +602,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		}
 	}
 
+	[ExcludeFromCodeCoverage(Justification = "Reads a live SDL window's properties, which unit tests do not have.")]
 	private nint NativePointer(string property)
 	{
 		if (Handle.IsNull)
@@ -609,6 +619,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 /// A display SDL knows about.
 /// </summary>
 /// <param name="displayId">SDL's id for the display.</param>
+[ExcludeFromCodeCoverage(Justification = "Asks SDL about a connected display, which the test hosts do not have.")]
 internal sealed class SdlMonitor(uint displayId) : IMonitor
 {
 	/// <summary>Gets SDL's id for the display.</summary>

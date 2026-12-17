@@ -33,6 +33,7 @@ public enum TextureCoordinate
 	R = (int)GLTextureParameterName.WrapR
 }
 
+[ExcludeFromCodeCoverage(Justification = "Creates and fills a texture on a live OpenGL context, which unit tests do not have. Only GLRendererWrapper, which is excluded for the same reason, creates one.")]
 internal sealed class Texture : IDisposable
 {
 	public const GLSizedInternalFormat Srgb8Alpha8 = (GLSizedInternalFormat)GLEnum.Srgb8Alpha8;

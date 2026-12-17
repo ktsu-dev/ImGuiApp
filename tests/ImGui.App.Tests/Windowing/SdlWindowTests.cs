@@ -1,0 +1,231 @@
+// Copyright (c) 2023-2026 ktsu-dev contributors
+
+namespace ktsu.ImGui.App.Tests.Windowing;
+
+using Hexa.NET.SDL3;
+
+using ktsu.ImGui.App.Windowing;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Covers the SDL window before it opens and how it acts on the events SDL queues for it, driven
+/// with built events so no display is needed.
+/// </summary>
+[TestClass]
+public sealed class SdlWindowTests : IDisposable
+{
+	private SdlWindow window = null!;
+
+	[TestInitialize]
+	public void Setup() => window = new SdlWindow(new SdlWindowOptions
+	{
+		Title = "Demo",
+		Size = new Vector2D<int>(1280, 720),
+		Position = new Vector2D<int>(160, 140),
+	});
+
+	public void Dispose() => window?.Dispose();
+
+	[TestMethod]
+	public void BeforeItOpens_TheWindowReportsWhatItWillOpenWith()
+	{
+		Assert.AreEqual("Demo", window.Title);
+		Assert.AreEqual(new Vector2D<int>(1280, 720), window.Size);
+		Assert.AreEqual(new Vector2D<int>(1280, 720), window.FramebufferSize);
+		Assert.AreEqual(new Vector2D<int>(160, 140), window.Position);
+		Assert.AreEqual(WindowLayoutState.Normal, window.WindowState);
+		Assert.IsFalse(window.IsClosing);
+		Assert.IsNull(window.Monitor);
+		Assert.IsNull(window.GLContext);
+		Assert.AreEqual(0, window.Win32Handle);
+		Assert.AreEqual(0, window.CocoaHandle);
+	}
+
+	[TestMethod]
+	public void BeforeItOpens_ChangesAreKeptForWhenItDoes()
+	{
+		window.Title = "Renamed";
+		window.Size = new Vector2D<int>(800, 600);
+		window.Position = new Vector2D<int>(10, 20);
+		window.WindowState = WindowLayoutState.Maximized;
+		window.SetWindowIcon([new RawImage(1, 1, new byte[4])]);
+		window.Focus();
+
+		Assert.AreEqual("Renamed", window.Title);
+		Assert.AreEqual(new Vector2D<int>(800, 600), window.Size);
+		Assert.AreEqual(new Vector2D<int>(10, 20), window.Position);
+		Assert.AreEqual(WindowLayoutState.Maximized, window.WindowState);
+	}
+
+	[TestMethod]
+	public void ANullTitle_IsKeptAsEmpty()
+	{
+		window.Title = null!;
+
+		Assert.AreEqual(string.Empty, window.Title);
+	}
+
+	[TestMethod]
+	public void ClosingBeforeItOpens_MarksItClosingSoRunReturnsAtOnce()
+	{
+		int closingRaised = 0;
+		window.Closing += () => closingRaised++;
+
+		window.Close();
+
+		Assert.IsTrue(window.IsClosing);
+		Assert.AreEqual(0, closingRaised, "Nothing is open yet, so there is nothing to ask about.");
+	}
+
+	[TestMethod]
+	[DataRow((int)SDLEventType.WindowCloseRequested)]
+	[DataRow((int)SDLEventType.Quit)]
+	public void ACloseRequest_RaisesClosingWithTheWindowMarkedClosing(int eventType)
+	{
+		bool closingDuringHandler = false;
+		window.Closing += () => closingDuringHandler = window.IsClosing;
+
+		window.HandleEvent(SdlEvents.Of((SDLEventType)eventType));
+
+		Assert.IsTrue(closingDuringHandler);
+		Assert.IsTrue(window.IsClosing);
+	}
+
+	[TestMethod]
+	public void AClosingHandler_CanKeepTheWindowOpen()
+	{
+		window.Closing += () => window.IsClosing = false;
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowCloseRequested));
+
+		Assert.IsFalse(window.IsClosing, "This is how an unsaved-changes prompt cancels the close.");
+	}
+
+	[TestMethod]
+	public void ResizeMoveAndPixelSizeEvents_ReachTheirHandlers()
+	{
+		List<string> seen = [];
+		window.Resize += size => seen.Add($"resize {size}");
+		window.FramebufferResize += size => seen.Add($"pixels {size}");
+		window.Move += position => seen.Add($"move {position}");
+
+		window.HandleEvent(SdlEvents.Window(SDLEventType.WindowResized, 900, 560));
+		window.HandleEvent(SdlEvents.Window(SDLEventType.WindowPixelSizeChanged, 1800, 1120));
+		window.HandleEvent(SdlEvents.Window(SDLEventType.WindowMoved, -20, 30));
+
+		string[] expected = ["resize <900, 560>", "pixels <1800, 1120>", "move <-20, 30>"];
+		CollectionAssert.AreEqual(expected, seen);
+	}
+
+	[TestMethod]
+	public void FocusEvents_ReportGainedAndLost()
+	{
+		List<bool> focus = [];
+		window.FocusChanged += focus.Add;
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowFocusGained));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowFocusLost));
+
+		bool[] expected = [true, false];
+		CollectionAssert.AreEqual(expected, focus);
+	}
+
+	[TestMethod]
+	public void FilesDroppedTogether_ArriveAsOneDrop()
+	{
+		List<string[]> drops = [];
+		window.FileDrop += drops.Add;
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
+		SdlEvents.WithUtf8("/photos/a.png", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
+		SdlEvents.WithUtf8("/photos/café.jpg", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropComplete));
+
+		Assert.HasCount(1, drops);
+		string[] expected = ["/photos/a.png", "/photos/café.jpg"];
+		CollectionAssert.AreEqual(expected, drops[0]);
+	}
+
+	[TestMethod]
+	public void ADropWithNoFiles_RaisesNothing()
+	{
+		int drops = 0;
+		window.FileDrop += _ => drops++;
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
+		window.HandleEvent(SdlEvents.DropFile(0));
+		SdlEvents.WithUtf8(string.Empty, utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropComplete));
+
+		Assert.AreEqual(0, drops, "Dragged text or an empty path is not a file.");
+	}
+
+	[TestMethod]
+	public void ANewDrop_ForgetsPathsFromOneThatNeverCompleted()
+	{
+		List<string[]> drops = [];
+		window.FileDrop += drops.Add;
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
+		SdlEvents.WithUtf8("/abandoned.png", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
+		SdlEvents.WithUtf8("/kept.png", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropComplete));
+
+		Assert.HasCount(1, drops);
+		string[] expected = ["/kept.png"];
+		CollectionAssert.AreEqual(expected, drops[0]);
+	}
+
+	[TestMethod]
+	public void InputEvents_ReachTheInputContext()
+	{
+		IInputContext input = window.CreateInput();
+		List<Key> downs = [];
+		input.Keyboards[0].KeyDown += (_, key, _) => downs.Add(key);
+
+		window.HandleEvent(SdlEvents.Key(SDLEventType.KeyDown, 'q', SDLScancode.Q));
+
+		Key[] expected = [Key.Q];
+		CollectionAssert.AreEqual(expected, downs);
+	}
+
+	[TestMethod]
+	public void ADisposedInputContext_StopsReceivingEvents()
+	{
+		IInputContext input = window.CreateInput();
+		int downs = 0;
+		input.Keyboards[0].KeyDown += (_, _, _) => downs++;
+
+		input.Dispose();
+		window.HandleEvent(SdlEvents.Key(SDLEventType.KeyDown, 'q', SDLScancode.Q));
+
+		Assert.AreEqual(0, downs);
+	}
+
+	[TestMethod]
+	public void DisposingAnOlderInputContext_LeavesTheCurrentOneConnected()
+	{
+		IInputContext older = window.CreateInput();
+		IInputContext current = window.CreateInput();
+		int downs = 0;
+		current.Keyboards[0].KeyDown += (_, _, _) => downs++;
+
+		older.Dispose();
+		window.HandleEvent(SdlEvents.Key(SDLEventType.KeyDown, 'q', SDLScancode.Q));
+
+		Assert.AreEqual(1, downs);
+	}
+
+	[TestMethod]
+	public void DisposingTwice_IsHarmless()
+	{
+		window.CreateInput();
+
+		window.Dispose();
+		window.Dispose();
+
+		Assert.IsFalse(window.IsClosing);
+	}
+}

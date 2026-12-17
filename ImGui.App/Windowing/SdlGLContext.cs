@@ -13,6 +13,7 @@ using HexaGen.Runtime;
 /// <remarks>The window creates the context and destroys it when the window is disposed.</remarks>
 /// <param name="window">The window the context draws to.</param>
 /// <param name="context">The context SDL created for it.</param>
+[ExcludeFromCodeCoverage(Justification = "One-line forwards to a live SDL OpenGL context, which unit tests do not have.")]
 [SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "SDL's OpenGL entry points take and return native handles; none is kept past the call except the window and context, which the window owns.")]
 internal sealed unsafe class SdlGLContext(SDLWindowPtr window, SDLGLContext context) : IGLContext
 {
