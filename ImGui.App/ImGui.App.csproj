@@ -7,6 +7,8 @@
     <!-- The headless harness drives the same ImGuiContextHost the desktop controller does (#313),
          rather than keeping a copy of the context setup that could drift from it. -->
     <InternalsVisibleTo Include="ktsu.ImGui.App.Testing" />
+    <!-- Moq builds its proxies in this assembly, and the tests mock the internal OpenGL factory. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -54,7 +56,6 @@
   </ItemGroup>
 
   <ItemGroup Condition="!$(TargetFramework.Contains('-ios'))">
-    <PackageReference Include="Silk.NET" />
     <PackageReference Include="Silk.NET.Core" />
     <PackageReference Include="Silk.NET.Maths" />
     <PackageReference Include="Silk.NET.OpenGL" />

@@ -10,7 +10,7 @@ using Silk.NET.Windowing;
 /// </summary>
 /// <param name="window">The window to create OpenGL contexts from.</param>
 /// <exception cref="ArgumentNullException">Thrown when window is null.</exception>
-public class WindowOpenGLFactory(IWindow window) : IOpenGLFactory
+internal class WindowOpenGLFactory(IWindow window) : IOpenGLFactory
 {
 	internal readonly IWindow _window = Ensure.NotNull(window);
 

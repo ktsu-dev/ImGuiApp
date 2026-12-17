@@ -10,7 +10,7 @@ using Color = System.Drawing.Color;
 /// <summary>
 /// A mock GL implementation that delegates to TestGL.
 /// </summary>
-public sealed unsafe class MockGL(TestGL testGL) : IGL
+internal sealed unsafe class MockGL(TestGL testGL) : IGL
 {
 	private readonly TestGL _testGL = testGL ?? throw new ArgumentNullException(nameof(testGL));
 	private bool _disposed;

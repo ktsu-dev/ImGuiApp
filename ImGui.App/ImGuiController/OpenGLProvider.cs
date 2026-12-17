@@ -5,7 +5,7 @@ namespace ktsu.ImGui.App.ImGuiController;
 /// <summary>
 /// Provides access to OpenGL functionality.
 /// </summary>
-public sealed class OpenGLProvider(IOpenGLFactory factory) : IDisposable
+internal sealed class OpenGLProvider(IOpenGLFactory factory) : IDisposable
 {
 	internal readonly IOpenGLFactory _factory = Ensure.NotNull(factory);
 	internal GLWrapper? _gl;

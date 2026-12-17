@@ -72,7 +72,7 @@ public static class TestHelpers
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			}
 		};
 	}

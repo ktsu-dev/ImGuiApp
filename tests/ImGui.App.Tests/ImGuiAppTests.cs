@@ -98,7 +98,7 @@ public sealed class ImGuiAppTests : IDisposable
 		ImGuiAppWindowState state = new();
 		Assert.AreEqual(new Vector2(1280, 720), state.Size);
 		Assert.AreEqual(new Vector2(-short.MinValue, -short.MinValue), state.Pos);
-		Assert.AreEqual(WindowState.Normal, state.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, state.LayoutState);
 	}
 
 	[TestMethod]

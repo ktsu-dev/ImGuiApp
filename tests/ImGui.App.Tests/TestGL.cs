@@ -11,7 +11,7 @@ using Color = System.Drawing.Color;
 /// <summary>
 /// A test implementation of IGL for testing purposes.
 /// </summary>
-public sealed unsafe class TestGL : IGL
+internal sealed unsafe class TestGL : IGL
 {
 	private bool _disposed;
 

@@ -6,7 +6,6 @@ using System.Numerics;
 using ktsu.Semantics.Paths;
 using ktsu.Semantics.Strings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Silk.NET.Windowing;
 
 /// <summary>
 /// Tests for ImGuiApp data structures including texture info, window state, configuration, and performance settings.
@@ -69,7 +68,7 @@ public class ImGuiAppDataStructureTests
 
 		Assert.AreEqual(new Vector2(1280, 720), windowState.Size);
 		Assert.AreEqual(new Vector2(-short.MinValue, -short.MinValue), windowState.Pos);
-		Assert.AreEqual(WindowState.Normal, windowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, windowState.LayoutState);
 	}
 
 	[TestMethod]
@@ -81,11 +80,11 @@ public class ImGuiAppDataStructureTests
 
 		windowState.Size = testSize;
 		windowState.Pos = testPos;
-		windowState.LayoutState = WindowState.Maximized;
+		windowState.LayoutState = WindowLayoutState.Maximized;
 
 		Assert.AreEqual(testSize, windowState.Size);
 		Assert.AreEqual(testPos, windowState.Pos);
-		Assert.AreEqual(WindowState.Maximized, windowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Maximized, windowState.LayoutState);
 	}
 
 	[TestMethod]

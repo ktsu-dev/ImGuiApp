@@ -7,7 +7,7 @@ using Silk.NET.OpenGL;
 /// <summary>
 /// Interface for creating OpenGL contexts.
 /// </summary>
-public interface IOpenGLFactory
+internal interface IOpenGLFactory
 {
 	/// <summary>
 	/// Creates an OpenGL context.

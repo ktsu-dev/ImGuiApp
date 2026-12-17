@@ -56,11 +56,11 @@ public sealed class ImGuiAppWindowManagementTests
 	public void AdjustConfigForStartup_WithMinimizedState_ConvertsToNormal()
 	{
 		ImGuiAppConfig config = TestHelpers.CreateTestConfig();
-		config.InitialWindowState.LayoutState = WindowState.Minimized;
+		config.InitialWindowState.LayoutState = WindowLayoutState.Minimized;
 
 		ImGuiApp.AdjustConfigForStartup(config);
 
-		Assert.AreEqual(WindowState.Normal, config.InitialWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, config.InitialWindowState.LayoutState);
 	}
 
 	[TestMethod]
@@ -126,7 +126,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			DefaultFonts = [] // Empty default fonts should cause validation error
 		};
@@ -151,7 +151,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			}
 		};
 
@@ -172,7 +172,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			}
 		};
 
@@ -209,16 +209,16 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(1280, 720),
 				Pos = new Vector2(488, 350),
-				LayoutState = WindowState.Maximized
+				LayoutState = WindowLayoutState.Maximized
 			}
 		};
 
 		ImGuiApp.InitializeWindow(config);
 
 		// The load handler maximizes the window from this, so it must survive window creation.
-		Assert.AreEqual(WindowState.Maximized, config.InitialWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Maximized, config.InitialWindowState.LayoutState);
 		Assert.AreNotSame(config.InitialWindowState, ImGuiApp.LastNormalWindowState);
-		Assert.AreEqual(WindowState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
 		Assert.AreEqual(new Vector2(1280, 720), ImGuiApp.LastNormalWindowState.Size);
 		Assert.AreEqual(new Vector2(488, 350), ImGuiApp.LastNormalWindowState.Pos);
 	}
@@ -236,7 +236,7 @@ public sealed class ImGuiAppWindowManagementTests
 		ImGuiAppWindowState state = ImGuiApp.WindowState;
 
 		Assert.IsNotNull(state);
-		Assert.AreEqual(WindowState.Normal, state.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, state.LayoutState);
 	}
 
 	[TestMethod]
@@ -253,7 +253,7 @@ public sealed class ImGuiAppWindowManagementTests
 
 		Assert.AreEqual(new Vector2(1024, 768), ImGuiApp.LastNormalWindowState.Size);
 		Assert.AreEqual(new Vector2(200, 150), ImGuiApp.LastNormalWindowState.Pos);
-		Assert.AreEqual(WindowState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
 	}
 
 	[TestMethod]
@@ -418,7 +418,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -444,7 +444,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -468,7 +468,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -499,7 +499,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -530,7 +530,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -626,7 +626,7 @@ public sealed class ImGuiAppWindowManagementTests
 		Assert.IsNotNull(ImGuiApp.preOverlayWindowState, "Entering overlay mode should snapshot the window.");
 		Assert.AreEqual(new Vector2(1024, 768), ImGuiApp.preOverlayWindowState!.Size);
 		Assert.AreEqual(new Vector2(50, 60), ImGuiApp.preOverlayWindowState.Pos);
-		Assert.AreEqual(WindowState.Normal, ImGuiApp.preOverlayWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, ImGuiApp.preOverlayWindowState.LayoutState);
 
 		ImGuiApp.DisableOverlay();
 

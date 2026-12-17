@@ -10,7 +10,7 @@ using Color = System.Drawing.Color;
 /// <summary>
 /// Interface that abstracts OpenGL functionality for testing purposes.
 /// </summary>
-public interface IGL : IDisposable
+internal interface IGL : IDisposable
 {
 	/// <summary>
 	/// Gets an integer parameter value.

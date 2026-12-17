@@ -9,7 +9,7 @@ using Color = System.Drawing.Color;
 /// <summary>
 /// Wrapper class that implements IGL by delegating to a real GL instance.
 /// </summary>
-public sealed class GLWrapper(GL gl) : IGL
+internal sealed class GLWrapper(GL gl) : IGL
 {
 	internal bool _disposed;
 

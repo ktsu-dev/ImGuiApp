@@ -122,7 +122,6 @@ public class PlatformSpecificTests
 	{
 		Type iglType = typeof(IGL);
 		Assert.IsTrue(iglType.IsInterface, "IGL should be an interface");
-		Assert.IsTrue(iglType.IsPublic, "IGL should be public");
 	}
 
 	[TestMethod]
@@ -137,7 +136,6 @@ public class PlatformSpecificTests
 	{
 		Type factoryType = typeof(IOpenGLFactory);
 		Assert.IsTrue(factoryType.IsInterface, "IOpenGLFactory should be an interface");
-		Assert.IsTrue(factoryType.IsPublic, "IOpenGLFactory should be public");
 	}
 
 	[TestMethod]
@@ -145,7 +143,6 @@ public class PlatformSpecificTests
 	{
 		Type providerType = typeof(IOpenGLProvider);
 		Assert.IsTrue(providerType.IsInterface, "IOpenGLProvider should be an interface");
-		Assert.IsTrue(providerType.IsPublic, "IOpenGLProvider should be public");
 	}
 
 	[TestMethod]
