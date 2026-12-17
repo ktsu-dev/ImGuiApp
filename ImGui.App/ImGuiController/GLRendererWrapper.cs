@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Carries <see cref="IGLRenderer"/> calls to a real OpenGL context.
@@ -27,21 +27,21 @@ internal sealed class GLRendererWrapper : IGLRenderer
 
 	public int GetInteger(GLEnum pname)
 	{
-		gl.GetInteger(pname, out int data);
+		gl.GetIntegerv((GLGetPName)pname, out int data);
 		return data;
 	}
 
-	public void GetInteger(GLEnum pname, Span<int> data) => gl.GetInteger(pname, data);
+	public void GetInteger(GLEnum pname, Span<int> data) => gl.GetIntegerv((GLGetPName)pname, data);
 
-	public bool IsEnabled(GLEnum cap) => gl.IsEnabled(cap);
+	public bool IsEnabled(GLEnum cap) => gl.IsEnabled((GLEnableCap)cap);
 
-	public void Enable(GLEnum cap) => gl.Enable(cap);
+	public void Enable(GLEnum cap) => gl.Enable((GLEnableCap)cap);
 
-	public void Disable(GLEnum cap) => gl.Disable(cap);
+	public void Disable(GLEnum cap) => gl.Disable((GLEnableCap)cap);
 
-	public void ActiveTexture(GLEnum unit) => gl.ActiveTexture(unit);
+	public void ActiveTexture(GLEnum unit) => gl.ActiveTexture((GLTextureUnit)unit);
 
-	public void BindTexture(GLEnum target, uint texture) => gl.BindTexture(target, texture);
+	public void BindTexture(GLEnum target, uint texture) => gl.BindTexture((GLTextureTarget)target, texture);
 
 	public void DeleteTexture(uint texture) => gl.DeleteTexture(texture);
 
@@ -51,10 +51,10 @@ internal sealed class GLRendererWrapper : IGLRenderer
 	{
 		fixed (byte* pixels = rgba)
 		{
-			Texture texture = new(gl, width, height, (IntPtr)pixels, pxFormat: PixelFormat.Rgba);
+			Texture texture = new(gl, width, height, (IntPtr)pixels, pxFormat: GLPixelFormat.Rgba);
 			texture.Bind();
-			texture.SetMagFilter(TextureMagFilter.Linear);
-			texture.SetMinFilter(TextureMinFilter.Linear);
+			texture.SetMagFilter(GLTextureMagFilter.Linear);
+			texture.SetMinFilter(GLTextureMinFilter.Linear);
 			return texture.GlTexture;
 		}
 	}
@@ -64,7 +64,7 @@ internal sealed class GLRendererWrapper : IGLRenderer
 	{
 		fixed (byte* pixels = rgba)
 		{
-			gl.TexSubImage2D(GLEnum.Texture2D, 0, 0, 0, (uint)width, (uint)height, GLEnum.Rgba, GLEnum.UnsignedByte, pixels);
+			gl.TexSubImage2D(GLTextureTarget.Texture2D, 0, 0, 0, width, height, GLPixelFormat.Rgba, GLPixelType.UnsignedByte, pixels);
 		}
 	}
 
@@ -72,16 +72,16 @@ internal sealed class GLRendererWrapper : IGLRenderer
 	public unsafe uint CreateHalfTexture(int width, int height, ReadOnlySpan<Half> rgba)
 	{
 		uint texture = gl.GenTexture();
-		gl.BindTexture(GLEnum.Texture2D, texture);
+		gl.BindTexture(GLTextureTarget.Texture2D, texture);
 		fixed (Half* pixels = rgba)
 		{
-			gl.TexImage2D(GLEnum.Texture2D, 0, (int)GLEnum.Rgba16f, (uint)width, (uint)height, 0, GLEnum.Rgba, GLEnum.HalfFloat, pixels);
+			gl.TexImage2D(GLTextureTarget.Texture2D, 0, GLInternalFormat.Rgba16F, width, height, 0, GLPixelFormat.Rgba, GLPixelType.HalfFloat, pixels);
 		}
 
-		gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureMagFilter, (int)GLEnum.Linear);
-		gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureMinFilter, (int)GLEnum.Linear);
-		gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureWrapS, (int)GLEnum.ClampToEdge);
-		gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureWrapT, (int)GLEnum.ClampToEdge);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.MagFilter, (int)GLTextureMagFilter.Linear);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.MinFilter, (int)GLTextureMinFilter.Linear);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.WrapS, (int)GLTextureWrapMode.ClampToEdge);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.WrapT, (int)GLTextureWrapMode.ClampToEdge);
 		return texture;
 	}
 
@@ -90,22 +90,22 @@ internal sealed class GLRendererWrapper : IGLRenderer
 	{
 		fixed (Half* pixels = rgba)
 		{
-			gl.TexSubImage2D(GLEnum.Texture2D, 0, 0, 0, (uint)width, (uint)height, GLEnum.Rgba, GLEnum.HalfFloat, pixels);
+			gl.TexSubImage2D(GLTextureTarget.Texture2D, 0, 0, 0, width, height, GLPixelFormat.Rgba, GLPixelType.HalfFloat, pixels);
 		}
 	}
 
-	public void BlendEquation(GLEnum mode) => gl.BlendEquation(mode);
+	public void BlendEquation(GLEnum mode) => gl.BlendEquation((GLBlendEquationModeEXT)mode);
 
-	public void BlendEquationSeparate(GLEnum modeRgb, GLEnum modeAlpha) => gl.BlendEquationSeparate(modeRgb, modeAlpha);
+	public void BlendEquationSeparate(GLEnum modeRgb, GLEnum modeAlpha) => gl.BlendEquationSeparate((GLBlendEquationModeEXT)modeRgb, (GLBlendEquationModeEXT)modeAlpha);
 
-	public void BlendFuncSeparate(GLEnum srcRgb, GLEnum dstRgb, GLEnum srcAlpha, GLEnum dstAlpha) =>
+	public void BlendFuncSeparate(GLBlendingFactor srcRgb, GLBlendingFactor dstRgb, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha) =>
 		gl.BlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
 
-	public void Viewport(int x, int y, int width, int height) => gl.Viewport(x, y, (uint)width, (uint)height);
+	public void Viewport(int x, int y, int width, int height) => gl.Viewport(x, y, width, height);
 
-	public void Scissor(int x, int y, uint width, uint height) => gl.Scissor(x, y, width, height);
+	public void Scissor(int x, int y, uint width, uint height) => gl.Scissor(x, y, (int)width, (int)height);
 
-	public void PolygonMode(GLEnum mode) => gl.PolygonMode(GLEnum.FrontAndBack, mode);
+	public void PolygonMode(GLEnum mode) => gl.PolygonMode(GLTriangleFace.FrontAndBack, (GLPolygonMode)mode);
 
 	[SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Kept in the programs table and disposed by DeleteProgram.")]
 	public uint CreateProgram(string vertexSource, string fragmentSource)
@@ -129,9 +129,16 @@ internal sealed class GLRendererWrapper : IGLRenderer
 		}
 	}
 
-	public void Uniform1(int location, int value) => gl.Uniform1(location, value);
+	public void Uniform1(int location, int value) => gl.Uniform1i(location, value);
 
-	public void UniformMatrix4(int location, ReadOnlySpan<float> matrix) => gl.UniformMatrix4(location, 1, false, matrix);
+	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The matrix is pinned for the upload only and the pointer is not retained.")]
+	public unsafe void UniformMatrix4(int location, ReadOnlySpan<float> matrix)
+	{
+		fixed (float* values = matrix)
+		{
+			gl.UniformMatrix4fv(location, 1, false, values);
+		}
+	}
 
 	public void BindSampler(uint unit, uint sampler) => gl.BindSampler(unit, sampler);
 
@@ -143,22 +150,22 @@ internal sealed class GLRendererWrapper : IGLRenderer
 
 	public uint GenBuffer() => gl.GenBuffer();
 
-	public void BindBuffer(GLEnum target, uint buffer) => gl.BindBuffer(target, buffer);
+	public void BindBuffer(GLEnum target, uint buffer) => gl.BindBuffer((GLBufferTargetARB)target, buffer);
 
 	public void DeleteBuffer(uint buffer) => gl.DeleteBuffer(buffer);
 
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The data pointer comes from ImGui's draw list and is read by OpenGL during the call only.")]
-	public unsafe void BufferData(GLEnum target, nint size, nint data) => gl.BufferData(target, (nuint)size, (void*)data, GLEnum.StreamDraw);
+	public unsafe void BufferData(GLEnum target, nint size, nint data) => gl.BufferData((GLBufferTargetARB)target, size, (void*)data, GLBufferUsageARB.StreamDraw);
 
 	public void EnableVertexAttribArray(uint index) => gl.EnableVertexAttribArray(index);
 
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The offset is a byte offset into the bound buffer passed in OpenGL's pointer argument, not an address.")]
 	public unsafe void VertexAttribPointer(uint index, int size, GLEnum type, bool normalized, uint stride, nint offset) =>
-		gl.VertexAttribPointer(index, size, type, normalized, stride, (void*)offset);
+		gl.VertexAttribPointer(index, size, (GLVertexAttribPointerType)type, normalized, (int)stride, (void*)offset);
 
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The offset is a byte offset into the bound index buffer passed in OpenGL's pointer argument, not an address.")]
 	public unsafe void DrawElementsBaseVertex(uint count, nint indexByteOffset, int baseVertex) =>
-		gl.DrawElementsBaseVertex(GLEnum.Triangles, count, GLEnum.UnsignedShort, (void*)indexByteOffset, baseVertex);
+		gl.DrawElementsBaseVertex(GLPrimitiveType.Triangles, (int)count, GLDrawElementsType.UnsignedShort, (void*)indexByteOffset, baseVertex);
 
 	public void CheckError(string title) => gl.CheckGlError(title);
 }

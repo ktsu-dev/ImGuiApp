@@ -15,7 +15,7 @@ using ktsu.ImGui.App.ImGuiController;
 using ktsu.ImGui.Rendering;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Covers the OpenGL <see cref="IRenderer3D"/> against a recording, stateful stand-in for the
@@ -44,10 +44,10 @@ public sealed class GLRenderer3DTests
 
 		Assert.AreEqual((nint)FakeGL3D.FirstTexture, target, "The handle is the colour texture's name.");
 		Assert.AreEqual(target, renderer.GetTargetTexture(target));
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba8,64x32)");
-		CollectionAssert.Contains(gl.Calls, "RenderbufferStorage(DepthComponent24,64x32)");
-		CollectionAssert.Contains(gl.Calls, $"FramebufferTexture2D(ColorAttachment0,{FakeGL3D.FirstTexture})");
-		CollectionAssert.Contains(gl.Calls, $"FramebufferRenderbuffer(DepthAttachment,{FakeGL3D.FirstRenderbuffer})");
+		CollectionAssert.Contains(gl.Calls, $"TexImage2D({GLEnum.Rgba8},64x32)");
+		CollectionAssert.Contains(gl.Calls, $"RenderbufferStorage({GLEnum.DepthComponent24},64x32)");
+		CollectionAssert.Contains(gl.Calls, $"FramebufferTexture2D({GLEnum.ColorAttachment0},{FakeGL3D.FirstTexture})");
+		CollectionAssert.Contains(gl.Calls, $"FramebufferRenderbuffer({GLEnum.DepthAttachment},{FakeGL3D.FirstRenderbuffer})");
 	}
 
 	[TestMethod]
@@ -186,8 +186,8 @@ public sealed class GLRenderer3DTests
 		Assert.IsTrue(renderer.ResizeRenderTarget(target, 40, 20));
 
 		Assert.AreEqual(target, renderer.GetTargetTexture(target), "A caller showing the target need not rebind.");
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba8,40x20)");
-		CollectionAssert.Contains(gl.Calls, "RenderbufferStorage(DepthComponent24,40x20)");
+		CollectionAssert.Contains(gl.Calls, $"TexImage2D({GLEnum.Rgba8},40x20)");
+		CollectionAssert.Contains(gl.Calls, $"RenderbufferStorage({GLEnum.DepthComponent24},40x20)");
 		Assert.IsFalse(gl.Calls.Any(c => c.StartsWith("Gen", StringComparison.Ordinal)), "Resizing reuses every object.");
 	}
 
@@ -240,7 +240,7 @@ public sealed class GLRenderer3DTests
 		Assert.IsTrue(draw.Enabled.Contains(GLEnum.DepthTest));
 		Assert.IsFalse(draw.DepthWrite, "DepthMode.Test tests without writing.");
 		Assert.IsTrue(draw.Enabled.Contains(GLEnum.CullFace));
-		Assert.AreEqual(GLEnum.CW, draw.FrontFace, "The shader flips y, which flips the winding that counts as front.");
+		Assert.AreEqual(GLEnum.Cw, draw.FrontFace, "The shader flips y, which flips the winding that counts as front.");
 		Assert.AreEqual(GLEnum.Back, draw.CullFaceMode);
 		Assert.IsFalse(draw.Enabled.Contains(GLEnum.Blend));
 		Assert.IsFalse(draw.Enabled.Contains(GLEnum.ScissorTest), "The frame's scissor rectangle has nothing to do with the target.");
@@ -368,7 +368,7 @@ public sealed class GLRenderer3DTests
 		renderer.Clear(target, new Vector4(0.25f, 0.5f, 0.75f, 1f), 1f);
 
 		FakeGL3D.ClearRecord clear = gl.Clears.Single();
-		Assert.AreEqual(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit, clear.Mask);
+		Assert.AreEqual(GLClearBufferMask.ColorBufferBit | GLClearBufferMask.DepthBufferBit, clear.Mask);
 		Assert.AreEqual((int)FakeGL3D.FirstFramebuffer, clear.Framebuffer);
 		Assert.IsTrue(clear.DepthWrite, "A depth clear with depth writes off clears nothing.");
 		Assert.IsFalse(clear.ScissorTest, "A scissored clear clears part of the target.");
@@ -503,8 +503,8 @@ public sealed class GLRenderer3DTests
 			gl.integers[GLEnum.BlendEquationRgb] = (int)GLEnum.FuncSubtract;
 			gl.integers[GLEnum.BlendEquationAlpha] = (int)GLEnum.Max;
 			gl.integers[GLEnum.BlendSrcRgb] = (int)GLEnum.DstColor;
-			gl.integers[GLEnum.BlendDstRgb] = (int)GLEnum.Zero;
-			gl.integers[GLEnum.BlendSrcAlpha] = (int)GLEnum.One;
+			gl.integers[GLEnum.BlendDstRgb] = (int)GLBlendingFactor.Zero;
+			gl.integers[GLEnum.BlendSrcAlpha] = (int)GLBlendingFactor.One;
 			gl.integers[GLEnum.BlendDstAlpha] = (int)GLEnum.SrcAlpha;
 			gl.enabled.Add(GLEnum.ScissorTest);
 			gl.enabled.Add(GLEnum.Blend);
@@ -634,7 +634,7 @@ public sealed class GLRenderer3DTests
 
 		public void ClearDepth(float depth) => clearDepth = depth;
 
-		public void Clear(ClearBufferMask mask)
+		public void Clear(GLClearBufferMask mask)
 		{
 			Calls.Add($"Clear({mask})");
 			Clears.Add(new ClearRecord(
@@ -659,7 +659,7 @@ public sealed class GLRenderer3DTests
 			integers[GLEnum.BlendEquationAlpha] = (int)modeAlpha;
 		}
 
-		public void BlendFuncSeparate(GLEnum srcRgb, GLEnum dstRgb, GLEnum srcAlpha, GLEnum dstAlpha)
+		public void BlendFuncSeparate(GLBlendingFactor srcRgb, GLBlendingFactor dstRgb, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 		{
 			integers[GLEnum.BlendSrcRgb] = (int)srcRgb;
 			integers[GLEnum.BlendDstRgb] = (int)dstRgb;
@@ -739,6 +739,6 @@ public sealed class GLRenderer3DTests
 			GLEnum FrontFace,
 			GLEnum CullFaceMode);
 
-		public sealed record ClearRecord(ClearBufferMask Mask, int Framebuffer, bool DepthWrite, bool ScissorTest, string Color);
+		public sealed record ClearRecord(GLClearBufferMask Mask, int Framebuffer, bool DepthWrite, bool ScissorTest, string Color);
 	}
 }

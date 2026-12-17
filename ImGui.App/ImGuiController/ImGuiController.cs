@@ -10,7 +10,7 @@ using Hexa.NET.ImGui;
 using ktsu.ImGui.App;
 using Silk.NET.Input;
 using Silk.NET.Maths;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 using Silk.NET.Windowing;
 
 /// <summary>

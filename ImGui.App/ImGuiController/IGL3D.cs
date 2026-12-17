@@ -4,7 +4,7 @@ namespace ktsu.ImGui.App.ImGuiController;
 
 using System;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// The OpenGL calls <see cref="GLRenderer3D"/> issues, and nothing more.
@@ -102,7 +102,7 @@ internal interface IGL3D
 	public void ClearDepth(float depth);
 
 	/// <summary>Clears the buffers named by the mask.</summary>
-	public void Clear(ClearBufferMask mask);
+	public void Clear(GLClearBufferMask mask);
 
 	/// <summary>Enables or disables depth writes.</summary>
 	public void DepthMask(bool write);
@@ -120,7 +120,7 @@ internal interface IGL3D
 	public void BlendEquationSeparate(GLEnum modeRgb, GLEnum modeAlpha);
 
 	/// <summary>Sets the blend factors.</summary>
-	public void BlendFuncSeparate(GLEnum srcRgb, GLEnum dstRgb, GLEnum srcAlpha, GLEnum dstAlpha);
+	public void BlendFuncSeparate(GLBlendingFactor srcRgb, GLBlendingFactor dstRgb, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha);
 
 	/// <summary>Compiles and links a program from two shader sources.</summary>
 	/// <exception cref="InvalidOperationException">A shader did not compile or the program did not link.</exception>

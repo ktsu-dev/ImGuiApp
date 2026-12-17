@@ -4,7 +4,7 @@ namespace ktsu.ImGui.App.Tests;
 
 using ktsu.ImGui.App.ImGuiController;
 using Silk.NET.Maths;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 using Color = System.Drawing.Color;
 
 /// <summary>
@@ -50,7 +50,7 @@ internal sealed unsafe class MockGL(TestGL testGL) : IGL
 		_testGL.BlendEquation(mode);
 	}
 
-	public void BlendFuncSeparate(GLEnum srcRGB, GLEnum dstRGB, GLEnum srcAlpha, GLEnum dstAlpha)
+	public void BlendFuncSeparate(GLBlendingFactor srcRGB, GLBlendingFactor dstRGB, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 	{
 		ThrowIfDisposed();
 		_testGL.BlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);

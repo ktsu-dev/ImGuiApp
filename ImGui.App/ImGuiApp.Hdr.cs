@@ -148,7 +148,7 @@ public static partial class ImGuiApp
 	}
 
 	[ExcludeFromCodeCoverage(Justification = "Creates a platform presenter over a live window.")]
-	private static IHdrPresenter? CreateHdrPresenter(Silk.NET.OpenGL.GL context, Silk.NET.Windowing.IWindow host, out string reason)
+	private static IHdrPresenter? CreateHdrPresenter(Hexa.NET.OpenGL.GL context, Silk.NET.Windowing.IWindow host, out string reason)
 	{
 		Silk.NET.Maths.Vector2D<int> size = host.FramebufferSize;
 		if (OperatingSystem.IsWindows() && host.Native?.Win32 is { } win32)
@@ -188,7 +188,7 @@ public static partial class ImGuiApp
 		}
 
 		gl?.ClearColor(FrameClearColor.X, FrameClearColor.Y, FrameClearColor.Z, FrameClearColor.W);
-		gl?.Clear(Silk.NET.OpenGL.ClearBufferMask.ColorBufferBit);
+		gl?.Clear(Hexa.NET.OpenGL.GLClearBufferMask.ColorBufferBit);
 	}
 
 	/// <summary>

@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using Hexa.NET.ImGui;
 using ktsu.ImGui.App;
 using ktsu.ImGui.Rendering;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Draws ImGui's frames with OpenGL: the shader and buffers, the textures behind
@@ -155,7 +155,7 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 		// Setup render state: alpha-blending enabled, no face culling, no depth testing, scissor enabled, polygon fill
 		_gl.Enable(GLEnum.Blend);
 		_gl.BlendEquation(GLEnum.FuncAdd);
-		_gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+		_gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 		_gl.Disable(GLEnum.CullFace);
 		_gl.Disable(GLEnum.DepthTest);
 		_gl.Disable(GLEnum.StencilTest);
@@ -226,12 +226,12 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 			case ImGuiAppBlendMode.Additive:
 				// src*srcAlpha + dst*1: overlapping translucent shapes accumulate toward white
 				// instead of compositing alpha-over, giving a neon/glow look.
-				_gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.One, GLEnum.One, GLEnum.One);
+				_gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.One, GLBlendingFactor.One, GLBlendingFactor.One);
 				break;
 
 			default:
 				// AlphaBlend is the default; matches the default established in SetupRenderState.
-				_gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+				_gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 				break;
 		}
 	}
@@ -302,7 +302,7 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 		_gl.BindVertexArray((uint)lastVertexArrayObject);
 		_gl.BindBuffer(GLEnum.ArrayBuffer, (uint)lastArrayBuffer);
 		_gl.BlendEquationSeparate((GLEnum)lastBlendEquationRgb, (GLEnum)lastBlendEquationAlpha);
-		_gl.BlendFuncSeparate((GLEnum)lastBlendSrcRgb, (GLEnum)lastBlendDstRgb, (GLEnum)lastBlendSrcAlpha, (GLEnum)lastBlendDstAlpha);
+		_gl.BlendFuncSeparate((GLBlendingFactor)lastBlendSrcRgb, (GLBlendingFactor)lastBlendDstRgb, (GLBlendingFactor)lastBlendSrcAlpha, (GLBlendingFactor)lastBlendDstAlpha);
 
 		SetGlCapability(GLEnum.Blend, lastEnableBlend);
 		SetGlCapability(GLEnum.CullFace, lastEnableCullFace);

@@ -56,9 +56,10 @@
   </ItemGroup>
 
   <ItemGroup Condition="!$(TargetFramework.Contains('-ios'))">
+    <PackageReference Include="Hexa.NET.OpenGL.Core" />
+    <PackageReference Include="Hexa.NET.OpenGL4" />
     <PackageReference Include="Silk.NET.Core" />
     <PackageReference Include="Silk.NET.Maths" />
-    <PackageReference Include="Silk.NET.OpenGL" />
     <PackageReference Include="Silk.NET.Input" />
     <PackageReference Include="Silk.NET.Input.Common" />
     <PackageReference Include="Silk.NET.Input.Sdl" />
