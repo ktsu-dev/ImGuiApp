@@ -100,6 +100,40 @@ public sealed class SdlKeyMapTests
 		Assert.AreEqual((SDLSystemCursor)expected, SdlKeyMap.ToSdl((StandardCursor)shape));
 
 	/// <summary>A shape outside the enum falls back to the default pointer rather than throwing.</summary>
+	/// <summary>Every key position ImGuiApp knows comes through as its own key, at both ends of each range.</summary>
+	[TestMethod]
+	public void EveryKnownPosition_HasItsKey()
+	{
+		(SDLScancode Scancode, Key Expected)[] rows =
+		[
+			(SDLScancode.A, Key.A), (SDLScancode.Z, Key.Z),
+			(SDLScancode.Scancode1, Key.Number1), (SDLScancode.Scancode9, Key.Number9), (SDLScancode.Scancode0, Key.Number0),
+			(SDLScancode.Return, Key.Enter), (SDLScancode.Escape, Key.Escape), (SDLScancode.Backspace, Key.Backspace),
+			(SDLScancode.Tab, Key.Tab), (SDLScancode.Space, Key.Space), (SDLScancode.Minus, Key.Minus),
+			(SDLScancode.Equals, Key.Equal), (SDLScancode.Leftbracket, Key.LeftBracket), (SDLScancode.Rightbracket, Key.RightBracket),
+			(SDLScancode.Backslash, Key.BackSlash), (SDLScancode.Nonushash, Key.BackSlash), (SDLScancode.Semicolon, Key.Semicolon),
+			(SDLScancode.Apostrophe, Key.Apostrophe), (SDLScancode.Grave, Key.GraveAccent), (SDLScancode.Comma, Key.Comma),
+			(SDLScancode.Period, Key.Period), (SDLScancode.Slash, Key.Slash), (SDLScancode.Capslock, Key.CapsLock),
+			(SDLScancode.F1, Key.F1), (SDLScancode.F12, Key.F12), (SDLScancode.F13, Key.F13), (SDLScancode.F24, Key.F24),
+			(SDLScancode.Printscreen, Key.PrintScreen), (SDLScancode.Scrolllock, Key.ScrollLock), (SDLScancode.Pause, Key.Pause),
+			(SDLScancode.Insert, Key.Insert), (SDLScancode.Home, Key.Home), (SDLScancode.Pageup, Key.PageUp),
+			(SDLScancode.Delete, Key.Delete), (SDLScancode.End, Key.End), (SDLScancode.Pagedown, Key.PageDown),
+			(SDLScancode.Right, Key.Right), (SDLScancode.Left, Key.Left), (SDLScancode.Down, Key.Down), (SDLScancode.Up, Key.Up),
+			(SDLScancode.Numlockclear, Key.NumLock), (SDLScancode.KpDivide, Key.KeypadDivide), (SDLScancode.KpMultiply, Key.KeypadMultiply),
+			(SDLScancode.KpMinus, Key.KeypadSubtract), (SDLScancode.KpPlus, Key.KeypadAdd), (SDLScancode.KpEnter, Key.KeypadEnter),
+			(SDLScancode.Kp1, Key.Keypad1), (SDLScancode.Kp9, Key.Keypad9), (SDLScancode.Kp0, Key.Keypad0),
+			(SDLScancode.KpPeriod, Key.KeypadDecimal), (SDLScancode.KpEquals, Key.KeypadEqual), (SDLScancode.Nonusbackslash, Key.World1),
+			(SDLScancode.Application, Key.Menu), (SDLScancode.Menu, Key.Menu),
+			(SDLScancode.Lctrl, Key.ControlLeft), (SDLScancode.Lshift, Key.ShiftLeft), (SDLScancode.Lalt, Key.AltLeft), (SDLScancode.Lgui, Key.SuperLeft),
+			(SDLScancode.Rctrl, Key.ControlRight), (SDLScancode.Rshift, Key.ShiftRight), (SDLScancode.Ralt, Key.AltRight), (SDLScancode.Rgui, Key.SuperRight),
+		];
+
+		foreach ((SDLScancode scancode, Key expected) in rows)
+		{
+			Assert.AreEqual(expected, SdlKeyMap.FromScancode(scancode), scancode.ToString());
+		}
+	}
+
 	[TestMethod]
 	public void AnUnknownCursorShape_FallsBackToTheDefaultPointer() =>
 		Assert.AreEqual(SDLSystemCursor.Default, SdlKeyMap.ToSdl((StandardCursor)999));

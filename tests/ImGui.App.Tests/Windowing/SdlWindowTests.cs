@@ -228,4 +228,31 @@ public sealed class SdlWindowTests : IDisposable
 
 		Assert.IsFalse(window.IsClosing);
 	}
+
+	/// <summary>SDL's flags say which layout the window is in, with fullscreen winning over the others.</summary>
+	[TestMethod]
+	public void TheWindowFlags_GiveTheLayoutState()
+	{
+		Assert.AreEqual(WindowLayoutState.Normal, SdlWindow.LayoutStateFromFlags(SDLWindowFlags.Resizable));
+		Assert.AreEqual(WindowLayoutState.Maximized, SdlWindow.LayoutStateFromFlags(SDLWindowFlags.Maximized));
+		Assert.AreEqual(WindowLayoutState.Minimized, SdlWindow.LayoutStateFromFlags(SDLWindowFlags.Minimized | SDLWindowFlags.Maximized));
+		Assert.AreEqual(WindowLayoutState.Fullscreen, SdlWindow.LayoutStateFromFlags(SDLWindowFlags.Fullscreen | SDLWindowFlags.Maximized));
+	}
+
+	/// <summary>Before it opens the window is on no monitor.</summary>
+	[TestMethod]
+	public void BeforeItOpens_TheWindowIsOnNoMonitor() => Assert.IsNull(window.Monitor);
+
+	/// <summary>A display SDL can't name is no monitor, and one it can name keeps the same monitor.</summary>
+	[TestMethod]
+	public void EachDisplay_KeepsOneMonitor()
+	{
+		Assert.IsNull(window.MonitorFor(0));
+
+		IMonitor? first = window.MonitorFor(7);
+		Assert.IsNotNull(first);
+		Assert.AreSame(first, window.MonitorFor(7));
+		Assert.AreNotSame(first, window.MonitorFor(8));
+		Assert.AreEqual(7u, ((SdlMonitor)first).DisplayId);
+	}
 }

@@ -98,18 +98,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	/// <inheritdoc/>
 	public Vector2D<int> Size
 	{
-		get
-		{
-			if (Handle.IsNull)
-			{
-				return size;
-			}
-
-			int width = 0;
-			int height = 0;
-			SDL.GetWindowSize(Handle, ref width, ref height);
-			return new(width, height);
-		}
+		get => Handle.IsNull ? size : NativeSize(Handle);
 		set
 		{
 			size = value;
@@ -123,18 +112,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	/// <inheritdoc/>
 	public Vector2D<int> Position
 	{
-		get
-		{
-			if (Handle.IsNull)
-			{
-				return position;
-			}
-
-			int x = 0;
-			int y = 0;
-			SDL.GetWindowPosition(Handle, ref x, ref y);
-			return new(x, y);
-		}
+		get => Handle.IsNull ? position : NativePosition(Handle);
 		set
 		{
 			position = value;
@@ -146,38 +124,12 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	}
 
 	/// <inheritdoc/>
-	public Vector2D<int> FramebufferSize
-	{
-		get
-		{
-			if (Handle.IsNull)
-			{
-				return size;
-			}
-
-			int width = 0;
-			int height = 0;
-			SDL.GetWindowSizeInPixels(Handle, ref width, ref height);
-			return new(width, height);
-		}
-	}
+	public Vector2D<int> FramebufferSize => Handle.IsNull ? size : NativeFramebufferSize(Handle);
 
 	/// <inheritdoc/>
 	public WindowLayoutState WindowState
 	{
-		get
-		{
-			if (Handle.IsNull)
-			{
-				return pendingState;
-			}
-
-			SDLWindowFlags flags = (SDLWindowFlags)SDL.GetWindowFlags(Handle);
-			return flags.HasFlag(SDLWindowFlags.Fullscreen) ? WindowLayoutState.Fullscreen
-				: flags.HasFlag(SDLWindowFlags.Minimized) ? WindowLayoutState.Minimized
-				: flags.HasFlag(SDLWindowFlags.Maximized) ? WindowLayoutState.Maximized
-				: WindowLayoutState.Normal;
-		}
+		get => Handle.IsNull ? pendingState : LayoutStateFromFlags((SDLWindowFlags)SDL.GetWindowFlags(Handle));
 		set
 		{
 			pendingState = value;
@@ -189,30 +141,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	}
 
 	/// <inheritdoc/>
-	public IMonitor? Monitor
-	{
-		get
-		{
-			if (Handle.IsNull)
-			{
-				return null;
-			}
-
-			uint display = SDL.GetDisplayForWindow(Handle);
-			if (display == 0)
-			{
-				return null;
-			}
-
-			if (!monitors.TryGetValue(display, out SdlMonitor? monitor))
-			{
-				monitor = new SdlMonitor(display);
-				monitors[display] = monitor;
-			}
-
-			return monitor;
-		}
-	}
+	public IMonitor? Monitor => Handle.IsNull ? null : MonitorFor(SDL.GetDisplayForWindow(Handle));
 
 	/// <inheritdoc/>
 	public IGLContext? GLContext => glContext;
@@ -222,6 +151,61 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 
 	/// <inheritdoc/>
 	public bool ShouldSwapAutomatically { get; set; } = true;
+
+	/// <summary>Reads the layout state that SDL's window flags describe.</summary>
+	/// <param name="flags">The window's flags.</param>
+	/// <returns>Fullscreen, minimized or maximized when that flag is set, in that order, and normal otherwise.</returns>
+	internal static WindowLayoutState LayoutStateFromFlags(SDLWindowFlags flags) =>
+		flags.HasFlag(SDLWindowFlags.Fullscreen) ? WindowLayoutState.Fullscreen
+		: flags.HasFlag(SDLWindowFlags.Minimized) ? WindowLayoutState.Minimized
+		: flags.HasFlag(SDLWindowFlags.Maximized) ? WindowLayoutState.Maximized
+		: WindowLayoutState.Normal;
+
+	/// <summary>Finds the monitor for an SDL display, creating it the first time the display is seen.</summary>
+	/// <param name="display">The SDL display id, where 0 means SDL could not tell.</param>
+	/// <returns>The same monitor for the same display, or null for display 0.</returns>
+	internal IMonitor? MonitorFor(uint display)
+	{
+		if (display == 0)
+		{
+			return null;
+		}
+
+		if (!monitors.TryGetValue(display, out SdlMonitor? monitor))
+		{
+			monitor = new SdlMonitor(display);
+			monitors[display] = monitor;
+		}
+
+		return monitor;
+	}
+
+	[ExcludeFromCodeCoverage(Justification = "Reads a live SDL window, which unit tests do not have.")]
+	private static Vector2D<int> NativeSize(SDLWindowPtr handle)
+	{
+		int width = 0;
+		int height = 0;
+		SDL.GetWindowSize(handle, ref width, ref height);
+		return new(width, height);
+	}
+
+	[ExcludeFromCodeCoverage(Justification = "Reads a live SDL window, which unit tests do not have.")]
+	private static Vector2D<int> NativePosition(SDLWindowPtr handle)
+	{
+		int x = 0;
+		int y = 0;
+		SDL.GetWindowPosition(handle, ref x, ref y);
+		return new(x, y);
+	}
+
+	[ExcludeFromCodeCoverage(Justification = "Reads a live SDL window, which unit tests do not have.")]
+	private static Vector2D<int> NativeFramebufferSize(SDLWindowPtr handle)
+	{
+		int width = 0;
+		int height = 0;
+		SDL.GetWindowSizeInPixels(handle, ref width, ref height);
+		return new(width, height);
+	}
 
 	/// <inheritdoc/>
 	public nint Win32Handle => OperatingSystem.IsWindows() ? NativePointer(SDL.SDL_PROP_WINDOW_WIN32_HWND_POINTER) : 0;
