@@ -125,6 +125,23 @@ internal sealed class GL3DWrapper(GL gl) : IGL3D
 
 	public void Uniform1(int location, int value) => gl.Uniform1i(location, value);
 
+	public void Uniform1(int location, float value) => gl.Uniform1f(location, value);
+
+	public void Uniform3(int location, float x, float y, float z) => gl.Uniform3f(location, x, y, z);
+
+	public void Uniform4(int location, float x, float y, float z, float w) => gl.Uniform4f(location, x, y, z, w);
+
+	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The span is pinned for the duration of the upload, which copies it.")]
+	public unsafe void TexImage3D(GLEnum target, GLEnum internalFormat, int width, int height, int depth, GLEnum format, GLEnum type, ReadOnlySpan<byte> data)
+	{
+		fixed (byte* pixels = data)
+		{
+			gl.TexImage3D((GLTextureTarget)target, 0, (GLInternalFormat)internalFormat, width, height, depth, 0, (GLPixelFormat)format, (GLPixelType)type, pixels);
+		}
+	}
+
+	public void PixelStore(GLEnum pname, int param) => gl.PixelStorei((GLPixelStoreParameter)pname, param);
+
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The matrix is pinned for the upload only and the pointer is not retained.")]
 	public unsafe void UniformMatrix4(int location, ReadOnlySpan<float> value)
 	{
@@ -164,6 +181,8 @@ internal sealed class GL3DWrapper(GL gl) : IGL3D
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "A null offset means the start of the bound element buffer; it is never dereferenced here.")]
 	public unsafe void DrawElements(GLEnum mode, int count) =>
 		gl.DrawElements((GLPrimitiveType)mode, count, GLDrawElementsType.UnsignedInt, null);
+
+	public void DrawArrays(GLEnum mode, int first, int count) => gl.DrawArrays((GLPrimitiveType)mode, first, count);
 
 	private uint CompileShader(GLShaderType type, string source)
 	{
