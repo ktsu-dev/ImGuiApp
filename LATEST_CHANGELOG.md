@@ -2,6 +2,7 @@
 
 Changes since v3.0.0:
 
+- [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
 - [patch] Cover every key position and the window's layout and monitor logic (Claude)
 - Merge claude/silk-free-public-api into claude/hexa-sdl3 (Claude)
 - Merge main into claude/silk-free-public-api (Claude)
@@ -449,7 +450,6 @@ Changes since v3.0.0:
 - Cover the new link-flattening lines to clear the Sonar quality gate (Claude)
 - [minor] Add a link-flattening force to keep steep edges' curves visible (Claude)
 - Merge main into the node editor zoom branch (Claude)
-- Merge remote-tracking branch 'origin/main' into claude/imguiapp-issue-354-7ftjju (Claude)
-- fix: use Ensure.NotNull for the renderer's 
+- Merge remote-tracking branch 'origin/main' into claude/imguia
 
 ... (truncated due to NuGet length limits)
