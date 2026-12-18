@@ -733,7 +733,10 @@ Represents the state of the application window.
 |------|------|-------------|
 | `Size` | `Vector2` | The size of the window |
 | `Pos` | `Vector2` | The position of the window |
-| `LayoutState` | `WindowState` | The layout state of the window (Normal, Maximized, etc.) |
+| `LayoutState` | `WindowLayoutState` | The layout state of the window: `Normal`, `Minimized`, `Maximized` or `Fullscreen` |
+
+`WindowLayoutState` belongs to `ktsu.ImGui.App`, so saving and restoring whether the window was
+maximized needs no reference to the windowing library behind ImGuiApp.
 
 ## Tiling window managers and Wayland
 

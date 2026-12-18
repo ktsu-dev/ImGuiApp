@@ -98,7 +98,7 @@ public sealed class ImGuiAppTests : IDisposable
 		ImGuiAppWindowState state = new();
 		Assert.AreEqual(new Vector2(1280, 720), state.Size);
 		Assert.AreEqual(new Vector2(-short.MinValue, -short.MinValue), state.Pos);
-		Assert.AreEqual(WindowState.Normal, state.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, state.LayoutState);
 	}
 
 	[TestMethod]
@@ -584,7 +584,7 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 	/// reload path uploads through <see cref="IRendererBackend"/> rather than through this object, so
 	/// no GL entry point is ever called.
 	/// </summary>
-	private static Silk.NET.OpenGL.GL UnboundGL() => new(Mock.Of<INativeContext>());
+	private static Hexa.NET.OpenGL.GL UnboundGL() => new(Mock.Of<HexaGen.Runtime.IGLContext>());
 
 	[TestMethod]
 	public void CheckAndHandleContextChange_WhenTheGLIsReplaced_ReloadsTrackedTextures()
@@ -614,14 +614,14 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 			};
 			ImGuiApp.Textures[path] = texture;
 
-			using Silk.NET.OpenGL.GL first = UnboundGL();
+			using Hexa.NET.OpenGL.GL first = UnboundGL();
 			ImGuiApp.gl = first;
 			ImGuiApp.CheckAndHandleContextChange();
 
 			Assert.AreEqual(0, backend.CreateTextureCallCount, "The first observation of a GL has nothing to reload against");
 			Assert.AreEqual(1001, texture.TextureId, "The first observation should leave the tracked texture alone");
 
-			using Silk.NET.OpenGL.GL second = UnboundGL();
+			using Hexa.NET.OpenGL.GL second = UnboundGL();
 			ImGuiApp.gl = second;
 			ImGuiApp.CheckAndHandleContextChange();
 
@@ -662,7 +662,7 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 				Height = 1
 			};
 
-			using Silk.NET.OpenGL.GL only = UnboundGL();
+			using Hexa.NET.OpenGL.GL only = UnboundGL();
 			ImGuiApp.gl = only;
 
 			ImGuiApp.CheckAndHandleContextChange();

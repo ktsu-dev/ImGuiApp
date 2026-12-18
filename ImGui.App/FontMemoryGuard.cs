@@ -8,7 +8,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Hexa.NET.ImGui;
 #if !IOS
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
+using ktsu.ImGui.App.ImGuiController;
 #endif
 
 /// <summary>
@@ -444,7 +445,7 @@ public static class FontMemoryGuard
 	/// </summary>
 	/// <param name="gl">OpenGL context for querying GPU information.</param>
 	/// <returns>True if GPU memory was successfully detected and configuration updated.</returns>
-	public static bool TryDetectAndConfigureGpuMemory(GL gl)
+	internal static bool TryDetectAndConfigureGpuMemory(GL gl)
 	{
 		if (gl == null || !CurrentConfig.EnableGpuMemoryDetection)
 		{
@@ -454,8 +455,8 @@ public static class FontMemoryGuard
 		try
 		{
 			// Get GPU vendor and renderer information
-			string vendor = gl.GetStringS(GLEnum.Vendor) ?? "";
-			string renderer = gl.GetStringS(GLEnum.Renderer) ?? "";
+			string vendor = gl.GetStringS(GLStringName.Vendor) ?? "";
+			string renderer = gl.GetStringS(GLStringName.Renderer) ?? "";
 			bool isIntelGpu = vendor.Contains("Intel", StringComparison.OrdinalIgnoreCase);
 			bool isAmdGpu = vendor.Contains("AMD", StringComparison.OrdinalIgnoreCase) || vendor.Contains("ATI", StringComparison.OrdinalIgnoreCase);
 			bool isNvidiaGpu = vendor.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase);
@@ -511,12 +512,10 @@ public static class FontMemoryGuard
 	private static long TryQueryGpuMemory(GL gl, bool isNvidiaGpu, bool isAmdGpu)
 	{
 		// Try NVIDIA extension first (works on discrete NVIDIA GPUs)
-		// Note: NVIDIA memory extensions typically aren't available as TryGetExtension in Silk.NET
-		// We'll use direct OpenGL calls instead
 		if (isNvidiaGpu && gl.IsExtensionPresent("GL_NVX_gpu_memory_info"))
 		{
-			gl.GetInteger((GLEnum)0x9048, out int totalMemKB); // GL_GPU_MEMORY_TOTAL_AVAILABLE_MEMORY_NVX
-			gl.GetInteger((GLEnum)0x9049, out int currentMemKB); // GL_GPU_MEMORY_CURRENT_AVAILABLE_MEMORY_NVX
+			gl.GetIntegerv((GLGetPName)0x9048, out int totalMemKB); // GL_GPU_MEMORY_TOTAL_AVAILABLE_MEMORY_NVX
+			gl.GetIntegerv((GLGetPName)0x9049, out int currentMemKB); // GL_GPU_MEMORY_CURRENT_AVAILABLE_MEMORY_NVX
 			DebugLogger.Log($"FontMemoryGuard: NVIDIA GPU memory: {totalMemKB}KB total, {currentMemKB}KB available");
 			return currentMemKB;
 		}
@@ -525,7 +524,7 @@ public static class FontMemoryGuard
 		if (isAmdGpu && gl.IsExtensionPresent("GL_ATI_meminfo"))
 		{
 			Span<int> memInfo = stackalloc int[4];
-			gl.GetInteger((GLEnum)0x87FC, memInfo); // GL_TEXTURE_FREE_MEMORY_ATI
+			gl.GetIntegerv((GLGetPName)0x87FC, memInfo); // GL_TEXTURE_FREE_MEMORY_ATI
 			long availableMemoryKB = memInfo[0];
 			DebugLogger.Log($"FontMemoryGuard: AMD GPU texture memory: {availableMemoryKB}KB available");
 			return availableMemoryKB;

@@ -15,7 +15,7 @@ using ktsu.ImGui.App.ImGuiController;
 using ktsu.ImGui.Rendering;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Covers the OpenGL <see cref="IRenderer3D"/> against a recording, stateful stand-in for the
@@ -44,10 +44,10 @@ public sealed class GLRenderer3DTests
 
 		Assert.AreEqual((nint)FakeGL3D.FirstTexture, target, "The handle is the colour texture's name.");
 		Assert.AreEqual(target, renderer.GetTargetTexture(target));
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba8,64x32)");
-		CollectionAssert.Contains(gl.Calls, "RenderbufferStorage(DepthComponent24,64x32)");
-		CollectionAssert.Contains(gl.Calls, $"FramebufferTexture2D(ColorAttachment0,{FakeGL3D.FirstTexture})");
-		CollectionAssert.Contains(gl.Calls, $"FramebufferRenderbuffer(DepthAttachment,{FakeGL3D.FirstRenderbuffer})");
+		CollectionAssert.Contains(gl.Calls, $"TexImage2D({GLEnum.Rgba8},64x32)");
+		CollectionAssert.Contains(gl.Calls, $"RenderbufferStorage(DepthComponent24,64x32)");
+		CollectionAssert.Contains(gl.Calls, $"FramebufferTexture2D({GLEnum.ColorAttachment0},{FakeGL3D.FirstTexture})");
+		CollectionAssert.Contains(gl.Calls, $"FramebufferRenderbuffer({GLEnum.DepthAttachment},{FakeGL3D.FirstRenderbuffer})");
 	}
 
 	[TestMethod]
@@ -189,7 +189,7 @@ public sealed class GLRenderer3DTests
 		nint shown = controller.CreateRenderTarget(16, 16, depth: false);
 		controller.ToneMap(hdr, shown, ToneMap3D.Default);
 
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba16f,16x16)");
+		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba16F,16x16)");
 		Assert.HasCount(1, gl.Draws);
 	}
 
@@ -202,7 +202,7 @@ public sealed class GLRenderer3DTests
 		Assert.IsTrue(renderer.SupportsFormat(RenderTargetFormat.Rgba16F));
 		renderer.CreateRenderTarget(64, 32, depth: true, RenderTargetFormat.Rgba16F);
 
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba16f,64x32)");
+		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba16F,64x32)");
 		CollectionAssert.Contains(gl.Calls, "RenderbufferStorage(DepthComponent24,64x32)");
 	}
 
@@ -216,7 +216,7 @@ public sealed class GLRenderer3DTests
 
 		Assert.IsTrue(renderer.ResizeRenderTarget(target, 40, 20));
 
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba16f,40x20)");
+		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba16F,40x20)");
 	}
 
 	[TestMethod]
@@ -230,8 +230,8 @@ public sealed class GLRenderer3DTests
 
 		FakeGL3D.DrawRecord draw = gl.Draws.Single();
 		Assert.Contains(GLEnum.Blend, draw.Enabled);
-		Assert.AreEqual(GLEnum.SrcAlpha, draw.BlendSrcRgb);
-		Assert.AreEqual(GLEnum.One, draw.BlendDstRgb, "Additive keeps the whole destination.");
+		Assert.AreEqual(GLBlendingFactor.SrcAlpha, draw.BlendSrcRgb);
+		Assert.AreEqual(GLBlendingFactor.One, draw.BlendDstRgb, "Additive keeps the whole destination.");
 	}
 
 	[TestMethod]
@@ -245,8 +245,8 @@ public sealed class GLRenderer3DTests
 
 		FakeGL3D.DrawRecord draw = gl.Draws.Single();
 		Assert.Contains(GLEnum.Blend, draw.Enabled);
-		Assert.AreEqual(GLEnum.One, draw.BlendSrcRgb, "The source is already weighted.");
-		Assert.AreEqual(GLEnum.OneMinusSrcAlpha, draw.BlendDstRgb);
+		Assert.AreEqual(GLBlendingFactor.One, draw.BlendSrcRgb, "The source is already weighted.");
+		Assert.AreEqual(GLBlendingFactor.OneMinusSrcAlpha, draw.BlendDstRgb);
 	}
 
 	[TestMethod]
@@ -341,7 +341,7 @@ public sealed class GLRenderer3DTests
 		nint volume = renderer.CreateVolumeTexture(3, 2, 5, 1, new Half[30]);
 
 		Assert.IsTrue(renderer.IsVolume(volume));
-		CollectionAssert.Contains(gl.Calls, "TexImage3D(R16f,3x2x5,Red,HalfFloat,60,align=1)", "Odd-width rows of two-byte texels need an alignment of one.");
+		CollectionAssert.Contains(gl.Calls, "TexImage3D(R16F,3x2x5,Red,HalfFloat,60,align=1)", "Odd-width rows of two-byte texels need an alignment of one.");
 		Assert.AreEqual(before, gl.Snapshot(), "The 3D binding and the unpack alignment are put back.");
 	}
 
@@ -353,7 +353,7 @@ public sealed class GLRenderer3DTests
 
 		renderer.CreateVolumeTexture(2, 2, 2, 4, new Half[32]);
 
-		CollectionAssert.Contains(gl.Calls, "TexImage3D(Rgba16f,2x2x2,Rgba,HalfFloat,64,align=1)");
+		CollectionAssert.Contains(gl.Calls, "TexImage3D(Rgba16F,2x2x2,Rgba,HalfFloat,64,align=1)");
 	}
 
 	[TestMethod]
@@ -443,7 +443,7 @@ public sealed class GLRenderer3DTests
 		Assert.AreEqual((int)FakeGL3D.FirstFramebuffer, draw.Framebuffer);
 		Assert.AreEqual((int)volume, draw.Texture3D, "The volume is bound as a 3D texture.");
 		Assert.AreEqual("0,0,32,24", draw.Viewport);
-		Assert.AreEqual(GLEnum.One, draw.BlendDstRgb, "Additive keeps the whole destination.");
+		Assert.AreEqual(GLBlendingFactor.One, draw.BlendDstRgb, "Additive keeps the whole destination.");
 		Assert.DoesNotContain(GLEnum.DepthTest, draw.Enabled);
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), new Vector4(0.5f, 0.25f, 0.125f, 1f));
 		CollectionAssert.Contains(gl.Uniforms.Values.ToArray(), new Vector3(4, 4, 4));
@@ -560,8 +560,8 @@ public sealed class GLRenderer3DTests
 		Assert.IsTrue(renderer.ResizeRenderTarget(target, 40, 20));
 
 		Assert.AreEqual(target, renderer.GetTargetTexture(target), "A caller showing the target need not rebind.");
-		CollectionAssert.Contains(gl.Calls, "TexImage2D(Rgba8,40x20)");
-		CollectionAssert.Contains(gl.Calls, "RenderbufferStorage(DepthComponent24,40x20)");
+		CollectionAssert.Contains(gl.Calls, $"TexImage2D({GLEnum.Rgba8},40x20)");
+		CollectionAssert.Contains(gl.Calls, $"RenderbufferStorage(DepthComponent24,40x20)");
 		Assert.IsFalse(gl.Calls.Any(c => c.StartsWith("Gen", StringComparison.Ordinal)), "Resizing reuses every object.");
 	}
 
@@ -614,7 +614,7 @@ public sealed class GLRenderer3DTests
 		Assert.Contains(GLEnum.DepthTest, draw.Enabled);
 		Assert.IsFalse(draw.DepthWrite, "DepthMode.Test tests without writing.");
 		Assert.Contains(GLEnum.CullFace, draw.Enabled);
-		Assert.AreEqual(GLEnum.CW, draw.FrontFace, "The shader flips y, which flips the winding that counts as front.");
+		Assert.AreEqual(GLEnum.Cw, draw.FrontFace, "The shader flips y, which flips the winding that counts as front.");
 		Assert.AreEqual(GLEnum.Back, draw.CullFaceMode);
 		Assert.DoesNotContain(GLEnum.Blend, draw.Enabled);
 		Assert.DoesNotContain(GLEnum.ScissorTest, draw.Enabled, "The frame's scissor rectangle has nothing to do with the target.");
@@ -742,7 +742,7 @@ public sealed class GLRenderer3DTests
 		renderer.Clear(target, new Vector4(0.25f, 0.5f, 0.75f, 1f), 1f);
 
 		FakeGL3D.ClearRecord clear = gl.Clears.Single();
-		Assert.AreEqual(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit, clear.Mask);
+		Assert.AreEqual(GLClearBufferMask.ColorBufferBit | GLClearBufferMask.DepthBufferBit, clear.Mask);
 		Assert.AreEqual((int)FakeGL3D.FirstFramebuffer, clear.Framebuffer);
 		Assert.IsTrue(clear.DepthWrite, "A depth clear with depth writes off clears nothing.");
 		Assert.IsFalse(clear.ScissorTest, "A scissored clear clears part of the target.");
@@ -880,8 +880,8 @@ public sealed class GLRenderer3DTests
 			gl.integers[GLEnum.BlendEquationRgb] = (int)GLEnum.FuncSubtract;
 			gl.integers[GLEnum.BlendEquationAlpha] = (int)GLEnum.Max;
 			gl.integers[GLEnum.BlendSrcRgb] = (int)GLEnum.DstColor;
-			gl.integers[GLEnum.BlendDstRgb] = (int)GLEnum.Zero;
-			gl.integers[GLEnum.BlendSrcAlpha] = (int)GLEnum.One;
+			gl.integers[GLEnum.BlendDstRgb] = (int)GLBlendingFactor.Zero;
+			gl.integers[GLEnum.BlendSrcAlpha] = (int)GLBlendingFactor.One;
 			gl.integers[GLEnum.BlendDstAlpha] = (int)GLEnum.SrcAlpha;
 			gl.enabled.Add(GLEnum.ScissorTest);
 			gl.enabled.Add(GLEnum.Blend);
@@ -947,8 +947,20 @@ public sealed class GLRenderer3DTests
 		{
 		}
 
+		// Hexa's GLEnum gives several names to one value (Rgba16F, Rgba16FArb and Rgba16FExt), so ToString
+		// may pick any of them. The recorded calls use the core names so the assertions stay stable.
+		private static string Name(GLEnum value) => value switch
+		{
+			GLEnum.Rgba16F => nameof(GLEnum.Rgba16F),
+			GLEnum.R16F => nameof(GLEnum.R16F),
+			GLEnum.HalfFloat => nameof(GLEnum.HalfFloat),
+			GLEnum.Red => nameof(GLEnum.Red),
+			GLEnum.DepthComponent24 => nameof(GLEnum.DepthComponent24),
+			_ => value.ToString(),
+		};
+
 		public void TexImage2DEmpty(GLEnum target, GLEnum internalFormat, int width, int height) =>
-			Calls.Add($"TexImage2D({internalFormat},{width}x{height})");
+			Calls.Add($"TexImage2D({Name(internalFormat)},{width}x{height})");
 
 		public void DeleteTexture(uint texture) => Calls.Add($"DeleteTexture({texture})");
 
@@ -990,7 +1002,7 @@ public sealed class GLRenderer3DTests
 		public void BindRenderbuffer(uint renderbuffer) => integers[GLEnum.RenderbufferBinding] = (int)renderbuffer;
 
 		public void RenderbufferStorage(GLEnum internalFormat, int width, int height) =>
-			Calls.Add($"RenderbufferStorage({internalFormat},{width}x{height})");
+			Calls.Add($"RenderbufferStorage({Name(internalFormat)},{width}x{height})");
 
 		public void DeleteRenderbuffer(uint renderbuffer) => Calls.Add($"DeleteRenderbuffer({renderbuffer})");
 
@@ -1012,7 +1024,7 @@ public sealed class GLRenderer3DTests
 
 		public void ClearDepth(float depth) => clearDepth = depth;
 
-		public void Clear(ClearBufferMask mask)
+		public void Clear(GLClearBufferMask mask)
 		{
 			Calls.Add($"Clear({mask})");
 			Clears.Add(new ClearRecord(
@@ -1037,7 +1049,7 @@ public sealed class GLRenderer3DTests
 			integers[GLEnum.BlendEquationAlpha] = (int)modeAlpha;
 		}
 
-		public void BlendFuncSeparate(GLEnum srcRgb, GLEnum dstRgb, GLEnum srcAlpha, GLEnum dstAlpha)
+		public void BlendFuncSeparate(GLBlendingFactor srcRgb, GLBlendingFactor dstRgb, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 		{
 			integers[GLEnum.BlendSrcRgb] = (int)srcRgb;
 			integers[GLEnum.BlendDstRgb] = (int)dstRgb;
@@ -1115,8 +1127,8 @@ public sealed class GLRenderer3DTests
 				integers.GetValueOrDefault(GLEnum.DepthWritemask) != 0,
 				(GLEnum)integers.GetValueOrDefault(GLEnum.FrontFace),
 				(GLEnum)integers.GetValueOrDefault(GLEnum.CullFaceMode),
-				(GLEnum)integers.GetValueOrDefault(GLEnum.BlendSrcRgb),
-				(GLEnum)integers.GetValueOrDefault(GLEnum.BlendDstRgb),
+				(GLBlendingFactor)integers.GetValueOrDefault(GLEnum.BlendSrcRgb),
+				(GLBlendingFactor)integers.GetValueOrDefault(GLEnum.BlendDstRgb),
 				integers.GetValueOrDefault(GLEnum.CurrentProgram),
 				textureByUnit.GetValueOrDefault((0, GLEnum.Texture2D)),
 				textureByUnit.GetValueOrDefault((0, GLEnum.Texture3D))));
@@ -1134,8 +1146,8 @@ public sealed class GLRenderer3DTests
 				integers.GetValueOrDefault(GLEnum.DepthWritemask) != 0,
 				(GLEnum)integers.GetValueOrDefault(GLEnum.FrontFace),
 				(GLEnum)integers.GetValueOrDefault(GLEnum.CullFaceMode),
-				(GLEnum)integers.GetValueOrDefault(GLEnum.BlendSrcRgb),
-				(GLEnum)integers.GetValueOrDefault(GLEnum.BlendDstRgb),
+				(GLBlendingFactor)integers.GetValueOrDefault(GLEnum.BlendSrcRgb),
+				(GLBlendingFactor)integers.GetValueOrDefault(GLEnum.BlendDstRgb),
 				integers.GetValueOrDefault(GLEnum.CurrentProgram),
 				textureByUnit.GetValueOrDefault((0, GLEnum.Texture2D)),
 				textureByUnit.GetValueOrDefault((0, GLEnum.Texture3D))));
@@ -1148,7 +1160,7 @@ public sealed class GLRenderer3DTests
 		public void Uniform4(int location, float x, float y, float z, float w) => Uniforms[location] = new Vector4(x, y, z, w);
 
 		public void TexImage3D(GLEnum target, GLEnum internalFormat, int width, int height, int depth, GLEnum format, GLEnum type, ReadOnlySpan<byte> data) =>
-			Calls.Add($"TexImage3D({internalFormat},{width}x{height}x{depth},{format},{type},{data.Length},align={integers.GetValueOrDefault(GLEnum.UnpackAlignment)})");
+			Calls.Add($"TexImage3D({Name(internalFormat)},{width}x{height}x{depth},{Name(format)},{Name(type)},{data.Length},align={integers.GetValueOrDefault(GLEnum.UnpackAlignment)})");
 
 		public void PixelStore(GLEnum pname, int param) => integers[pname] = param;
 
@@ -1161,12 +1173,12 @@ public sealed class GLRenderer3DTests
 			bool DepthWrite,
 			GLEnum FrontFace,
 			GLEnum CullFaceMode,
-			GLEnum BlendSrcRgb,
-			GLEnum BlendDstRgb,
+			GLBlendingFactor BlendSrcRgb,
+			GLBlendingFactor BlendDstRgb,
 			int Program,
 			int Texture,
 			int Texture3D);
 
-		public sealed record ClearRecord(ClearBufferMask Mask, int Framebuffer, bool DepthWrite, bool ScissorTest, string Color);
+		public sealed record ClearRecord(GLClearBufferMask Mask, int Framebuffer, bool DepthWrite, bool ScissorTest, string Color);
 	}
 }

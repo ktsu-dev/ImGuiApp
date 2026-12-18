@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 using ktsu.ImGui.Rendering;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// The OpenGL backend's <see cref="IRenderer3D"/>: offscreen framebuffers and a second shader
@@ -543,12 +543,12 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 			gl.Disable(GLEnum.ScissorTest);
 			gl.ClearColor(color.X, color.Y, color.Z, color.W);
 
-			ClearBufferMask mask = ClearBufferMask.ColorBufferBit;
+			GLClearBufferMask mask = GLClearBufferMask.ColorBufferBit;
 			if (resolved.Depth != 0)
 			{
 				gl.DepthMask(true);
 				gl.ClearDepth(depth);
-				mask |= ClearBufferMask.DepthBufferBit;
+				mask |= GLClearBufferMask.DepthBufferBit;
 			}
 
 			gl.Clear(mask);
@@ -714,7 +714,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 		gl.PixelStore(GLEnum.UnpackAlignment, 1);
 		gl.TexImage3D(
 			GLEnum.Texture3D,
-			channels == 1 ? GLEnum.R16f : GLEnum.Rgba16f,
+			channels == 1 ? GLEnum.R16F : GLEnum.Rgba16F,
 			width,
 			height,
 			depth,
@@ -876,7 +876,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 	private static GLEnum InternalFormatOf(RenderTargetFormat format) => format switch
 	{
 		RenderTargetFormat.Rgba8 => GLEnum.Rgba8,
-		RenderTargetFormat.Rgba16F => GLEnum.Rgba16f,
+		RenderTargetFormat.Rgba16F => GLEnum.Rgba16F,
 		_ => throw new NotSupportedException($"No OpenGL storage for {format}."),
 	};
 
@@ -1009,7 +1009,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 		}
 
 		gl.Enable(GLEnum.CullFace);
-		gl.FrontFace(GLEnum.CW);
+		gl.FrontFace(GLEnum.Cw);
 		gl.CullFace(mode == CullMode.Back ? GLEnum.Back : GLEnum.Front);
 	}
 
@@ -1026,18 +1026,18 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 		if (mode == BlendMode.Additive)
 		{
 			// Colour accumulates scaled by its alpha; alpha accumulates as coverage.
-			gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.One, GLEnum.One, GLEnum.One);
+			gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.One, GLBlendingFactor.One, GLBlendingFactor.One);
 			return;
 		}
 
 		if (mode == BlendMode.Premultiplied)
 		{
 			// The source colour is already weighted; the destination is dimmed by what the source covers.
-			gl.BlendFuncSeparate(GLEnum.One, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+			gl.BlendFuncSeparate(GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 			return;
 		}
 
-		gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+		gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 	}
 
 	/// <summary>
@@ -1182,7 +1182,7 @@ internal sealed class GLRenderer3D(IGL3D gl) : IRenderer3D, IDisposable
 			gl.CullFace((GLEnum)cullFaceMode);
 			gl.FrontFace((GLEnum)frontFace);
 			gl.BlendEquationSeparate((GLEnum)blendEquationRgb, (GLEnum)blendEquationAlpha);
-			gl.BlendFuncSeparate((GLEnum)blendSrcRgb, (GLEnum)blendDstRgb, (GLEnum)blendSrcAlpha, (GLEnum)blendDstAlpha);
+			gl.BlendFuncSeparate((GLBlendingFactor)blendSrcRgb, (GLBlendingFactor)blendDstRgb, (GLBlendingFactor)blendSrcAlpha, (GLBlendingFactor)blendDstAlpha);
 			SetCapability(gl, GLEnum.DepthTest, depthTest);
 			SetCapability(gl, GLEnum.CullFace, cullFace);
 			SetCapability(gl, GLEnum.Blend, blend);

@@ -6,7 +6,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Presents an OpenGL window in HDR on macOS: an extended dynamic range <c>CAMetalLayer</c> over the
@@ -227,20 +227,20 @@ internal sealed partial class MetalEdrPresenter : IHdrPresenter
 		}
 
 		glTexture = gl.GenTexture();
-		int previous = gl.GetInteger(GetPName.TextureBindingRectangle);
-		gl.BindTexture(TextureTarget.TextureRectangle, glTexture);
+		gl.GetIntegerv(GLGetPName.TextureBindingRectangle, out int previous);
+		gl.BindTexture(GLTextureTarget.Rectangle, glTexture);
 		int error = NativeMethods.CGLTexImageIOSurface2D(NativeMethods.CGLGetCurrentContext(), GlTextureRectangle, GlRgba16F, width, height, GlRgba, GlHalfFloat, surface, 0);
-		gl.BindTexture(TextureTarget.TextureRectangle, (uint)previous);
+		gl.BindTexture(GLTextureTarget.Rectangle, (uint)previous);
 		if (error != 0)
 		{
 			ReleaseTarget();
 			return false;
 		}
 
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
-		gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0, TextureTarget.TextureRectangle, glTexture, 0);
-		bool complete = gl.CheckFramebufferStatus(FramebufferTarget.Framebuffer) == GLEnum.FramebufferComplete;
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, framebuffer);
+		gl.FramebufferTexture2D(GLFramebufferTarget.Framebuffer, GLFramebufferAttachment.ColorAttachment0, GLTextureTarget.Rectangle, glTexture, 0);
+		bool complete = gl.CheckFramebufferStatus(GLFramebufferTarget.Framebuffer) == GLEnum.FramebufferComplete;
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, 0);
 		return complete;
 	}
 

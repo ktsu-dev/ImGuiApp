@@ -18,7 +18,7 @@ using ktsu.ScopedAction;
 using ktsu.Semantics.Paths;
 using ktsu.Semantics.Strings;
 using Silk.NET.Input;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 using Silk.NET.Windowing;
 
 /// <summary>
@@ -74,7 +74,7 @@ public static partial class ImGuiApp
 		{
 			Size = LastNormalWindowState.Size,
 			Pos = LastNormalWindowState.Pos,
-			LayoutState = window?.WindowState ?? Silk.NET.Windowing.WindowState.Normal
+			LayoutState = window?.WindowState.ToLayoutState() ?? WindowLayoutState.Normal
 		};
 	}
 
@@ -270,7 +270,7 @@ public static partial class ImGuiApp
 		{
 			Size = config.InitialWindowState.Size,
 			Pos = config.InitialWindowState.Pos,
-			LayoutState = Silk.NET.Windowing.WindowState.Normal,
+			LayoutState = WindowLayoutState.Normal,
 		};
 
 		if (config.TestMode)
@@ -394,7 +394,7 @@ public static partial class ImGuiApp
 			SetupHdrOutput(config);
 
 			ImGui.GetStyle().WindowRounding = 0;
-			window.WindowState = config.InitialWindowState.LayoutState;
+			window.WindowState = config.InitialWindowState.LayoutState.ToWindowState();
 
 			if (config.HideOnClose)
 			{
@@ -558,7 +558,7 @@ public static partial class ImGuiApp
 			{
 				Size = new(window.Size.X, window.Size.Y),
 				Pos = new(window.Position.X, window.Position.Y),
-				LayoutState = window.WindowState,
+				LayoutState = window.WindowState.ToLayoutState(),
 			};
 		}
 
@@ -622,11 +622,11 @@ public static partial class ImGuiApp
 		ImGuiAppWindowState state = preOverlayWindowState;
 		preOverlayWindowState = null;
 
-		window.WindowState = state.LayoutState;
+		window.WindowState = state.LayoutState.ToWindowState();
 
 		// Size and position only matter for a normal window; a maximized/fullscreen layout state
 		// already dictates the geometry.
-		if (state.LayoutState == Silk.NET.Windowing.WindowState.Normal)
+		if (state.LayoutState == WindowLayoutState.Normal)
 		{
 			window.Size = new((int)state.Size.X, (int)state.Size.Y);
 			window.Position = new((int)state.Pos.X, (int)state.Pos.Y);
@@ -655,7 +655,7 @@ public static partial class ImGuiApp
 			return;
 		}
 
-		gl?.Viewport(window.FramebufferSize);
+		gl?.Viewport(0, 0, window.FramebufferSize.X, window.FramebufferSize.Y);
 		CaptureWindowNormalState();
 		UpdateDpiScale();
 		CheckAndHandleContextChange();
@@ -1260,11 +1260,11 @@ public static partial class ImGuiApp
 
 	internal static void AdjustConfigForStartup(ImGuiAppConfig config)
 	{
-		if (config.InitialWindowState.LayoutState == Silk.NET.Windowing.WindowState.Minimized)
+		if (config.InitialWindowState.LayoutState == WindowLayoutState.Minimized)
 		{
 			// Automatically convert minimized state to normal to prevent startup issues
 			// This commonly happens when restoring persisted window state
-			config.InitialWindowState.LayoutState = Silk.NET.Windowing.WindowState.Normal;
+			config.InitialWindowState.LayoutState = WindowLayoutState.Normal;
 			DebugLogger.Log("ImGuiApp.Start: Initial window state was minimized, automatically converted to normal for proper startup.");
 		}
 	}
@@ -1323,7 +1323,7 @@ public static partial class ImGuiApp
 				Pos = CompositorOwnsWindowGeometry
 					? LastNormalWindowState.Pos
 					: new(window.Position.X, window.Position.Y),
-				LayoutState = Silk.NET.Windowing.WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			};
 		}
 	}

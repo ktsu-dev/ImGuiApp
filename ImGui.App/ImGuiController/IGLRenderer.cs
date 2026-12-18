@@ -4,7 +4,7 @@ namespace ktsu.ImGui.App.ImGuiController;
 
 using System;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// The OpenGL calls <see cref="OpenGLRenderer"/> issues, and nothing more.
@@ -68,7 +68,7 @@ internal interface IGLRenderer
 	public void BlendEquationSeparate(GLEnum modeRgb, GLEnum modeAlpha);
 
 	/// <summary>Sets the blend factors for colour and alpha separately.</summary>
-	public void BlendFuncSeparate(GLEnum srcRgb, GLEnum dstRgb, GLEnum srcAlpha, GLEnum dstAlpha);
+	public void BlendFuncSeparate(GLBlendingFactor srcRgb, GLBlendingFactor dstRgb, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha);
 
 	/// <summary>Sets the viewport.</summary>
 	public void Viewport(int x, int y, int width, int height);

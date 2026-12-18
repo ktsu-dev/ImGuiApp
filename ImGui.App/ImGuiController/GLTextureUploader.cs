@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 
 using Hexa.NET.ImGui;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Carries out <see cref="TextureReconciler"/>'s decisions against OpenGL.
