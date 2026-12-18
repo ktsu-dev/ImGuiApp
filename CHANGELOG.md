@@ -3,6 +3,7 @@
 Changes since v3.0.0:
 
 - [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
+- Merge main into dependabot/nuget/Polyfill-12.0.0 (Claude)
 - [patch] Cover every key position and the window's layout and monitor logic (Claude)
 - Merge claude/silk-free-public-api into claude/hexa-sdl3 (Claude)
 - Merge main into claude/silk-free-public-api (Claude)
