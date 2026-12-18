@@ -23,6 +23,7 @@ internal static class Util
 	}
 
 	[Conditional("DEBUG")]
+	[ExcludeFromCodeCoverage(Justification = "Reads a live OpenGL context's error flag, which unit tests do not have.")]
 	public static void CheckGlError(this GL gl, string title)
 	{
 		GLErrorCode error = (GLErrorCode)gl.GetError();
@@ -39,6 +40,7 @@ internal static class Util
 	/// <param name="name">The string to read.</param>
 	/// <returns>The string, or null when the driver returns none.</returns>
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The driver owns the string, which is copied before the pointer goes out of scope.")]
+	[ExcludeFromCodeCoverage(Justification = "Reads a live OpenGL driver's strings, which unit tests do not have.")]
 	public static unsafe string? GetStringS(this GL gl, GLStringName name) =>
 		Marshal.PtrToStringUTF8((nint)gl.GetString(name));
 
@@ -49,6 +51,7 @@ internal static class Util
 	/// <param name="extension">The extension's name, such as GL_ATI_meminfo.</param>
 	/// <returns>True when the context lists the extension.</returns>
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The driver owns each string, which is copied before the pointer goes out of scope.")]
+	[ExcludeFromCodeCoverage(Justification = "Reads a live OpenGL driver's extension list, which unit tests do not have.")]
 	public static unsafe bool IsExtensionPresent(this GL gl, string extension)
 	{
 		gl.GetIntegerv(GLGetPName.NumExtensions, out int count);

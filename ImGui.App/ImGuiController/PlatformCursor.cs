@@ -3,7 +3,7 @@
 namespace ktsu.ImGui.App.ImGuiController;
 
 using Hexa.NET.ImGui;
-using Silk.NET.Input;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Shows the cursor a frame asked for on the operating system's own pointer.
@@ -78,7 +78,6 @@ internal sealed class PlatformCursor
 		}
 
 		cursor.CursorMode = CursorMode.Normal;
-		cursor.Type = CursorType.Standard;
 		cursor.StandardCursor = cursor.IsSupported(standard.Value) ? standard.Value : StandardCursor.Default;
 	}
 }

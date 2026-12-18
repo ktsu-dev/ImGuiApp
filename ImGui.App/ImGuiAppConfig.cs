@@ -5,7 +5,7 @@ namespace ktsu.ImGui.App;
 using System.Resources;
 using ktsu.ScopedAction;
 #if !IOS
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 #endif
 
 /// <summary>
@@ -25,7 +25,7 @@ public class ImGuiAppConfig
 	/// This must be set when TestMode is true.
 	/// </summary>
 	/// <remarks>
-	/// Backed by the desktop windowing layer (Silk.NET) and consumed only by the desktop render
+	/// Backed by the desktop windowing layer (SDL3) and consumed only by the desktop render
 	/// loop, so it is excluded from the <c>net10.0-ios</c> build.
 	/// </remarks>
 	internal IWindow? TestWindow { get; init; }

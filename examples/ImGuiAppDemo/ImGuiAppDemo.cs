@@ -267,7 +267,8 @@ internal static class ImGuiAppDemo
 		ImGui.BulletText("Hexa.NET.ImGuizmo - 3D manipulation gizmos");
 		ImGui.BulletText("Hexa.NET.ImNodes - Node editor system");
 		ImGui.BulletText("Hexa.NET.ImPlot - Advanced plotting library");
-		ImGui.BulletText("Silk.NET");
+		ImGui.BulletText("Hexa.NET.SDL3 - Windowing and input");
+		ImGui.BulletText("Hexa.NET.OpenGL - Rendering");
 		ImGui.BulletText("ktsu.ImGuiApp Framework");
 		ImGui.End();
 	}

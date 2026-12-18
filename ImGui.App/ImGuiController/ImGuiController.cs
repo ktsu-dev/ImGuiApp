@@ -8,13 +8,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Hexa.NET.ImGui;
 using ktsu.ImGui.App;
-using Silk.NET.Input;
-using Silk.NET.Maths;
+using ktsu.ImGui.App.Windowing;
 using Hexa.NET.OpenGL;
-using Silk.NET.Windowing;
 
 /// <summary>
-/// Runs ImGui in a Silk.NET window: carries the window's keyboard, mouse, size, cursor and input
+/// Runs ImGui in an SDL3 window: carries the window's keyboard, mouse, size, cursor and input
 /// method to and from an <see cref="ImGuiContextHost"/>, and draws the frames it produces with an
 /// <see cref="OpenGLRenderer"/>.
 /// </summary>
@@ -26,7 +24,7 @@ using Silk.NET.Windowing;
 /// </remarks>
 internal sealed class ImGuiController : IDisposable
 {
-	internal IView? _view;
+	internal IWindow? _view;
 	internal IInputContext? _input;
 	internal bool _frameBegun;
 	internal readonly List<char> _pressedChars = [];
@@ -51,21 +49,21 @@ internal sealed class ImGuiController : IDisposable
 	/// <summary>
 	/// Constructs a new ImGuiController.
 	/// </summary>
-	public ImGuiController(GL gl, IView view, IInputContext input) : this(gl, view, input, null, null)
+	public ImGuiController(GL gl, IWindow view, IInputContext input) : this(gl, view, input, null, null)
 	{
 	}
 
 	/// <summary>
 	/// Constructs a new ImGuiController with font configuration.
 	/// </summary>
-	public ImGuiController(GL gl, IView view, IInputContext input, ImGuiFontConfig imGuiFontConfig) : this(gl, view, input, imGuiFontConfig, null)
+	public ImGuiController(GL gl, IWindow view, IInputContext input, ImGuiFontConfig imGuiFontConfig) : this(gl, view, input, imGuiFontConfig, null)
 	{
 	}
 
 	/// <summary>
 	/// Constructs a new ImGuiController with an onConfigureIO Action.
 	/// </summary>
-	public ImGuiController(GL gl, IView view, IInputContext input, Action onConfigureIO) : this(gl, view, input, null, onConfigureIO)
+	public ImGuiController(GL gl, IWindow view, IInputContext input, Action onConfigureIO) : this(gl, view, input, null, onConfigureIO)
 	{
 	}
 
@@ -75,7 +73,7 @@ internal sealed class ImGuiController : IDisposable
 	[SuppressMessage("Minor Code Smell", "S3427:Method overloads with default parameter values should not overlap", Justification = "Overlapping overloads are by design to support multiple calling conventions; the explicit 3-param overload delegates here.")]
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "Required for native ImGui font-loading interop; unsafe pointer is pinned within a fixed block and not retained.")]
 	[SuppressMessage("Major Code Smell", "S3010:Static fields should not be updated in constructors", Justification = "Registering the renderer as the global ImGuiApp.renderer must happen here, before onConfigureIO runs, because user OnStart code resolves the backend via ImGuiApp.renderer and the ImGuiApp.controller field is not yet assigned. See the inline comment.")]
-	public ImGuiController(GL gl, IView view, IInputContext input, ImGuiFontConfig? imGuiFontConfig = null, Action? onConfigureIO = null)
+	public ImGuiController(GL gl, IWindow view, IInputContext input, ImGuiFontConfig? imGuiFontConfig = null, Action? onConfigureIO = null)
 	{
 		DebugLogger.Log("ImGuiController: Starting initialization");
 		Init(gl, view, input);
@@ -117,7 +115,7 @@ internal sealed class ImGuiController : IDisposable
 	}
 
 	[SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Both are owned by this controller and released in Dispose.")]
-	internal void Init(GL gl, IView view, IInputContext input)
+	internal void Init(GL gl, IWindow view, IInputContext input)
 	{
 		_renderer = new OpenGLRenderer(gl);
 		_view = view;
@@ -270,7 +268,7 @@ internal sealed class ImGuiController : IDisposable
 	/// </summary>
 	private void ApplyIme()
 	{
-		nint windowHandle = OperatingSystem.IsWindows() && _view?.Native?.Win32 is { } win32 ? win32.Hwnd : 0;
+		nint windowHandle = _view?.Win32Handle ?? 0;
 		_platformIme.Apply(windowHandle, ImeCaret.Requested, ImGui.GetMainViewport().Pos, ImGuiApp.WindowToFramebufferScale);
 	}
 
@@ -347,9 +345,9 @@ internal sealed class ImGuiController : IDisposable
 	internal void PressChar(char keyChar) => _pressedChars.Add(keyChar);
 
 	/// <summary>
-	/// Translates a Silk.NET.Input.Key to an ImGuiKey.
+	/// Translates a <see cref="Key"/> to an ImGuiKey.
 	/// </summary>
-	/// <param name="key">The Silk.NET.Input.Key to translate.</param>
+	/// <param name="key">The key to translate.</param>
 	/// <returns>The corresponding ImGuiKey.</returns>
 	/// <exception cref="NotImplementedException">When the key has not been implemented yet.</exception>
 	internal static ImGuiKey TranslateInputKeyToImGuiKey(Key key)

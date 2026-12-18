@@ -3,7 +3,7 @@
 namespace ktsu.ImGui.App.Tests;
 
 using ktsu.ImGui.App.ImGuiController;
-using Silk.NET.Maths;
+using ktsu.ImGui.App.Windowing;
 using Hexa.NET.OpenGL;
 using Color = System.Drawing.Color;
 

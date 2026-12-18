@@ -2,13 +2,18 @@
 
 namespace ktsu.ImGui.App.ImGuiController;
 
-using Silk.NET.Maths;
+using System.Diagnostics.CodeAnalysis;
+
 using Hexa.NET.OpenGL;
+
+using ktsu.ImGui.App.Windowing;
+
 using Color = System.Drawing.Color;
 
 /// <summary>
 /// Wrapper class that implements IGL by delegating to a real GL instance.
 /// </summary>
+[ExcludeFromCodeCoverage(Justification = "One-line forwards to a live OpenGL context, which unit tests do not have. Every decision is in the code that calls IGL, which is covered against stand-ins for this seam.")]
 internal sealed class GLWrapper(GL gl) : IGL
 {
 	internal bool _disposed;

@@ -7,7 +7,7 @@ using Hexa.NET.ImGui;
 using ktsu.ImGui.App.ImGuiController;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Tests for ImGuiController components including font configuration, factories, and providers.

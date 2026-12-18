@@ -8,6 +8,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Hexa.NET.ImGui;
 using ktsu.ImGui.App.ImGuiController.Hdr;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// HDR presentation and half-float textures for <see cref="ImGuiApp"/>.
@@ -148,15 +149,17 @@ public static partial class ImGuiApp
 	}
 
 	[ExcludeFromCodeCoverage(Justification = "Creates a platform presenter over a live window.")]
-	private static IHdrPresenter? CreateHdrPresenter(Hexa.NET.OpenGL.GL context, Silk.NET.Windowing.IWindow host, out string reason)
+	private static IHdrPresenter? CreateHdrPresenter(Hexa.NET.OpenGL.GL context, IWindow host, out string reason)
 	{
-		Silk.NET.Maths.Vector2D<int> size = host.FramebufferSize;
-		if (OperatingSystem.IsWindows() && host.Native?.Win32 is { } win32)
+		Vector2D<int> size = host.FramebufferSize;
+		nint hwnd = host.Win32Handle;
+		if (OperatingSystem.IsWindows() && hwnd != 0)
 		{
-			return DxgiHdrPresenter.TryCreate(context, win32.Hwnd, size.X, size.Y, out reason);
+			return DxgiHdrPresenter.TryCreate(context, hwnd, size.X, size.Y, out reason);
 		}
 
-		if (OperatingSystem.IsMacOS() && host.Native?.Cocoa is nint nsWindow && nsWindow != 0)
+		nint nsWindow = host.CocoaHandle;
+		if (OperatingSystem.IsMacOS() && nsWindow != 0)
 		{
 			return MetalEdrPresenter.TryCreate(context, nsWindow, out reason);
 		}
@@ -181,7 +184,7 @@ public static partial class ImGuiApp
 	{
 		if (hdrPresentation is not null && window is not null)
 		{
-			Silk.NET.Maths.Vector2D<int> size = window.FramebufferSize;
+			Vector2D<int> size = window.FramebufferSize;
 			hdrPresentation.BeginFrame(size.X, size.Y, FrameClearColor);
 			HdrDisplay = hdrPresentation.Display;
 			return;

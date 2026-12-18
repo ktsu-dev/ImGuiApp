@@ -4,7 +4,7 @@ namespace ktsu.ImGui.App;
 
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Embedded / non-blocking hosting support for <see cref="ImGuiApp"/>.
