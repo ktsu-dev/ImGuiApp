@@ -2,11 +2,16 @@
 
 Changes since v3.0.0:
 
+- [patch] Cover every key position and the window's layout and monitor logic (Claude)
+- Merge claude/silk-free-public-api into claude/hexa-sdl3 (Claude)
 - Merge main into claude/silk-free-public-api (Claude)
 - Merge main into fix/js-regex-literals-761 ([@matt-edmondson](https://github.com/matt-edmondson))
 - Merge remote-tracking branch 'refs/remotes/origin/main' into claude/project-thread-99ufvv ([@matt-edmondson](https://github.com/matt-edmondson))
+- [patch] Drop the unneeded unsafe modifier on SdlCursor (Claude)
+- [patch] Cover the SDL window and input with tests (Claude)
 - Merge remote-tracking branch 'refs/remotes/origin/main' into claude/project-thread-99ufvv ([@matt-edmondson](https://github.com/matt-edmondson))
 - Merge remote-tracking branch 'refs/remotes/origin/main' into claude/project-thread-wi50y3 ([@matt-edmondson](https://github.com/matt-edmondson))
+- [minor] Move ImGui.App's window and input from Silk.NET to Hexa.NET.SDL3 (Claude)
 - Merge main into feature/hdr-render-targets (matt-edmondson)
 - [minor] Move ImGui.App's OpenGL calls from Silk.NET.OpenGL to Hexa.NET.OpenGL (Claude)
 - [major] Keep Silk.NET types out of ImGui.App's public API (Claude)
@@ -445,11 +450,6 @@ Changes since v3.0.0:
 - [minor] Add a link-flattening force to keep steep edges' curves visible (Claude)
 - Merge main into the node editor zoom branch (Claude)
 - Merge remote-tracking branch 'origin/main' into claude/imguiapp-issue-354-7ftjju (Claude)
-- fix: use Ensure.NotNull for the renderer's argument checks [patch] (Claude)
-- feat: zoom and fit-to-view in the node editor [minor] (Claude)
-- Stop dereferencing nullables in the node editor tests (Claude)
-- Cover the node editor so the rename can pass the coverage gate (Claude)
-- Guard with Ensure.NotNull, as KTSU0003 requires (Claude)
-- Address the code-quality findings on the IDCT basis and the temp p
+- fix: use Ensure.NotNull for the renderer's 
 
 ... (truncated due to NuGet length limits)
