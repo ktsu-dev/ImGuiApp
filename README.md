@@ -12,7 +12,7 @@
 
 ## Introduction
 
-`ktsu.ImGui.App` is a suite of .NET libraries that provides everything you need to build desktop applications with [Dear ImGui](https://github.com/ocornut/imgui). The suite includes application scaffolding, custom widgets, modal dialogs, a theming system, and a node graph editor framework. Built on Hexa.NET.ImGui bindings and Silk.NET for cross-platform windowing, it supports .NET 10, 9, and 8.
+`ktsu.ImGui.App` is a suite of .NET libraries that provides everything you need to build desktop applications with [Dear ImGui](https://github.com/ocornut/imgui). The suite includes application scaffolding, custom widgets, modal dialogs, a theming system, and a node graph editor framework. Built on Hexa.NET.ImGui bindings, with Hexa.NET.SDL3 for cross-platform windowing and Hexa.NET.OpenGL for rendering, it supports .NET 10, 9, and 8.
 
 ## Features
 
@@ -807,7 +807,7 @@ The suite renders through the [Hexa.NET](https://github.com/HexaEngine/Hexa.NET.
 and on the libraries they wrap or sit beside:
 
 - [Dear ImGui](https://github.com/ocornut/imgui) - The immediate mode GUI library everything here draws into
-- [Silk.NET](https://github.com/dotnet/Silk.NET) - Cross-platform windowing and OpenGL
+- [SDL](https://github.com/libsdl-org/SDL) - Cross-platform windowing and input, through Hexa.NET.SDL3
 - [Markdig](https://github.com/xoofx/markdig) - The CommonMark parser behind `ktsu.ImGui.Markdown`
 - [Polyfill](https://github.com/SimonCropp/Polyfill) - Backports newer .NET APIs to the older target frameworks, at build time only
 

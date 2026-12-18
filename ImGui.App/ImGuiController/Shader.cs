@@ -5,6 +5,7 @@ namespace ktsu.ImGui.App.ImGuiController;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using Hexa.NET.OpenGL;
@@ -17,6 +18,7 @@ internal struct UniformFieldInfo
 	public GLUniformType Type;
 }
 
+[ExcludeFromCodeCoverage(Justification = "Compiles and links a program on a live OpenGL context, which unit tests do not have. Only GLRendererWrapper, which is excluded for the same reason, creates one.")]
 internal sealed class Shader : IDisposable
 {
 	public uint Program { get; private set; }

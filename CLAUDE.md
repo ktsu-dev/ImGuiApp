@@ -119,7 +119,8 @@ This is the **ktsu ImGui Suite**, a collection of .NET libraries for building De
 - `ImGui.Widgets/Viewport3D.cs` - `ImGuiWidgets.Viewport3D`, the widget that owns a render target and drives a `Viewport3DState` camera; see [Viewport3D](#viewport3d)
 - `ImGui.App/ImGuiController/ImGuiContextHost.cs` - The ImGui context and frame cycle with no window or graphics API, shared by the desktop controller and the headless harness; see [Context host and renderers](#context-host-and-renderers)
 - `ImGui.App/ImGuiController/OpenGLRenderer.cs` - The OpenGL `IRendererBackend`/`IRenderer3D`: shader, buffers, textures, draw-data rendering
-- `ImGui.App/ImGuiController/ImGuiController.cs` - The Silk.NET window glue: input, size, cursor and input method around a host and an `OpenGLRenderer`
+- `ImGui.App/ImGuiController/ImGuiController.cs` - The window glue: input, size, cursor and input method around a host and an `OpenGLRenderer`
+- `ImGui.App/Windowing/` - The desktop window and its input on Hexa.NET.SDL3 (`SdlWindow`, `SdlInputContext`), behind the internal `IWindow` and `IInputContext` the rest of `ImGui.App` and its tests use. Left out of the iOS head, which has its own view and touch input
 - `ImGui.App/ImGuiController/GLRenderer3D.cs` - The OpenGL implementation: framebuffer targets, a second shader program, and full state restore
 - `ImGui.App.Testing/SoftwareRasterizer.ThreeD.cs` - The 3D fill: near clipping, depth, perspective-correct interpolation
 - `ImGui.App.Testing/DepthBuffer.cs` - The depth attachment, 0 near to 1 far, matching `Matrix4x4.CreatePerspectiveFieldOfView`
@@ -178,7 +179,8 @@ This is the **ktsu ImGui Suite**, a collection of .NET libraries for building De
 - **Hexa.NET.ImGuizmo** (2.2.9) - ImGuizmo gizmo extension
 - **Hexa.NET.ImNodes** (2.2.9) - ImNodes node editor extension
 - **Hexa.NET.ImPlot** (2.2.9) - ImPlot charting extension
-- **Silk.NET** (2.23.0) - Cross-platform windowing and OpenGL
+- **Hexa.NET.SDL3** (1.2.17) - Cross-platform windowing and input, with native SDL3 for Windows, Linux and macOS
+- **Hexa.NET.OpenGL4** (1.1.0) - OpenGL bindings for the renderer
 - **ktsu.ThemeProvider** (1.0.11) - Semantic theming foundation
 - **ktsu.ThemeProvider.ImGui** (1.0.11) - ImGui theming integration
 - **ktsu.TextFilter** (1.5.4) - Text filtering (Glob/Regex/Fuzzy)
@@ -358,8 +360,8 @@ such files build them in memory as `TestImageBuilder` does.
 
 ### Image clipboard
 
-`ImGui.App/Clipboard/` puts pictures on the system clipboard and reads them back, since GLFW's and SDL's
-clipboards carry text only. It came from ImageGui (#630), where it was built for Paste as New Layer.
+`ImGui.App/Clipboard/` puts pictures on the system clipboard and reads them back, since the GLFW
+clipboard the app used then carried text only. It came from ImageGui (#630), where it was built for Paste as New Layer.
 `ImageClipboard.ForThisPlatform()` picks the implementation; everything behind it is internal and
 covered by `tests/ImGui.App.Tests/Clipboard/`.
 
@@ -497,7 +499,7 @@ change replaces both targets rather than resizing them, and the sweep releases b
 know:
 
 - **Why `ImGui.Widgets` does not reference `ImGui.App`, and must not.** Adding that reference (option
-  C on #417) was explicitly ruled out: it would put Silk.NET, windowing and the image decoders under
+  C on #417) was explicitly ruled out: it would put SDL3, windowing and the image decoders under
   every consumer of `ktsu.ImGui.Widgets`. `PropertyGrid`'s `ThumbnailResolver` is the same rule for a
   single texture id; for `IRenderer3D` the contract moved into `ktsu.ImGui.Rendering` instead, and
   `Renderer3DHost` carries the host's renderer across.
@@ -559,7 +561,7 @@ Running ImGui on the desktop is three pieces in `ImGui.App/ImGuiController/` (#3
   `GLRendererWrapper` forwards to a live context and is excluded from coverage, and
   `OpenGLRendererTests` drive the renderer with real frames from an `ImGuiContextHost` over
   `FakeGLRenderer`, which models the state it saves and restores.
-- **`ImGuiController`** is what is left: the Silk.NET window's input, size, cursor and input method,
+- **`ImGuiController`** is what is left: the SDL3 window's input, size, cursor and input method,
   wired around the other two.
 
 `ImGuiAppHarness` runs the same host with `BackendTextureUploader` over the `SoftwareRenderer`, which
@@ -575,7 +577,7 @@ iOS head still sets its context up itself.
 Dear ImGui only records which cursor a frame wants; a platform backend has to show it. Until
 `PlatformCursor` (in `ImGui.App/ImGuiController/`), nothing did, so every `ImGui.SetMouseCursor` a
 widget made was dropped and the pointer stayed an arrow everywhere. `ImGuiController.Render` now
-hands `ImGui.GetMouseCursor()` to Silk.NET's `ICursor` after each frame, and declares
+hands `ImGui.GetMouseCursor()` to the window's `ICursor` after each frame, and declares
 `ImGuiBackendFlags.HasMouseCursors`, which is also what turns on ImGui's resize-from-window-edges.
 It writes only when the cursor changes, honours `ImGuiConfigFlags.NoMouseCursorChange` and
 `io.MouseDrawCursor`, and leaves a pointer the application has captured (`CursorMode.Disabled` or
@@ -614,8 +616,8 @@ native function pointer, which needs `unsafe`, so `PlatformIme` (in `ImGui.App/I
 instead reads the recorded request after `ImGui.Render()` in `ImGuiController.Render`, the same data
 at the same moment, and writes to the platform only when it changed. On Windows,
 `Win32ImeTarget` moves the window's composition window to the caret (`CFS_FORCE_POSITION`) and keeps
-the candidate list off the caret's line (`CFS_EXCLUDE`) through `imm32.dll`. GLFW has no input method
-API on Linux or macOS, so there the request is recorded and goes no further, and pre-edit text is
+the candidate list off the caret's line (`CFS_EXCLUDE`) through `imm32.dll`. On Linux and macOS
+nothing passes the request on yet (SDL3's `SDL_SetTextInputArea` could), so there it is recorded and goes no further, and pre-edit text is
 never shown inline on any platform.
 
 ImGui's own text fields fill the request themselves. A widget that edits text without

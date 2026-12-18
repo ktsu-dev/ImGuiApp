@@ -21,6 +21,7 @@
     <PackageVersion Include="HexaGen.Runtime" Version="1.1.24" />
     <PackageVersion Include="Hexa.NET.OpenGL.Core" Version="1.1.0" />
     <PackageVersion Include="Hexa.NET.OpenGL4" Version="1.1.0" />
+    <PackageVersion Include="Hexa.NET.SDL3" Version="1.2.17" />
     <PackageVersion Include="ktsu.Invoker" Version="1.4.4" />
     <PackageVersion Include="ktsu.ScopedAction" Version="1.1.46" />
     <PackageVersion Include="ktsu.TextFilter" Version="1.7.13" />
@@ -28,14 +29,6 @@
     <PackageVersion Include="ktsu.Keybinding" Version="2.1.7" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />
-    <PackageVersion Include="Silk.NET.Core" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Maths" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Input" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Input.Common" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Input.Sdl" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Windowing" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Windowing.Common" Version="2.23.0" />
-    <PackageVersion Include="Silk.NET.Windowing.Sdl" Version="2.23.0" />
     <PackageVersion Include="Polyfill" Version="12.0.0" />
     <PackageVersion Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>

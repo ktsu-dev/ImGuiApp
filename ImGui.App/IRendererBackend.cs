@@ -8,7 +8,7 @@ using Hexa.NET.ImGui;
 /// <summary>
 /// Platform-agnostic seam for the GPU side of an ImGui frame. Each platform port
 /// provides an implementation: desktop uses <c>ktsu.ImGui.App.ImGuiController.OpenGLRenderer</c>
-/// (OpenGL via Silk.NET), iOS a Metal-backed one, and the headless harness a software rasterizer.
+/// (OpenGL in an SDL3 window), iOS a Metal-backed one, and the headless harness a software rasterizer.
 /// The interface deliberately covers only what differs between backends — atlas/user
 /// texture upload, texture release, and final draw-data submission. The context and its
 /// frame cycle live in <c>ImGuiContextHost</c>, and window input in the platform's own glue.

@@ -3,7 +3,6 @@
 namespace ktsu.ImGui.App.ImGuiController;
 
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.InteropServices;
 
 using HexaGen.Runtime;
 
@@ -16,13 +15,10 @@ using HexaGen.Runtime;
 /// window's context there would pull it out from under a window that is still open.
 /// </remarks>
 /// <param name="context">The window's OpenGL context.</param>
-internal sealed class WindowGLContext(Silk.NET.Core.Contexts.IGLContext context) : IGLContext
+internal sealed class WindowGLContext(IGLContext context) : IGLContext
 {
-	private const int GlNumExtensions = 0x821D;
-	private const int GlExtensions = 0x1F03;
-
 	[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "The window owns its context and destroys it when it closes.")]
-	private readonly Silk.NET.Core.Contexts.IGLContext context = Ensure.NotNull(context);
+	private readonly IGLContext context = Ensure.NotNull(context);
 
 	/// <inheritdoc/>
 	public nint Handle => context.Handle;
@@ -38,28 +34,7 @@ internal sealed class WindowGLContext(Silk.NET.Core.Contexts.IGLContext context)
 		context.TryGetProcAddress(procName, out procAddress);
 
 	/// <inheritdoc/>
-	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "Reads the extension list through the context's own entry points; the strings are copied before the next call.")]
-	public unsafe bool IsExtensionSupported(string extensionName)
-	{
-		if (!context.TryGetProcAddress("glGetIntegerv", out nint getIntegerv) ||
-			!context.TryGetProcAddress("glGetStringi", out nint getStringi))
-		{
-			return false;
-		}
-
-		int count = 0;
-		((delegate* unmanaged<int, int*, void>)getIntegerv)(GlNumExtensions, &count);
-		for (uint i = 0; i < count; i++)
-		{
-			nint name = (nint)((delegate* unmanaged<int, uint, byte*>)getStringi)(GlExtensions, i);
-			if (Marshal.PtrToStringUTF8(name) == extensionName)
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
+	public bool IsExtensionSupported(string extensionName) => context.IsExtensionSupported(extensionName);
 
 	/// <inheritdoc/>
 	public void MakeCurrent() => context.MakeCurrent();

@@ -12,9 +12,8 @@ using ktsu.Semantics.Paths;
 using ktsu.Semantics.Strings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Core.Contexts;
-using Silk.NET.Maths;
-using Silk.NET.Windowing;
+using HexaGen.Runtime;
+using ktsu.ImGui.App.Windowing;
 
 [TestClass]
 public sealed class ImGuiAppTests : IDisposable
@@ -156,7 +155,7 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(windowSize);
 		mockWindow.Setup(w => w.Position).Returns(offScreenPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		// Allow position and size to be set
 		Vector2D<int> finalPosition = offScreenPosition;
@@ -165,7 +164,7 @@ public sealed class ImGuiAppTests : IDisposable
 			.Callback<Vector2D<int>>(pos => finalPosition = pos);
 		mockWindow.SetupSet(w => w.Size = It.IsAny<Vector2D<int>>())
 			.Callback<Vector2D<int>>(size => finalSize = size);
-		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowState>());
+		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowLayoutState>());
 
 		// Set the mock window directly using internal field
 		ImGuiApp.window = mockWindow.Object;
@@ -198,7 +197,7 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(validSize);
 		mockWindow.Setup(w => w.Position).Returns(validPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -233,13 +232,13 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(windowSize);
 		mockWindow.Setup(w => w.Position).Returns(barelyVisiblePosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		Vector2D<int> finalPosition = barelyVisiblePosition;
 		mockWindow.SetupSet(w => w.Position = It.IsAny<Vector2D<int>>())
 			.Callback<Vector2D<int>>(pos => finalPosition = pos);
 		mockWindow.SetupSet(w => w.Size = It.IsAny<Vector2D<int>>());
-		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowState>());
+		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowLayoutState>());
 
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.EnsureWindowPositionIsValid();
@@ -271,7 +270,7 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(windowSize);
 		mockWindow.Setup(w => w.Position).Returns(partiallyVisiblePosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		mockWindow.SetupSet(w => w.Position = It.IsAny<Vector2D<int>>());
 
@@ -302,13 +301,13 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(oversizedSize);
 		mockWindow.Setup(w => w.Position).Returns(offScreenPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		Vector2D<int> finalSize = oversizedSize;
 		mockWindow.SetupSet(w => w.Position = It.IsAny<Vector2D<int>>());
 		mockWindow.SetupSet(w => w.Size = It.IsAny<Vector2D<int>>())
 			.Callback<Vector2D<int>>(size => finalSize = size);
-		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowState>());
+		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowLayoutState>());
 
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.EnsureWindowPositionIsValid();
@@ -343,7 +342,7 @@ finalSize.Y, $"Window height {finalSize.Y} should be <= {smallMonitorBounds.Size
 		mockWindow.Setup(w => w.Size).Returns(validSize);
 		mockWindow.Setup(w => w.Position).Returns(validPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		ImGuiApp.window = mockWindow.Object;
 
