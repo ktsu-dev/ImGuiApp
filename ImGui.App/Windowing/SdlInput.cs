@@ -144,8 +144,7 @@ internal sealed class SdlMouse(ICursor cursor) : IMouse
 /// <summary>An SDL window's pointer.</summary>
 /// <param name="window">The window.</param>
 [ExcludeFromCodeCoverage(Justification = "Shows and hides the native pointer, which needs a display. The cursor ImGui picks is chosen in PlatformCursor, which is tested.")]
-[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "SDL cursors are native handles the window creates once and destroys when it is disposed.")]
-internal sealed unsafe class SdlCursor(SdlWindow window) : ICursor
+internal sealed class SdlCursor(SdlWindow window) : ICursor
 {
 	/// <inheritdoc/>
 	public CursorMode CursorMode
