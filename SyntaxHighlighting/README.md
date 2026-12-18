@@ -110,6 +110,8 @@ A block comment whose close overlaps its own opener at the match position, as `*
 
 `LanguageDefinition.RegexLiterals` lets a `/` open a regular-expression literal where a value is expected: at the start, after an operator, after punctuation other than `)`, `]` and `}`, or after a keyword such as `return` or `typeof`. After an identifier, number, string or closing bracket it divides. The literal runs to the next unescaped `/` outside a `[...]` class on the same line and takes its flags, so `/\/*$/` and `/"/` open no comment or string. JavaScript and TypeScript set it.
 
+`LanguageDefinition.DigitSeparator` names a character that may sit between two digits of a numeric literal, which is how C and C++ read `'` (`1'000'000`, `0xFF'FF'00'00u`). It joins the number only with a digit of the literal's base on both sides, so the character literal in `f(1,'a')` still opens a string.
+
 ## Limitations
 
 - Highlighting is lexical, not semantic: user-defined type names are not distinguished from other identifiers, and a call is recognized by the `(` that follows it
