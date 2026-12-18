@@ -3,14 +3,14 @@
 namespace ktsu.ImGui.App.ImGuiController;
 
 using System.Diagnostics.CodeAnalysis;
-using Silk.NET.Maths;
-using Silk.NET.OpenGL;
+using ktsu.ImGui.App.Windowing;
+using Hexa.NET.OpenGL;
 using Color = System.Drawing.Color;
 
 /// <summary>
 /// Interface that abstracts OpenGL functionality for testing purposes.
 /// </summary>
-public interface IGL : IDisposable
+internal interface IGL : IDisposable
 {
 	/// <summary>
 	/// Gets an integer parameter value.
@@ -47,7 +47,7 @@ public interface IGL : IDisposable
 	/// <summary>
 	/// Sets the blend function parameters.
 	/// </summary>
-	public void BlendFuncSeparate(GLEnum srcRGB, GLEnum dstRGB, GLEnum srcAlpha, GLEnum dstAlpha);
+	public void BlendFuncSeparate(GLBlendingFactor srcRGB, GLBlendingFactor dstRGB, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha);
 
 	/// <summary>
 	/// Sets the viewport dimensions.

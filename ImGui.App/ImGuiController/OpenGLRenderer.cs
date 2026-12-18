@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using Hexa.NET.ImGui;
 using ktsu.ImGui.App;
 using ktsu.ImGui.Rendering;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Draws ImGui's frames with OpenGL: the shader and buffers, the textures behind
@@ -122,11 +122,20 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 			throw new ArgumentException($"Texture {id} is a render target's colour attachment. Release it with DeleteRenderTarget.", nameof(id));
 		}
 
+		if (_renderer3D.IsVolume(id))
+		{
+			throw new ArgumentException($"Texture {id} is a volume texture. Release it with DeleteVolumeTexture.", nameof(id));
+		}
+
 		_gl.DeleteTexture((uint)id);
 	}
 
 	/// <inheritdoc />
 	public nint CreateRenderTarget(int width, int height, bool depth) => _renderer3D.CreateRenderTarget(width, height, depth);
+
+	/// <inheritdoc />
+	public nint CreateRenderTarget(int width, int height, bool depth, RenderTargetFormat format) =>
+		_renderer3D.CreateRenderTarget(width, height, depth, format);
 
 	/// <inheritdoc />
 	public bool ResizeRenderTarget(nint target, int width, int height) => _renderer3D.ResizeRenderTarget(target, width, height);
@@ -144,6 +153,28 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 	public void Draw(nint target, ReadOnlySpan<Vertex3D> vertices, ReadOnlySpan<uint> indices, in DrawState3D state) =>
 		_renderer3D.Draw(target, vertices, indices, state);
 
+	// Forwarded explicitly: IRenderer3D's default implementations of these report no support, and
+	// leaving them to the defaults would silently hide what GLRenderer3D can do.
+
+	/// <inheritdoc />
+	public bool SupportsFormat(RenderTargetFormat format) => _renderer3D.SupportsFormat(format);
+
+	/// <inheritdoc />
+	public void ToneMap(nint source, nint destination, in ToneMap3D toneMap) => _renderer3D.ToneMap(source, destination, toneMap);
+
+	/// <inheritdoc />
+	public bool SupportsVolumes => _renderer3D.SupportsVolumes;
+
+	/// <inheritdoc />
+	public nint CreateVolumeTexture(int width, int height, int depth, int channels, ReadOnlySpan<Half> values) =>
+		_renderer3D.CreateVolumeTexture(width, height, depth, channels, values);
+
+	/// <inheritdoc />
+	public void DeleteVolumeTexture(nint volume) => _renderer3D.DeleteVolumeTexture(volume);
+
+	/// <inheritdoc />
+	public void DrawVolume(nint target, nint volume, in VolumeDrawState state) => _renderer3D.DrawVolume(target, volume, state);
+
 	internal void SetupRenderState(ImDrawDataPtr drawDataPtr, int framebufferWidth, int framebufferHeight)
 	{
 		// Set the viewport from the draw data every frame rather than relying on a resize event to
@@ -155,7 +186,7 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 		// Setup render state: alpha-blending enabled, no face culling, no depth testing, scissor enabled, polygon fill
 		_gl.Enable(GLEnum.Blend);
 		_gl.BlendEquation(GLEnum.FuncAdd);
-		_gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+		_gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 		_gl.Disable(GLEnum.CullFace);
 		_gl.Disable(GLEnum.DepthTest);
 		_gl.Disable(GLEnum.StencilTest);
@@ -226,12 +257,12 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 			case ImGuiAppBlendMode.Additive:
 				// src*srcAlpha + dst*1: overlapping translucent shapes accumulate toward white
 				// instead of compositing alpha-over, giving a neon/glow look.
-				_gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.One, GLEnum.One, GLEnum.One);
+				_gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.One, GLBlendingFactor.One, GLBlendingFactor.One);
 				break;
 
 			default:
 				// AlphaBlend is the default; matches the default established in SetupRenderState.
-				_gl.BlendFuncSeparate(GLEnum.SrcAlpha, GLEnum.OneMinusSrcAlpha, GLEnum.One, GLEnum.OneMinusSrcAlpha);
+				_gl.BlendFuncSeparate(GLBlendingFactor.SrcAlpha, GLBlendingFactor.OneMinusSrcAlpha, GLBlendingFactor.One, GLBlendingFactor.OneMinusSrcAlpha);
 				break;
 		}
 	}
@@ -302,7 +333,7 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 		_gl.BindVertexArray((uint)lastVertexArrayObject);
 		_gl.BindBuffer(GLEnum.ArrayBuffer, (uint)lastArrayBuffer);
 		_gl.BlendEquationSeparate((GLEnum)lastBlendEquationRgb, (GLEnum)lastBlendEquationAlpha);
-		_gl.BlendFuncSeparate((GLEnum)lastBlendSrcRgb, (GLEnum)lastBlendDstRgb, (GLEnum)lastBlendSrcAlpha, (GLEnum)lastBlendDstAlpha);
+		_gl.BlendFuncSeparate((GLBlendingFactor)lastBlendSrcRgb, (GLBlendingFactor)lastBlendDstRgb, (GLBlendingFactor)lastBlendSrcAlpha, (GLBlendingFactor)lastBlendDstAlpha);
 
 		SetGlCapability(GLEnum.Blend, lastEnableBlend);
 		SetGlCapability(GLEnum.CullFace, lastEnableCullFace);

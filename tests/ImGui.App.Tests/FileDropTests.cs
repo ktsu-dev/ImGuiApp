@@ -5,9 +5,7 @@ namespace ktsu.ImGui.App.Tests;
 using System.Numerics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Input;
-using Silk.NET.Maths;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Tests for files dropped onto the window from the file manager reaching

@@ -7,7 +7,7 @@ using Hexa.NET.ImGui;
 using ktsu.ImGui.App.ImGuiController;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Tests for ImGuiController components including font configuration, factories, and providers.
@@ -220,9 +220,9 @@ public class ImGuiControllerComponentTests
 #pragma warning disable MSTEST0032 // Assertion condition is always true
 #pragma warning disable MSTEST0025 // Use 'Assert.Fail' instead of an always-failing assert
 		Assert.AreEqual(0, (int)TextureCoordinate.None);
-		Assert.AreEqual((int)Silk.NET.OpenGL.TextureParameterName.TextureWrapS, (int)TextureCoordinate.S);
-		Assert.AreEqual((int)Silk.NET.OpenGL.TextureParameterName.TextureWrapT, (int)TextureCoordinate.T);
-		Assert.AreEqual((int)Silk.NET.OpenGL.TextureParameterName.TextureWrapR, (int)TextureCoordinate.R);
+		Assert.AreEqual((int)Hexa.NET.OpenGL.GLTextureParameterName.WrapS, (int)TextureCoordinate.S);
+		Assert.AreEqual((int)Hexa.NET.OpenGL.GLTextureParameterName.WrapT, (int)TextureCoordinate.T);
+		Assert.AreEqual((int)Hexa.NET.OpenGL.GLTextureParameterName.WrapR, (int)TextureCoordinate.R);
 #pragma warning restore MSTEST0025 // Use 'Assert.Fail' instead of an always-failing assert
 #pragma warning restore MSTEST0032 // Assertion condition is always true
 	}
@@ -252,9 +252,9 @@ public class ImGuiControllerComponentTests
 	{
 #pragma warning disable MSTEST0032 // Assertion condition is always true
 #pragma warning disable MSTEST0025 // Use 'Assert.Fail' instead of an always-failing assert
-		Assert.AreEqual((Silk.NET.OpenGL.SizedInternalFormat)Silk.NET.OpenGL.GLEnum.Srgb8Alpha8, Texture.Srgb8Alpha8);
-		Assert.AreEqual((Silk.NET.OpenGL.SizedInternalFormat)Silk.NET.OpenGL.GLEnum.Rgb32f, Texture.Rgb32F);
-		Assert.AreEqual((Silk.NET.OpenGL.GLEnum)0x84FF, Texture.MaxTextureMaxAnisotropy);
+		Assert.AreEqual((Hexa.NET.OpenGL.GLSizedInternalFormat)Hexa.NET.OpenGL.GLEnum.Srgb8Alpha8, Texture.Srgb8Alpha8);
+		Assert.AreEqual((Hexa.NET.OpenGL.GLSizedInternalFormat)Hexa.NET.OpenGL.GLEnum.Rgb32F, Texture.Rgb32F);
+		Assert.AreEqual((Hexa.NET.OpenGL.GLEnum)0x84FF, Texture.MaxTextureMaxAnisotropy);
 #pragma warning restore MSTEST0025 // Use 'Assert.Fail' instead of an always-failing assert
 #pragma warning restore MSTEST0032 // Assertion condition is always true
 	}

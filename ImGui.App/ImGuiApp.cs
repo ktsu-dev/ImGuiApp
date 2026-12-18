@@ -4,7 +4,6 @@ namespace ktsu.ImGui.App;
 
 using System.Buffers;
 using System.Collections.Concurrent;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
@@ -17,9 +16,8 @@ using ktsu.Invoker;
 using ktsu.ScopedAction;
 using ktsu.Semantics.Paths;
 using ktsu.Semantics.Strings;
-using Silk.NET.Input;
-using Silk.NET.OpenGL;
-using Silk.NET.Windowing;
+using Hexa.NET.OpenGL;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Provides static methods and properties to manage the ImGui application.
@@ -74,7 +72,7 @@ public static partial class ImGuiApp
 		{
 			Size = LastNormalWindowState.Size,
 			Pos = LastNormalWindowState.Pos,
-			LayoutState = window?.WindowState ?? Silk.NET.Windowing.WindowState.Normal
+			LayoutState = window?.WindowState ?? WindowLayoutState.Normal
 		};
 	}
 
@@ -151,7 +149,7 @@ public static partial class ImGuiApp
 	/// once the window is on screen. See <see cref="windowIconReapplyPending"/>.
 	/// </summary>
 	[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible", Justification = "Mutable static app-lifecycle state; single-instance by design, accessed via InternalsVisibleTo.")]
-	internal static Silk.NET.Core.RawImage[]? windowIcons;
+	internal static RawImage[]? windowIcons;
 
 	/// <summary>
 	/// Set on Windows whenever an icon is applied, since it may be before the window is shown, whether
@@ -167,7 +165,7 @@ public static partial class ImGuiApp
 	/// <summary>
 	/// Gets a value indicating whether the ImGui application window is visible.
 	/// </summary>
-	public static bool IsVisible => window is not null && !userHidden && window.WindowState != Silk.NET.Windowing.WindowState.Minimized;
+	public static bool IsVisible => window is not null && !userHidden && window.WindowState != WindowLayoutState.Minimized;
 
 	/// <summary>
 	/// Gets a value indicating whether the application is currently idle (no user input for a specified time).
@@ -270,7 +268,7 @@ public static partial class ImGuiApp
 		{
 			Size = config.InitialWindowState.Size,
 			Pos = config.InitialWindowState.Pos,
-			LayoutState = Silk.NET.Windowing.WindowState.Normal,
+			LayoutState = WindowLayoutState.Normal,
 		};
 
 		if (config.TestMode)
@@ -280,7 +278,8 @@ public static partial class ImGuiApp
 			return;
 		}
 
-		WindowOptions silkWindowOptions = WindowOptions.Default with
+		bool embedded = config.WindowHost == ImGuiAppWindowHost.EmbeddedChild;
+		SdlWindowOptions windowOptions = new()
 		{
 			Title = config.Title,
 			Size = new((int)config.InitialWindowState.Size.X, (int)config.InitialWindowState.Size.Y),
@@ -288,40 +287,21 @@ public static partial class ImGuiApp
 			// tiling window manager (or any Wayland session) the request is ignored, and the
 			// default state's deliberately off-screen sentinel would otherwise make the window
 			// look mispositioned for the frames before the compositor claims it.
-			Position = CompositorOwnsWindowGeometry
-				? WindowOptions.Default.Position
+			// Embedded editors render into a borderless window that is reparented under the host once
+			// it has been created (see ReparentToHost), so they start at the origin of the eventual parent.
+			Position = embedded ? new(0, 0)
+				: CompositorOwnsWindowGeometry ? null
 				: new((int)config.InitialWindowState.Pos.X, (int)config.InitialWindowState.Pos.Y),
-			WindowState = Silk.NET.Windowing.WindowState.Normal,
-			IsVisible = !config.StartHidden, // Tray apps can start hidden; the loop still runs
+			IsVisible = embedded || !config.StartHidden, // Tray apps can start hidden, and the loop still runs
+			IsBordered = !embedded,
 			VSync = false, // Disable VSync to allow PID frame limiter to control frame rate
-			API = OperatingSystem.IsLinux() ?
-				new GraphicsAPI(
-					ContextAPI.OpenGL,
-					ContextProfile.Core,
-					ContextFlags.Default,
-					new APIVersion(3, 0)) :
-				new GraphicsAPI(
-					ContextAPI.OpenGL,
-					ContextProfile.Core,
-					ContextFlags.ForwardCompatible,
-					new APIVersion(3, 3)),
-			PreferredDepthBufferBits = 24,
-			PreferredStencilBufferBits = 8
+			OpenGLVersion = OperatingSystem.IsLinux() ? (3, 0) : (3, 3),
+			ForwardCompatible = !OperatingSystem.IsLinux(),
+			DepthBits = 24,
+			StencilBits = 8,
 		};
 
-		if (config.WindowHost == ImGuiAppWindowHost.EmbeddedChild)
-		{
-			// Embedded editors render into a borderless window that is reparented under the host once
-			// it has been created (see ReparentToHost). Position at the origin of the eventual parent.
-			silkWindowOptions = silkWindowOptions with
-			{
-				WindowBorder = WindowBorder.Hidden,
-				Position = new(0, 0),
-				IsVisible = true,
-			};
-		}
-
-		window = Window.Create(silkWindowOptions);
+		window = new SdlWindow(windowOptions);
 	}
 
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "Required for native ImGui interop to retrieve the current context handle; pointer is not retained.")]
@@ -401,9 +381,9 @@ public static partial class ImGuiApp
 				InstallHideOnCloseHook();
 			}
 
-			// Defer hiding to the first update tick: the native window handle is not yet
-			// available during Load, and SDL shows the window as the loop starts. We drive
-			// visibility natively because Silk's SDL backend does not reliably honour IsVisible.
+			// Defer hiding to the first update tick, once the loop is running. The window is created
+			// hidden for StartHidden already, and on Windows visibility is driven through the native
+			// handle so that Show brings the window back with its taskbar button.
 			startHiddenPending = config.StartHidden;
 
 			DebugLogger.Log("Window.Load: Window load handler completed");
@@ -415,7 +395,7 @@ public static partial class ImGuiApp
 
 	/// <summary>Gets the native Win32 window handle, or zero if unavailable / not on Windows.</summary>
 	private static nint TryGetWindowHandle() =>
-		OperatingSystem.IsWindows() && window?.Native?.Win32 is { } win32 ? win32.Hwnd : 0;
+		window?.Win32Handle ?? 0;
 
 	/// <summary>Shows or hides the window via the native handle on Windows; elsewhere, showing restores and focuses it.</summary>
 	private static void ApplyNativeVisibility(bool visible)
@@ -463,9 +443,9 @@ public static partial class ImGuiApp
 			return;
 		}
 
-		if (window.WindowState == Silk.NET.Windowing.WindowState.Minimized)
+		if (window.WindowState == WindowLayoutState.Minimized)
 		{
-			window.WindowState = Silk.NET.Windowing.WindowState.Normal;
+			window.WindowState = WindowLayoutState.Normal;
 		}
 
 		window.Focus();
@@ -626,7 +606,7 @@ public static partial class ImGuiApp
 
 		// Size and position only matter for a normal window; a maximized/fullscreen layout state
 		// already dictates the geometry.
-		if (state.LayoutState == Silk.NET.Windowing.WindowState.Normal)
+		if (state.LayoutState == WindowLayoutState.Normal)
 		{
 			window.Size = new((int)state.Size.X, (int)state.Size.Y);
 			window.Position = new((int)state.Pos.X, (int)state.Pos.Y);
@@ -655,7 +635,7 @@ public static partial class ImGuiApp
 			return;
 		}
 
-		gl?.Viewport(window.FramebufferSize);
+		gl?.Viewport(0, 0, window.FramebufferSize.X, window.FramebufferSize.Y);
 		CaptureWindowNormalState();
 		UpdateDpiScale();
 		CheckAndHandleContextChange();
@@ -1260,11 +1240,11 @@ public static partial class ImGuiApp
 
 	internal static void AdjustConfigForStartup(ImGuiAppConfig config)
 	{
-		if (config.InitialWindowState.LayoutState == Silk.NET.Windowing.WindowState.Minimized)
+		if (config.InitialWindowState.LayoutState == WindowLayoutState.Minimized)
 		{
 			// Automatically convert minimized state to normal to prevent startup issues
 			// This commonly happens when restoring persisted window state
-			config.InitialWindowState.LayoutState = Silk.NET.Windowing.WindowState.Normal;
+			config.InitialWindowState.LayoutState = WindowLayoutState.Normal;
 			DebugLogger.Log("ImGuiApp.Start: Initial window state was minimized, automatically converted to normal for proper startup.");
 		}
 	}
@@ -1311,7 +1291,7 @@ public static partial class ImGuiApp
 		// While overlay mode is active the window is borderless and corner-locked; that geometry is
 		// not the user's "normal" window, so it must not overwrite the saved normal state (which is
 		// what DisableOverlay restores to).
-		if (!IsOverlayActive && window?.WindowState == Silk.NET.Windowing.WindowState.Normal)
+		if (!IsOverlayActive && window?.WindowState == WindowLayoutState.Normal)
 		{
 			LastNormalWindowState = new()
 			{
@@ -1323,7 +1303,7 @@ public static partial class ImGuiApp
 				Pos = CompositorOwnsWindowGeometry
 					? LastNormalWindowState.Pos
 					: new(window.Position.X, window.Position.Y),
-				LayoutState = Silk.NET.Windowing.WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			};
 		}
 	}
@@ -1361,8 +1341,8 @@ public static partial class ImGuiApp
 	}
 
 	// Cache to avoid checking every frame
-	private static Silk.NET.Maths.Vector2D<int>? lastCheckedWindowPosition;
-	private static Silk.NET.Maths.Vector2D<int>? lastCheckedWindowSize;
+	private static Vector2D<int>? lastCheckedWindowPosition;
+	private static Vector2D<int>? lastCheckedWindowSize;
 	private static bool needsPositionValidation = true;
 	private static bool loggedCompositorOwnedGeometry;
 
@@ -1384,7 +1364,7 @@ public static partial class ImGuiApp
 				return System.Numerics.Vector2.One;
 			}
 
-			Silk.NET.Maths.Vector2D<int> framebuffer = window.FramebufferSize;
+			Vector2D<int> framebuffer = window.FramebufferSize;
 			return framebuffer.X <= 0 || framebuffer.Y <= 0
 				? System.Numerics.Vector2.One
 				: new((float)framebuffer.X / window.Size.X, (float)framebuffer.Y / window.Size.Y);
@@ -1395,11 +1375,11 @@ public static partial class ImGuiApp
 	/// Ensures the window is positioned on a visible monitor. This method provides improved
 	/// multi-monitor support, better visibility detection, and performance optimizations.
 	/// </summary>
-	[SuppressMessage("Major Code Smell", "S1696:\"NullReferenceException\" should not be caught", Justification = "Deliberate defensive guard around Silk.NET monitor API which can throw NRE during window state transitions.")]
+	[SuppressMessage("Major Code Smell", "S1696:\"NullReferenceException\" should not be caught", Justification = "Deliberate defensive guard around the windowing backend's monitor API during window state transitions.")]
 	internal static void EnsureWindowPositionIsValid()
 	{
 		// Early exit for invalid states
-		if (window is null || window.WindowState == Silk.NET.Windowing.WindowState.Minimized)
+		if (window is null || window.WindowState == WindowLayoutState.Minimized)
 		{
 			return;
 		}
@@ -1471,7 +1451,7 @@ public static partial class ImGuiApp
 	/// <summary>
 	/// Gets all available monitors from the windowing system.
 	/// </summary>
-	[SuppressMessage("Major Code Smell", "S1696:\"NullReferenceException\" should not be caught", Justification = "Deliberate defensive guard around Silk.NET monitor API which can throw NRE during window state transitions.")]
+	[SuppressMessage("Major Code Smell", "S1696:\"NullReferenceException\" should not be caught", Justification = "Deliberate defensive guard around the windowing backend's monitor API during window state transitions.")]
 	private static IMonitor[] GetAvailableMonitors()
 	{
 		try
@@ -1479,7 +1459,7 @@ public static partial class ImGuiApp
 			// Try to get monitors from the current window's context first
 			if (window?.Monitor?.Bounds is not null)
 			{
-				// For Silk.NET, we need to work with what's available
+				// The windowing backend reports the display the window is on
 				// In many cases, we only have access to the current monitor
 				return [window.Monitor];
 			}
@@ -1512,7 +1492,7 @@ public static partial class ImGuiApp
 		int maxVisibleArea = 0;
 
 		// Window rectangle
-		Silk.NET.Maths.Rectangle<int> windowRect = new(
+		Rectangle<int> windowRect = new(
 			window.Position.X,
 			window.Position.Y,
 			window.Size.X,
@@ -1521,7 +1501,7 @@ public static partial class ImGuiApp
 		foreach (IMonitor monitor in monitors)
 		{
 			// Calculate intersection area with this monitor
-			Silk.NET.Maths.Rectangle<int> intersection = CalculateRectangleIntersection(windowRect, monitor.Bounds);
+			Rectangle<int> intersection = CalculateRectangleIntersection(windowRect, monitor.Bounds);
 			int visibleArea = intersection.Size.X * intersection.Size.Y;
 
 			if (visibleArea > maxVisibleArea)
@@ -1542,7 +1522,7 @@ public static partial class ImGuiApp
 	/// Gets the primary monitor from the available monitors.
 	/// </summary>
 	private static IMonitor? GetPrimaryMonitor(IMonitor[] monitors) =>
-		// In Silk.NET, we typically work with the monitor associated with the window
+		// The windowing backend reports the monitor associated with the window
 		// For now, we'll use the first monitor as primary
 		monitors.Length > 0 ? monitors[0] : null;
 
@@ -1552,11 +1532,11 @@ public static partial class ImGuiApp
 	/// </summary>
 	private static void RelocateWindowToMonitor(IWindow window, IMonitor monitor)
 	{
-		Silk.NET.Maths.Rectangle<int> monitorBounds = monitor.Bounds;
-		Silk.NET.Maths.Vector2D<int> currentSize = window.Size;
+		Rectangle<int> monitorBounds = monitor.Bounds;
+		Vector2D<int> currentSize = window.Size;
 
 		// Preserve current size if it fits, otherwise use default size
-		Silk.NET.Maths.Vector2D<int> newSize;
+		Vector2D<int> newSize;
 		if (currentSize.X <= monitorBounds.Size.X - 100 && currentSize.Y <= monitorBounds.Size.Y - 100)
 		{
 			// Current size fits with some margin - keep it
@@ -1572,8 +1552,8 @@ public static partial class ImGuiApp
 		}
 
 		// Center the window on the target monitor
-		Silk.NET.Maths.Vector2D<int> halfSize = new(newSize.X / 2, newSize.Y / 2);
-		Silk.NET.Maths.Vector2D<int> centerPosition = monitorBounds.Center - halfSize;
+		Vector2D<int> halfSize = new(newSize.X / 2, newSize.Y / 2);
+		Vector2D<int> centerPosition = monitorBounds.Center - halfSize;
 
 		// Ensure the window is fully within the monitor bounds
 		int posX = Math.Max(monitorBounds.Origin.X, Math.Min(centerPosition.X, monitorBounds.Origin.X + monitorBounds.Size.X - newSize.X));
@@ -1582,7 +1562,7 @@ public static partial class ImGuiApp
 		// Apply the new position and size
 		window.Size = newSize;
 		window.Position = new(posX, posY);
-		window.WindowState = Silk.NET.Windowing.WindowState.Normal;
+		window.WindowState = WindowLayoutState.Normal;
 
 		DebugLogger.Log($"EnsureWindowPositionIsValid: Repositioned window to ({posX}, {posY}) with size ({newSize.X}, {newSize.Y})");
 	}
@@ -1590,9 +1570,9 @@ public static partial class ImGuiApp
 	/// <summary>
 	/// Calculates the intersection rectangle of two rectangles.
 	/// </summary>
-	private static Silk.NET.Maths.Rectangle<int> CalculateRectangleIntersection(
-		Silk.NET.Maths.Rectangle<int> rect1,
-		Silk.NET.Maths.Rectangle<int> rect2)
+	private static Rectangle<int> CalculateRectangleIntersection(
+		Rectangle<int> rect1,
+		Rectangle<int> rect2)
 	{
 		int left = Math.Max(rect1.Origin.X, rect2.Origin.X);
 		int top = Math.Max(rect1.Origin.Y, rect2.Origin.Y);
@@ -1602,10 +1582,10 @@ public static partial class ImGuiApp
 		// If rectangles don't intersect, return empty rectangle
 		if (left >= right || top >= bottom)
 		{
-			return new Silk.NET.Maths.Rectangle<int>(0, 0, 0, 0);
+			return new Rectangle<int>(0, 0, 0, 0);
 		}
 
-		return new Silk.NET.Maths.Rectangle<int>(left, top, right - left, bottom - top);
+		return new Rectangle<int>(left, top, right - left, bottom - top);
 	}
 
 	/// <summary>
@@ -1766,7 +1746,7 @@ public static partial class ImGuiApp
 			square = square.Resize(workingSize, workingSize);
 		}
 
-		Collection<Silk.NET.Core.RawImage> icons = [];
+		List<RawImage> icons = [];
 
 		foreach (int size in iconSizes)
 		{

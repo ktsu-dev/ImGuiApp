@@ -81,20 +81,20 @@ public class PlatformSpecificTests
 			Location = 1,
 			Name = "test",
 			Size = 10,
-			Type = Silk.NET.OpenGL.UniformType.Float
+			Type = Hexa.NET.OpenGL.GLUniformType.Float
 		};
 
 		// Verify field types by accessing them directly
 		Assert.AreEqual(1, uniformInfo.Location);
 		Assert.AreEqual("test", uniformInfo.Name);
 		Assert.AreEqual(10, uniformInfo.Size);
-		Assert.AreEqual(Silk.NET.OpenGL.UniformType.Float, uniformInfo.Type);
+		Assert.AreEqual(Hexa.NET.OpenGL.GLUniformType.Float, uniformInfo.Type);
 
 		// Verify field types match expected types
 		Assert.IsInstanceOfType<int>(uniformInfo.Location);
 		Assert.IsInstanceOfType<string>(uniformInfo.Name);
 		Assert.IsInstanceOfType<int>(uniformInfo.Size);
-		Assert.IsInstanceOfType<Silk.NET.OpenGL.UniformType>(uniformInfo.Type);
+		Assert.IsInstanceOfType<Hexa.NET.OpenGL.GLUniformType>(uniformInfo.Type);
 	}
 
 	[TestMethod]
@@ -122,7 +122,6 @@ public class PlatformSpecificTests
 	{
 		Type iglType = typeof(IGL);
 		Assert.IsTrue(iglType.IsInterface, "IGL should be an interface");
-		Assert.IsTrue(iglType.IsPublic, "IGL should be public");
 	}
 
 	[TestMethod]
@@ -137,7 +136,6 @@ public class PlatformSpecificTests
 	{
 		Type factoryType = typeof(IOpenGLFactory);
 		Assert.IsTrue(factoryType.IsInterface, "IOpenGLFactory should be an interface");
-		Assert.IsTrue(factoryType.IsPublic, "IOpenGLFactory should be public");
 	}
 
 	[TestMethod]
@@ -145,7 +143,6 @@ public class PlatformSpecificTests
 	{
 		Type providerType = typeof(IOpenGLProvider);
 		Assert.IsTrue(providerType.IsInterface, "IOpenGLProvider should be an interface");
-		Assert.IsTrue(providerType.IsPublic, "IOpenGLProvider should be public");
 	}
 
 	[TestMethod]

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 using ktsu.ImGui.App.ImGuiController;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Stands in for an OpenGL context under <see cref="OpenGLRenderer"/>: it records every call and
@@ -117,7 +117,7 @@ internal sealed class FakeGLRenderer : IGLRenderer
 		Integers[GLEnum.BlendEquationAlpha] = (int)modeAlpha;
 	}
 
-	public void BlendFuncSeparate(GLEnum srcRgb, GLEnum dstRgb, GLEnum srcAlpha, GLEnum dstAlpha)
+	public void BlendFuncSeparate(GLBlendingFactor srcRgb, GLBlendingFactor dstRgb, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 	{
 		Calls.Add($"BlendFuncSeparate({srcRgb}, {dstRgb}, {srcAlpha}, {dstAlpha})");
 		Integers[GLEnum.BlendSrcRgb] = (int)srcRgb;

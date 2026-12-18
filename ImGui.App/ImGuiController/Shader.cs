@@ -5,18 +5,20 @@ namespace ktsu.ImGui.App.ImGuiController;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 internal struct UniformFieldInfo
 {
 	public int Location;
 	public string Name;
 	public int Size;
-	public UniformType Type;
+	public GLUniformType Type;
 }
 
+[ExcludeFromCodeCoverage(Justification = "Compiles and links a program on a live OpenGL context, which unit tests do not have. Only GLRendererWrapper, which is excluded for the same reason, creates one.")]
 internal sealed class Shader : IDisposable
 {
 	public uint Program { get; private set; }
@@ -24,7 +26,7 @@ internal sealed class Shader : IDisposable
 	internal readonly Dictionary<string, int> _attribLocation = [];
 	internal bool _initialized;
 	internal readonly GL _gl;
-	internal readonly (ShaderType Type, string Path)[] _files;
+	internal readonly (GLShaderType Type, string Path)[] _files;
 	internal bool _disposed;
 
 	public Shader(GL gl, string vertexShader, string fragmentShader)
@@ -32,8 +34,8 @@ internal sealed class Shader : IDisposable
 		_gl = gl;
 		_files =
 		[
-			(ShaderType.VertexShader, vertexShader),
-			(ShaderType.FragmentShader, fragmentShader),
+			(GLShaderType.VertexShader, vertexShader),
+			(GLShaderType.FragmentShader, fragmentShader),
 		];
 		Program = CreateProgram(_files);
 	}
@@ -65,28 +67,6 @@ internal sealed class Shader : IDisposable
 
 		// Mark as disposed
 		_disposed = true;
-	}
-
-	public UniformFieldInfo[] GetUniforms()
-	{
-		_gl.GetProgram(Program, GLEnum.ActiveUniforms, out int uniformCount);
-
-		UniformFieldInfo[] uniforms = new UniformFieldInfo[uniformCount];
-
-		for (int i = 0; i < uniformCount; i++)
-		{
-			string name = _gl.GetActiveUniform(Program, (uint)i, out int size, out UniformType type);
-
-			UniformFieldInfo fieldInfo;
-			fieldInfo.Location = GetUniformLocation(name);
-			fieldInfo.Name = name;
-			fieldInfo.Size = size;
-			fieldInfo.Type = type;
-
-			uniforms[i] = fieldInfo;
-		}
-
-		return uniforms;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -123,7 +103,7 @@ internal sealed class Shader : IDisposable
 		return location;
 	}
 
-	internal uint CreateProgram(params (ShaderType Type, string source)[] shaderPaths)
+	internal uint CreateProgram(params (GLShaderType Type, string source)[] shaderPaths)
 	{
 		uint program = _gl.CreateProgram();
 
@@ -140,7 +120,7 @@ internal sealed class Shader : IDisposable
 
 		_gl.LinkProgram(program);
 
-		_gl.GetProgram(program, GLEnum.LinkStatus, out int success);
+		_gl.GetProgramiv(program, GLProgramPropertyARB.LinkStatus, out int success);
 		if (success == 0)
 		{
 			string info = _gl.GetProgramInfoLog(program);
@@ -158,13 +138,13 @@ internal sealed class Shader : IDisposable
 		return program;
 	}
 
-	internal uint CompileShader(ShaderType type, string source)
+	internal uint CompileShader(GLShaderType type, string source)
 	{
 		uint shader = _gl.CreateShader(type);
 		_gl.ShaderSource(shader, source);
 		_gl.CompileShader(shader);
 
-		_gl.GetShader(shader, ShaderParameterName.CompileStatus, out int success);
+		_gl.GetShaderiv(shader, GLShaderParameterName.CompileStatus, out int success);
 		if (success == 0)
 		{
 			string info = _gl.GetShaderInfoLog(shader);

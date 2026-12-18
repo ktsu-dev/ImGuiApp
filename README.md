@@ -12,7 +12,7 @@
 
 ## Introduction
 
-`ktsu.ImGui.App` is a suite of .NET libraries that provides everything you need to build desktop applications with [Dear ImGui](https://github.com/ocornut/imgui). The suite includes application scaffolding, custom widgets, modal dialogs, a theming system, and a node graph editor framework. Built on Hexa.NET.ImGui bindings and Silk.NET for cross-platform windowing, it supports .NET 10, 9, and 8.
+`ktsu.ImGui.App` is a suite of .NET libraries that provides everything you need to build desktop applications with [Dear ImGui](https://github.com/ocornut/imgui). The suite includes application scaffolding, custom widgets, modal dialogs, a theming system, and a node graph editor framework. Built on Hexa.NET.ImGui bindings, with Hexa.NET.SDL3 for cross-platform windowing and Hexa.NET.OpenGL for rendering, it supports .NET 10, 9, and 8.
 
 ## Features
 
@@ -26,8 +26,10 @@
 - **Scoped Styling**: RAII-pattern disposable wrappers for colors, styles, fonts, themes, disable states, and UI scaling
 - **Color Utilities**: HSL/HSLA color creation, accessibility-focused contrast calculations, color manipulation extensions, and semantic color palettes
 - **Markdown Rendering**: CommonMark rendering (headings, emphasis, lists, tables, links, images) built on Markdig via `ktsu.ImGui.Markdown`, standalone and independent of `ktsu.ImGui.App`
+- **Retro CRT Look**: Green or amber phosphor themes, a scanline and vignette overlay, glowing text, readouts, a radar sweep, an oscilloscope and a typing terminal, inspired by late-70s science-fiction ship computers, via `ktsu.ImGui.Phosphor`
 - **Syntax Highlighting**: Themed code rendering for fifteen languages, with an optional line-number gutter and cached tokenization via `ktsu.ImGui.SyntaxHighlighting`, standalone and independent of `ktsu.ImGui.App`. The data-driven tokenizer itself lives in the renderer-agnostic `ktsu.SyntaxHighlighting`, which knows nothing about ImGui
 - **Embedded Languages**: XML in a doc comment, JSON in a fixture string and SQL in a query string are recognized inside the host language and highlighted in place, or named outright with a `// lang=json` hint comment
+- **Command-Room Look**: A standby/emergency theme with hazard-striped EMERGENCY banners, segmented countdowns, sync gauges, hex sector maps, status lamps and pattern monitors via `ktsu.ImGui.Sortie`
 
 ## Libraries
 
@@ -83,6 +85,18 @@ Attribute-driven visual node editor built on ImNodes. Includes `NodeEditorEngine
 
 CommonMark markdown renderer built on Markdig, with pipe tables, task lists, and autolinks. Renders headings, emphasis, inline and block code, lists, blockquotes, tables, links, and images directly inside Dear ImGui. Standalone, with no dependency on `ktsu.ImGui.App`.
 
+### ImGui.Phosphor - Retro CRT Theme and Widgets
+
+[![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Phosphor?label=ktsu.ImGui.Phosphor&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Phosphor)
+
+A phosphor-terminal look inspired by the ship computers of late-70s science fiction: green and amber themes, a CRT overlay with scanlines, vignette and optional flicker, glowing text, readouts, status lights, segment bars, alert banners, an oscilloscope, a radar sweep, a perspective grid, titled frames and a terminal that types its output. An original homage with no bundled fonts or artwork.
+
+### ImGui.Bulkhead - Starship Console Theme
+
+[![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Bulkhead?label=ktsu.ImGui.Bulkhead&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Bulkhead)
+
+An LCARS-inspired look for Dear ImGui: a black-backed theme with warm pastel accents, and widgets drawn from end caps, elbows, pill buttons, segmented gauges and framed panels. See [its README](ImGui.Bulkhead/README.md).
+
 ### SyntaxHighlighting - Tokenizing (UI-Agnostic)
 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.SyntaxHighlighting?label=ktsu.SyntaxHighlighting&logo=nuget)](https://nuget.org/packages/ktsu.SyntaxHighlighting)
@@ -94,6 +108,12 @@ Turns source text into classified token runs, with built-in definitions for C#, 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.SyntaxHighlighting?label=ktsu.ImGui.SyntaxHighlighting&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.SyntaxHighlighting)
 
 Draws what `ktsu.SyntaxHighlighting` classifies, inside Dear ImGui: a background panel, an optional line-number gutter, and colored token runs whose palette follows the host's light or dark theme. Standalone, with no dependency on `ktsu.ImGui.App`, and it doubles as the code-block renderer for `ktsu.ImGui.Markdown`.
+
+### ImGui.Sortie - Command-Room Theme and Widgets
+
+[![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Sortie?label=ktsu.ImGui.Sortie&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Sortie)
+
+Orange and red on black, with heavy condensed lettering: an EMERGENCY banner with hazard stripes, a seven-segment countdown, a sync-ratio gauge, a clickable hex sector map, framed panels, status lamps, readouts and a pattern monitor. `SortieStyle.Apply` switches every widget between the standby and emergency conditions at once, and `SortieTheme` puts the palette through `ktsu.ImGui.Styler`. An original homage with no franchise names, fonts or artwork.
 
 ### Imaging - Image Decoding and Editing (UI-Agnostic)
 
@@ -136,6 +156,7 @@ Install-Package ktsu.ImGui.Popups
 Install-Package ktsu.ImGui.Styler
 Install-Package ktsu.NodeGraph
 Install-Package ktsu.ImGui.Markdown
+Install-Package ktsu.ImGui.Phosphor
 Install-Package ktsu.SyntaxHighlighting
 Install-Package ktsu.ImGui.SyntaxHighlighting
 Install-Package ktsu.Imaging
@@ -150,6 +171,7 @@ dotnet add package ktsu.ImGui.Popups
 dotnet add package ktsu.ImGui.Styler
 dotnet add package ktsu.NodeGraph
 dotnet add package ktsu.ImGui.Markdown
+dotnet add package ktsu.ImGui.Phosphor
 dotnet add package ktsu.SyntaxHighlighting
 dotnet add package ktsu.ImGui.SyntaxHighlighting
 dotnet add package ktsu.Imaging
@@ -164,6 +186,7 @@ dotnet add package ktsu.Imaging
 <PackageReference Include="ktsu.ImGui.Styler" Version="x.y.z" />
 <PackageReference Include="ktsu.NodeGraph" Version="x.y.z" />
 <PackageReference Include="ktsu.ImGui.Markdown" Version="x.y.z" />
+<PackageReference Include="ktsu.ImGui.Phosphor" Version="x.y.z" />
 <PackageReference Include="ktsu.SyntaxHighlighting" Version="x.y.z" />
 <PackageReference Include="ktsu.ImGui.SyntaxHighlighting" Version="x.y.z" />
 ```
@@ -426,6 +449,22 @@ ImGuiMarkdown.Render("""
 
     A **CommonMark** renderer for *Dear ImGui*, with `inline code` and [links](https://github.com/ktsu-dev).
     """);
+ImGui.End();
+```
+
+### Retro CRT Console
+
+```csharp
+using ktsu.ImGui.Phosphor;
+using Hexa.NET.ImGui;
+
+PhosphorStyle.Apply(PhosphorTint.Amber);
+
+ImGui.Begin("Console");
+ImGuiPhosphor.Readout("DRIVE A", "STANDBY");
+ImGuiPhosphor.SegmentBar("FUEL", 0.62f);
+ImGuiPhosphor.RadarSweep("radar", radius: 80f);
+ImGuiPhosphor.CrtOverlay();
 ImGui.End();
 ```
 
@@ -752,6 +791,7 @@ dotnet run --project examples/ImGuiWidgetsDemo
 dotnet run --project examples/ImGuiPopupsDemo
 dotnet run --project examples/ImGuiStylerDemo
 dotnet run --project examples/ImGuiMarkdownDemo
+dotnet run --project examples/ImGuiPhosphorDemo
 dotnet run --project examples/ImGuiSyntaxHighlightingDemo
 ```
 
@@ -767,7 +807,7 @@ The suite renders through the [Hexa.NET](https://github.com/HexaEngine/Hexa.NET.
 and on the libraries they wrap or sit beside:
 
 - [Dear ImGui](https://github.com/ocornut/imgui) - The immediate mode GUI library everything here draws into
-- [Silk.NET](https://github.com/dotnet/Silk.NET) - Cross-platform windowing and OpenGL
+- [SDL](https://github.com/libsdl-org/SDL) - Cross-platform windowing and input, through Hexa.NET.SDL3
 - [Markdig](https://github.com/xoofx/markdig) - The CommonMark parser behind `ktsu.ImGui.Markdown`
 - [Polyfill](https://github.com/SimonCropp/Polyfill) - Backports newer .NET APIs to the older target frameworks, at build time only
 

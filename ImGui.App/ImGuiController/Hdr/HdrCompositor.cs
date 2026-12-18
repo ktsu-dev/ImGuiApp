@@ -5,7 +5,7 @@ namespace ktsu.ImGui.App.ImGuiController.Hdr;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// Draws a frame into a half-float target and hands it to an <see cref="IHdrPresenter"/>, decoded
@@ -98,42 +98,42 @@ internal sealed class HdrCompositor : IHdrFrameTarget
 	public void BeginFrame(int frameWidth, int frameHeight, Vector4 clear)
 	{
 		EnsureTarget(Math.Max(1, frameWidth), Math.Max(1, frameHeight));
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
-		gl.Viewport(0, 0, (uint)width, (uint)height);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, framebuffer);
+		gl.Viewport(0, 0, width, height);
 		gl.ClearColor(clear.X, clear.Y, clear.Z, clear.W);
-		gl.Clear(ClearBufferMask.ColorBufferBit);
+		gl.Clear(GLClearBufferMask.ColorBufferBit);
 	}
 
 	/// <summary>Decodes the frame into the presenter's target and presents it.</summary>
 	/// <returns>Whether the frame was presented; false when the presenter couldn't take it.</returns>
 	public bool EndFrame()
 	{
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, 0);
 		if (!Presenter.BeginOutput(width, height, out uint output))
 		{
 			return false;
 		}
 
 		(float scale, float limit) = Presenter.OutputRange(Display);
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, output);
-		gl.Viewport(0, 0, (uint)width, (uint)height);
-		gl.Disable(EnableCap.Blend);
-		gl.Disable(EnableCap.ScissorTest);
-		gl.Disable(EnableCap.DepthTest);
-		gl.Disable(EnableCap.CullFace);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, output);
+		gl.Viewport(0, 0, width, height);
+		gl.Disable(GLEnableCap.Blend);
+		gl.Disable(GLEnableCap.ScissorTest);
+		gl.Disable(GLEnableCap.DepthTest);
+		gl.Disable(GLEnableCap.CullFace);
 		gl.UseProgram(program);
-		gl.ActiveTexture(TextureUnit.Texture0);
-		gl.BindTexture(TextureTarget.Texture2D, frame);
+		gl.ActiveTexture(GLTextureUnit.Texture0);
+		gl.BindTexture(GLTextureTarget.Texture2D, frame);
 		gl.BindSampler(0, 0);
-		gl.Uniform1(frameLocation, 0);
-		gl.Uniform1(flipLocation, Presenter.FlipsVertically ? 1 : 0);
-		gl.Uniform1(scaleLocation, scale);
-		gl.Uniform1(limitLocation, limit);
+		gl.Uniform1i(frameLocation, 0);
+		gl.Uniform1i(flipLocation, Presenter.FlipsVertically ? 1 : 0);
+		gl.Uniform1f(scaleLocation, scale);
+		gl.Uniform1f(limitLocation, limit);
 		gl.BindVertexArray(vertexArray);
-		gl.DrawArrays(PrimitiveType.Triangles, 0, 3);
+		gl.DrawArrays(GLPrimitiveType.Triangles, 0, 3);
 		gl.BindVertexArray(0);
 		gl.UseProgram(0);
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, 0);
 		Presenter.EndOutput();
 		return true;
 	}
@@ -170,23 +170,23 @@ internal sealed class HdrCompositor : IHdrFrameTarget
 			framebuffer = gl.GenFramebuffer();
 		}
 
-		int previousTexture = gl.GetInteger(GetPName.TextureBinding2D);
-		gl.BindTexture(TextureTarget.Texture2D, frame);
-		gl.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba16f, (uint)width, (uint)height, 0, PixelFormat.Rgba, PixelType.HalfFloat, null);
-		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest);
-		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Nearest);
-		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
-		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
-		gl.BindTexture(TextureTarget.Texture2D, (uint)previousTexture);
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
-		gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0, TextureTarget.Texture2D, frame, 0);
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+		gl.GetIntegerv(GLGetPName.TextureBinding2D, out int previousTexture);
+		gl.BindTexture(GLTextureTarget.Texture2D, frame);
+		gl.TexImage2D(GLTextureTarget.Texture2D, 0, GLInternalFormat.Rgba16F, width, height, 0, GLPixelFormat.Rgba, GLPixelType.HalfFloat, null);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.MinFilter, (int)GLTextureMinFilter.Nearest);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.MagFilter, (int)GLTextureMagFilter.Nearest);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.WrapS, (int)GLTextureWrapMode.ClampToEdge);
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.WrapT, (int)GLTextureWrapMode.ClampToEdge);
+		gl.BindTexture(GLTextureTarget.Texture2D, (uint)previousTexture);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, framebuffer);
+		gl.FramebufferTexture2D(GLFramebufferTarget.Framebuffer, GLFramebufferAttachment.ColorAttachment0, GLTextureTarget.Texture2D, frame, 0);
+		gl.BindFramebuffer(GLFramebufferTarget.Framebuffer, 0);
 	}
 
 	private static uint Compile(GL gl)
 	{
-		uint vertex = CompileStage(gl, ShaderType.VertexShader, VertexSource);
-		uint fragment = CompileStage(gl, ShaderType.FragmentShader, FragmentSource);
+		uint vertex = CompileStage(gl, GLShaderType.VertexShader, VertexSource);
+		uint fragment = CompileStage(gl, GLShaderType.FragmentShader, FragmentSource);
 		uint linked = gl.CreateProgram();
 		gl.AttachShader(linked, vertex);
 		gl.AttachShader(linked, fragment);
@@ -195,7 +195,7 @@ internal sealed class HdrCompositor : IHdrFrameTarget
 		gl.DetachShader(linked, fragment);
 		gl.DeleteShader(vertex);
 		gl.DeleteShader(fragment);
-		gl.GetProgram(linked, ProgramPropertyARB.LinkStatus, out int status);
+		gl.GetProgramiv(linked, GLProgramPropertyARB.LinkStatus, out int status);
 		if (status == 0)
 		{
 			string log = gl.GetProgramInfoLog(linked);
@@ -206,12 +206,12 @@ internal sealed class HdrCompositor : IHdrFrameTarget
 		return linked;
 	}
 
-	private static uint CompileStage(GL gl, ShaderType type, string source)
+	private static uint CompileStage(GL gl, GLShaderType type, string source)
 	{
 		uint shader = gl.CreateShader(type);
 		gl.ShaderSource(shader, source);
 		gl.CompileShader(shader);
-		gl.GetShader(shader, ShaderParameterName.CompileStatus, out int status);
+		gl.GetShaderiv(shader, GLShaderParameterName.CompileStatus, out int status);
 		if (status == 0)
 		{
 			string log = gl.GetShaderInfoLog(shader);

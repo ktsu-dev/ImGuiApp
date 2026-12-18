@@ -8,7 +8,7 @@ using ktsu.Imaging.Tests;
 using ktsu.Semantics.Paths;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Tests for ImGuiApp window management functionality including initialization, configuration validation, and event handling.
@@ -56,11 +56,11 @@ public sealed class ImGuiAppWindowManagementTests
 	public void AdjustConfigForStartup_WithMinimizedState_ConvertsToNormal()
 	{
 		ImGuiAppConfig config = TestHelpers.CreateTestConfig();
-		config.InitialWindowState.LayoutState = WindowState.Minimized;
+		config.InitialWindowState.LayoutState = WindowLayoutState.Minimized;
 
 		ImGuiApp.AdjustConfigForStartup(config);
 
-		Assert.AreEqual(WindowState.Normal, config.InitialWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, config.InitialWindowState.LayoutState);
 	}
 
 	[TestMethod]
@@ -126,7 +126,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			DefaultFonts = [] // Empty default fonts should cause validation error
 		};
@@ -151,7 +151,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			}
 		};
 
@@ -172,7 +172,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			}
 		};
 
@@ -209,16 +209,16 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(1280, 720),
 				Pos = new Vector2(488, 350),
-				LayoutState = WindowState.Maximized
+				LayoutState = WindowLayoutState.Maximized
 			}
 		};
 
 		ImGuiApp.InitializeWindow(config);
 
 		// The load handler maximizes the window from this, so it must survive window creation.
-		Assert.AreEqual(WindowState.Maximized, config.InitialWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Maximized, config.InitialWindowState.LayoutState);
 		Assert.AreNotSame(config.InitialWindowState, ImGuiApp.LastNormalWindowState);
-		Assert.AreEqual(WindowState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
 		Assert.AreEqual(new Vector2(1280, 720), ImGuiApp.LastNormalWindowState.Size);
 		Assert.AreEqual(new Vector2(488, 350), ImGuiApp.LastNormalWindowState.Pos);
 	}
@@ -236,16 +236,16 @@ public sealed class ImGuiAppWindowManagementTests
 		ImGuiAppWindowState state = ImGuiApp.WindowState;
 
 		Assert.IsNotNull(state);
-		Assert.AreEqual(WindowState.Normal, state.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, state.LayoutState);
 	}
 
 	[TestMethod]
 	public void CaptureWindowNormalState_WithNormalWindow_UpdatesLastNormalWindowState()
 	{
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
-		mockWindow.Setup(w => w.Size).Returns(new Silk.NET.Maths.Vector2D<int>(1024, 768));
-		mockWindow.Setup(w => w.Position).Returns(new Silk.NET.Maths.Vector2D<int>(200, 150));
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
+		mockWindow.Setup(w => w.Size).Returns(new Vector2D<int>(1024, 768));
+		mockWindow.Setup(w => w.Position).Returns(new Vector2D<int>(200, 150));
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -253,14 +253,14 @@ public sealed class ImGuiAppWindowManagementTests
 
 		Assert.AreEqual(new Vector2(1024, 768), ImGuiApp.LastNormalWindowState.Size);
 		Assert.AreEqual(new Vector2(200, 150), ImGuiApp.LastNormalWindowState.Pos);
-		Assert.AreEqual(WindowState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, ImGuiApp.LastNormalWindowState.LayoutState);
 	}
 
 	[TestMethod]
 	public void CaptureWindowNormalState_WithMaximizedWindow_DoesNotUpdateLastNormalWindowState()
 	{
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Maximized);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Maximized);
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -280,9 +280,9 @@ public sealed class ImGuiAppWindowManagementTests
 		// Overlay mode makes the window borderless and corner-locked; that geometry must not be
 		// recorded as the "normal" state, so it stays available for DisableOverlay to restore.
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
-		mockWindow.Setup(w => w.Size).Returns(new Silk.NET.Maths.Vector2D<int>(380, 320));
-		mockWindow.Setup(w => w.Position).Returns(new Silk.NET.Maths.Vector2D<int>(1500, 24));
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
+		mockWindow.Setup(w => w.Size).Returns(new Vector2D<int>(380, 320));
+		mockWindow.Setup(w => w.Position).Returns(new Vector2D<int>(1500, 24));
 		ImGuiApp.window = mockWindow.Object;
 
 		Vector2 originalSize = ImGuiApp.LastNormalWindowState.Size;
@@ -306,9 +306,9 @@ public sealed class ImGuiAppWindowManagementTests
 		ImGuiApp.LastNormalWindowState = new ImGuiAppWindowState { Size = new Vector2(800, 600), Pos = new Vector2(300, 200) };
 
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
-		mockWindow.Setup(w => w.Size).Returns(new Silk.NET.Maths.Vector2D<int>(1024, 768));
-		mockWindow.Setup(w => w.Position).Returns(new Silk.NET.Maths.Vector2D<int>(0, 0));
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
+		mockWindow.Setup(w => w.Size).Returns(new Vector2D<int>(1024, 768));
+		mockWindow.Setup(w => w.Position).Returns(new Vector2D<int>(0, 0));
 		ImGuiApp.window = mockWindow.Object;
 
 		ImGuiApp.CaptureWindowNormalState();
@@ -330,18 +330,18 @@ public sealed class ImGuiAppWindowManagementTests
 
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
 		Mock<IMonitor> mockMonitor = new();
-		mockMonitor.Setup(m => m.Bounds).Returns(new Silk.NET.Maths.Rectangle<int>(0, 0, 1920, 1080));
+		mockMonitor.Setup(m => m.Bounds).Returns(new Rectangle<int>(0, 0, 1920, 1080));
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
-		mockWindow.Setup(w => w.Size).Returns(new Silk.NET.Maths.Vector2D<int>(1280, 720));
-		mockWindow.Setup(w => w.Position).Returns(new Silk.NET.Maths.Vector2D<int>(30000, 30000));
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
+		mockWindow.Setup(w => w.Size).Returns(new Vector2D<int>(1280, 720));
+		mockWindow.Setup(w => w.Position).Returns(new Vector2D<int>(30000, 30000));
 		ImGuiApp.window = mockWindow.Object;
 
 		ImGuiApp.ForceWindowPositionValidation();
 		ImGuiApp.EnsureWindowPositionIsValid();
 
-		mockWindow.VerifySet(w => w.Position = It.IsAny<Silk.NET.Maths.Vector2D<int>>(), Times.Never());
-		mockWindow.VerifySet(w => w.Size = It.IsAny<Silk.NET.Maths.Vector2D<int>>(), Times.Never());
+		mockWindow.VerifySet(w => w.Position = It.IsAny<Vector2D<int>>(), Times.Never());
+		mockWindow.VerifySet(w => w.Size = It.IsAny<Vector2D<int>>(), Times.Never());
 	}
 
 	[TestMethod]
@@ -366,7 +366,7 @@ public sealed class ImGuiAppWindowManagementTests
 	{
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
 		mockWindow.Setup(w => w.Monitor).Returns((IMonitor?)null);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -388,7 +388,7 @@ public sealed class ImGuiAppWindowManagementTests
 		Mock<IWindow> mockWindow = TestHelpers.CreateMockWindow();
 		Mock<IMonitor> mockMonitor = new();
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Minimized);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Minimized);
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -418,7 +418,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -444,7 +444,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -468,7 +468,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -499,7 +499,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -530,7 +530,7 @@ public sealed class ImGuiAppWindowManagementTests
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			},
 			PerformanceSettings = new ImGuiAppPerformanceSettings
 			{
@@ -615,7 +615,7 @@ public sealed class ImGuiAppWindowManagementTests
 	[TestMethod]
 	public void EnableOverlay_OnTransition_CapturesPreOverlayWindowState()
 	{
-		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(1024, 768), new(50, 60), WindowState.Normal);
+		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(1024, 768), new(50, 60), WindowLayoutState.Normal);
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.Config = new() { Title = "Test" };
 
@@ -626,7 +626,7 @@ public sealed class ImGuiAppWindowManagementTests
 		Assert.IsNotNull(ImGuiApp.preOverlayWindowState, "Entering overlay mode should snapshot the window.");
 		Assert.AreEqual(new Vector2(1024, 768), ImGuiApp.preOverlayWindowState!.Size);
 		Assert.AreEqual(new Vector2(50, 60), ImGuiApp.preOverlayWindowState.Pos);
-		Assert.AreEqual(WindowState.Normal, ImGuiApp.preOverlayWindowState.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, ImGuiApp.preOverlayWindowState.LayoutState);
 
 		ImGuiApp.DisableOverlay();
 
@@ -636,7 +636,7 @@ public sealed class ImGuiAppWindowManagementTests
 	[TestMethod]
 	public void EnableOverlay_CalledEveryFrame_SnapshotsOnlyTheInitialTransition()
 	{
-		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(800, 600), new(10, 20), WindowState.Normal);
+		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(800, 600), new(10, 20), WindowLayoutState.Normal);
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.Config = new() { Title = "Test" };
 
@@ -644,8 +644,8 @@ public sealed class ImGuiAppWindowManagementTests
 
 		// A later frame relocates/resizes the overlay (as SetOverlayGeometry does), then the app
 		// calls EnableOverlay again — as the demo does every frame. The original snapshot must stand.
-		mockWindow.Object.Size = new Silk.NET.Maths.Vector2D<int>(380, 320);
-		mockWindow.Object.Position = new Silk.NET.Maths.Vector2D<int>(1500, 24);
+		mockWindow.Object.Size = new Vector2D<int>(380, 320);
+		mockWindow.Object.Position = new Vector2D<int>(1500, 24);
 		ImGuiApp.EnableOverlay();
 
 		Assert.AreEqual(new Vector2(800, 600), ImGuiApp.preOverlayWindowState!.Size, "Re-enabling overlay must not overwrite the original snapshot.");
@@ -657,27 +657,27 @@ public sealed class ImGuiAppWindowManagementTests
 	[TestMethod]
 	public void DisableOverlay_AfterEnable_RestoresWindowSizePositionAndState()
 	{
-		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(1280, 720), new(100, 100), WindowState.Normal);
+		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(1280, 720), new(100, 100), WindowLayoutState.Normal);
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.Config = new() { Title = "Test" };
 
 		ImGuiApp.EnableOverlay();
 
 		// Simulate the overlay relocating/resizing the window, as SetOverlayGeometry does natively.
-		mockWindow.Object.Size = new Silk.NET.Maths.Vector2D<int>(380, 320);
-		mockWindow.Object.Position = new Silk.NET.Maths.Vector2D<int>(1500, 24);
+		mockWindow.Object.Size = new Vector2D<int>(380, 320);
+		mockWindow.Object.Position = new Vector2D<int>(1500, 24);
 
 		ImGuiApp.DisableOverlay();
 
-		Assert.AreEqual(new Silk.NET.Maths.Vector2D<int>(1280, 720), mockWindow.Object.Size, "Size should be restored to its pre-overlay value.");
-		Assert.AreEqual(new Silk.NET.Maths.Vector2D<int>(100, 100), mockWindow.Object.Position, "Position should be restored to its pre-overlay value.");
-		Assert.AreEqual(WindowState.Normal, mockWindow.Object.WindowState, "Layout state should be restored to its pre-overlay value.");
+		Assert.AreEqual(new Vector2D<int>(1280, 720), mockWindow.Object.Size, "Size should be restored to its pre-overlay value.");
+		Assert.AreEqual(new Vector2D<int>(100, 100), mockWindow.Object.Position, "Position should be restored to its pre-overlay value.");
+		Assert.AreEqual(WindowLayoutState.Normal, mockWindow.Object.WindowState, "Layout state should be restored to its pre-overlay value.");
 	}
 
 	[TestMethod]
 	public void DisableOverlay_AfterEnableWhileMaximized_RestoresMaximizedStateWithoutForcingGeometry()
 	{
-		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(1920, 1040), new(0, 0), WindowState.Maximized);
+		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(1920, 1040), new(0, 0), WindowLayoutState.Maximized);
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.Config = new() { Title = "Test" };
 
@@ -686,11 +686,11 @@ public sealed class ImGuiAppWindowManagementTests
 
 		// A maximized layout state dictates its own geometry, so the restore sets only the state —
 		// never the size or position (which would otherwise un-maximize the window).
-		mockWindow.VerifySet(w => w.WindowState = WindowState.Maximized, Times.AtLeastOnce,
+		mockWindow.VerifySet(w => w.WindowState = WindowLayoutState.Maximized, Times.AtLeastOnce,
 			"Leaving overlay should restore the maximized layout state.");
-		mockWindow.VerifySet(w => w.Size = It.IsAny<Silk.NET.Maths.Vector2D<int>>(), Times.Never,
+		mockWindow.VerifySet(w => w.Size = It.IsAny<Vector2D<int>>(), Times.Never,
 			"Size should not be forced when restoring a maximized window.");
-		mockWindow.VerifySet(w => w.Position = It.IsAny<Silk.NET.Maths.Vector2D<int>>(), Times.Never,
+		mockWindow.VerifySet(w => w.Position = It.IsAny<Vector2D<int>>(), Times.Never,
 			"Position should not be forced when restoring a maximized window.");
 	}
 
@@ -698,7 +698,7 @@ public sealed class ImGuiAppWindowManagementTests
 	public void EnableAndDisableOverlay_RemapCanvasOncePerTransition()
 	{
 		int remapCount = 0;
-		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(800, 600), new(0, 0), WindowState.Normal);
+		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(800, 600), new(0, 0), WindowLayoutState.Normal);
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.Config = new() { Title = "Test", OnMoveOrResize = () => remapCount++ };
 
@@ -721,23 +721,23 @@ public sealed class ImGuiAppWindowManagementTests
 	public void DisableOverlay_WhenNeverEnabled_DoesNotRemapOrTouchWindow()
 	{
 		int remapCount = 0;
-		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(800, 600), new(0, 0), WindowState.Normal);
+		Mock<IWindow> mockWindow = CreateGeometryMockWindow(new(800, 600), new(0, 0), WindowLayoutState.Normal);
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.Config = new() { Title = "Test", OnMoveOrResize = () => remapCount++ };
 
 		ImGuiApp.DisableOverlay();
 
 		Assert.AreEqual(0, remapCount, "Disabling an overlay that was never enabled must not remap the canvas.");
-		mockWindow.VerifySet(w => w.Size = It.IsAny<Silk.NET.Maths.Vector2D<int>>(), Times.Never);
-		mockWindow.VerifySet(w => w.Position = It.IsAny<Silk.NET.Maths.Vector2D<int>>(), Times.Never);
-		mockWindow.VerifySet(w => w.WindowState = It.IsAny<WindowState>(), Times.Never);
+		mockWindow.VerifySet(w => w.Size = It.IsAny<Vector2D<int>>(), Times.Never);
+		mockWindow.VerifySet(w => w.Position = It.IsAny<Vector2D<int>>(), Times.Never);
+		mockWindow.VerifySet(w => w.WindowState = It.IsAny<WindowLayoutState>(), Times.Never);
 	}
 
 	/// <summary>
 	/// Builds a mock window whose size, position, and layout state are read/write with backing
 	/// storage, so overlay enter/exit geometry changes can be simulated and asserted.
 	/// </summary>
-	private static Mock<IWindow> CreateGeometryMockWindow(Silk.NET.Maths.Vector2D<int> size, Silk.NET.Maths.Vector2D<int> position, WindowState state)
+	private static Mock<IWindow> CreateGeometryMockWindow(Vector2D<int> size, Vector2D<int> position, WindowLayoutState state)
 	{
 		Mock<IWindow> mockWindow = new();
 		mockWindow.SetupProperty(w => w.Size, size);
@@ -895,7 +895,7 @@ public sealed class ImGuiAppWindowManagementTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void ReapplyWindowIconOnceShown_NothingPending_LeavesTheIconsAlone()
 	{
-		Silk.NET.Core.RawImage[] icons = [];
+		RawImage[] icons = [];
 		Mock<IWindow> mockWindow = new();
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.windowIcons = icons;

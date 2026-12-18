@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Moq;
 
-using Silk.NET.Input;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Covers how the cursor a frame decided on reaches the window's pointer, against a platform
@@ -33,24 +33,25 @@ public sealed class PlatformCursorTests
 
 	/// <summary>Every cursor ImGui can ask for, with the standard cursor that should show.</summary>
 	[TestMethod]
-	[DataRow(ImGuiMouseCursor.Arrow, StandardCursor.Arrow)]
-	[DataRow(ImGuiMouseCursor.TextInput, StandardCursor.IBeam)]
-	[DataRow(ImGuiMouseCursor.ResizeAll, StandardCursor.ResizeAll)]
-	[DataRow(ImGuiMouseCursor.ResizeNs, StandardCursor.VResize)]
-	[DataRow(ImGuiMouseCursor.ResizeEw, StandardCursor.HResize)]
-	[DataRow(ImGuiMouseCursor.ResizeNesw, StandardCursor.NeswResize)]
-	[DataRow(ImGuiMouseCursor.ResizeNwse, StandardCursor.NwseResize)]
-	[DataRow(ImGuiMouseCursor.Hand, StandardCursor.Hand)]
-	[DataRow(ImGuiMouseCursor.NotAllowed, StandardCursor.NotAllowed)]
-	[DataRow(ImGuiMouseCursor.Wait, StandardCursor.Wait)]
-	[DataRow(ImGuiMouseCursor.Progress, StandardCursor.WaitArrow)]
-	public void EachImGuiCursor_ShowsTheMatchingStandardCursor(ImGuiMouseCursor requested, StandardCursor expected)
+	[DataRow(ImGuiMouseCursor.Arrow, (int)StandardCursor.Arrow)]
+	[DataRow(ImGuiMouseCursor.TextInput, (int)StandardCursor.IBeam)]
+	[DataRow(ImGuiMouseCursor.ResizeAll, (int)StandardCursor.ResizeAll)]
+	[DataRow(ImGuiMouseCursor.ResizeNs, (int)StandardCursor.VResize)]
+	[DataRow(ImGuiMouseCursor.ResizeEw, (int)StandardCursor.HResize)]
+	[DataRow(ImGuiMouseCursor.ResizeNesw, (int)StandardCursor.NeswResize)]
+	[DataRow(ImGuiMouseCursor.ResizeNwse, (int)StandardCursor.NwseResize)]
+	[DataRow(ImGuiMouseCursor.Hand, (int)StandardCursor.Hand)]
+	[DataRow(ImGuiMouseCursor.NotAllowed, (int)StandardCursor.NotAllowed)]
+	[DataRow(ImGuiMouseCursor.Wait, (int)StandardCursor.Wait)]
+	[DataRow(ImGuiMouseCursor.Progress, (int)StandardCursor.WaitArrow)]
+	public void EachImGuiCursor_ShowsTheMatchingStandardCursor(ImGuiMouseCursor requested, int expectedCursor)
 	{
+		// The cursor types are internal, and a public test method can't take one as a parameter.
+		StandardCursor expected = (StandardCursor)expectedCursor;
 		Mock<ICursor> cursor = CreateCursor();
 
 		new PlatformCursor().Apply(cursor.Object, requested, imGuiDrawsCursor: false, changesDisabled: false);
 
-		Assert.AreEqual(CursorType.Standard, cursor.Object.Type);
 		Assert.AreEqual(expected, cursor.Object.StandardCursor);
 		Assert.AreEqual(CursorMode.Normal, cursor.Object.CursorMode);
 	}
@@ -112,10 +113,11 @@ public sealed class PlatformCursorTests
 
 	/// <summary>A pointer the application captured (hidden and locked for a camera) is not taken back.</summary>
 	[TestMethod]
-	[DataRow(CursorMode.Disabled)]
-	[DataRow(CursorMode.Raw)]
-	public void ACapturedPointer_IsNotReleased(CursorMode captured)
+	[DataRow((int)CursorMode.Disabled)]
+	[DataRow((int)CursorMode.Raw)]
+	public void ACapturedPointer_IsNotReleased(int capturedMode)
 	{
+		CursorMode captured = (CursorMode)capturedMode;
 		Mock<ICursor> cursor = CreateCursor();
 		cursor.Object.CursorMode = captured;
 		cursor.Invocations.Clear();

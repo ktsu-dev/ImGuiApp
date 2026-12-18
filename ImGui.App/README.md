@@ -1,18 +1,18 @@
 # ktsu.ImGui.App
 
-> A .NET library that provides application scaffolding for Dear ImGui, using Silk.NET and Hexa.NET.ImGui.
+> A .NET library that provides application scaffolding for Dear ImGui, using Hexa.NET.SDL3, Hexa.NET.OpenGL and Hexa.NET.ImGui.
 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.App?logo=nuget)](https://nuget.org/packages/ktsu.ImGui.App)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ktsu-dev/ImGuiApp/blob/main/LICENSE.md)
 
 ## Introduction
 
-ImGuiApp is a .NET library that provides application scaffolding for [Dear ImGui](https://github.com/ocornut/imgui), using [Silk.NET](https://github.com/dotnet/Silk.NET) for OpenGL and window management and [Hexa.NET.ImGui](https://github.com/HexaEngine/Hexa.NET.ImGui) for the ImGui bindings. It simplifies the creation of ImGui-based applications by abstracting away the complexities of window management, rendering, and input handling.
+ImGuiApp is a .NET library that provides application scaffolding for [Dear ImGui](https://github.com/ocornut/imgui), using [Hexa.NET.SDL3](https://github.com/HexaEngine/Hexa.NET.SDL) for window management and input, [Hexa.NET.OpenGL](https://github.com/HexaEngine/Hexa.NET.OpenGL) for rendering and [Hexa.NET.ImGui](https://github.com/HexaEngine/Hexa.NET.ImGui) for the ImGui bindings. It simplifies the creation of ImGui-based applications by abstracting away the complexities of window management, rendering, and input handling.
 
 ## Features
 
 - **Simple API**: Create ImGui applications with minimal boilerplate code
-- **Full Integration**: Seamless integration with Silk.NET for OpenGL and input handling
+- **Full Integration**: Seamless integration with SDL3 for windowing and input and OpenGL for rendering
 - **Window Management**: Automatic window state, rendering, and input handling
 - **Performance Optimization**: Sleep-based throttled rendering with lowest-selection logic when unfocused, idle, or not visible to maximize resource savings
 - **PID Frame Limiting**: Precision frame rate control using a PID controller with comprehensive auto-tuning capabilities for highly accurate target FPS achievement
@@ -733,7 +733,10 @@ Represents the state of the application window.
 |------|------|-------------|
 | `Size` | `Vector2` | The size of the window |
 | `Pos` | `Vector2` | The position of the window |
-| `LayoutState` | `WindowState` | The layout state of the window (Normal, Maximized, etc.) |
+| `LayoutState` | `WindowLayoutState` | The layout state of the window: `Normal`, `Minimized`, `Maximized` or `Fullscreen` |
+
+`WindowLayoutState` belongs to `ktsu.ImGui.App`, so saving and restoring whether the window was
+maximized needs no reference to the windowing library behind ImGuiApp.
 
 ## Tiling window managers and Wayland
 
@@ -837,7 +840,8 @@ If you encounter any issues or have questions, please [open an issue](https://gi
 - [Dear ImGui](https://github.com/ocornut/imgui) - The immediate mode GUI library
 - [Hexa.NET.ImGui](https://github.com/HexaEngine/Hexa.NET.ImGui) - .NET bindings for Dear ImGui, and for the ImGuizmo, ImNodes and ImPlot extensions this auto-detects (`Hexa.NET.ImGuizmo`, `Hexa.NET.ImNodes`, `Hexa.NET.ImPlot`, from the same project)
 - [HexaGen](https://github.com/JunaMeinhold/HexaGen) - The generator and the `HexaGen.Runtime` those bindings are built on
-- [Silk.NET](https://github.com/dotnet/Silk.NET) - .NET bindings for OpenGL and windowing
+- [Hexa.NET.SDL3](https://github.com/HexaEngine/Hexa.NET.SDL) - .NET bindings for SDL3 windowing and input
+- [Hexa.NET.OpenGL](https://github.com/HexaEngine/Hexa.NET.OpenGL) - .NET bindings for OpenGL
 - [ktsu.Invoker](https://github.com/ktsu-dev/Invoker) - Marshals work onto the render thread
 - [ktsu.ScopedAction](https://github.com/ktsu-dev/ScopedAction) - The RAII scope type behind the scoped helpers
 - [ktsu.Semantics](https://github.com/ktsu-dev/Semantics) - Type-safe path and string types used across the configuration surface

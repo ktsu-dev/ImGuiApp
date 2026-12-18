@@ -12,9 +12,8 @@ using ktsu.Semantics.Paths;
 using ktsu.Semantics.Strings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Core.Contexts;
-using Silk.NET.Maths;
-using Silk.NET.Windowing;
+using HexaGen.Runtime;
+using ktsu.ImGui.App.Windowing;
 
 [TestClass]
 public sealed class ImGuiAppTests : IDisposable
@@ -98,7 +97,7 @@ public sealed class ImGuiAppTests : IDisposable
 		ImGuiAppWindowState state = new();
 		Assert.AreEqual(new Vector2(1280, 720), state.Size);
 		Assert.AreEqual(new Vector2(-short.MinValue, -short.MinValue), state.Pos);
-		Assert.AreEqual(WindowState.Normal, state.LayoutState);
+		Assert.AreEqual(WindowLayoutState.Normal, state.LayoutState);
 	}
 
 	[TestMethod]
@@ -156,7 +155,7 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(windowSize);
 		mockWindow.Setup(w => w.Position).Returns(offScreenPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		// Allow position and size to be set
 		Vector2D<int> finalPosition = offScreenPosition;
@@ -165,7 +164,7 @@ public sealed class ImGuiAppTests : IDisposable
 			.Callback<Vector2D<int>>(pos => finalPosition = pos);
 		mockWindow.SetupSet(w => w.Size = It.IsAny<Vector2D<int>>())
 			.Callback<Vector2D<int>>(size => finalSize = size);
-		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowState>());
+		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowLayoutState>());
 
 		// Set the mock window directly using internal field
 		ImGuiApp.window = mockWindow.Object;
@@ -198,7 +197,7 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(validSize);
 		mockWindow.Setup(w => w.Position).Returns(validPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -233,13 +232,13 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(windowSize);
 		mockWindow.Setup(w => w.Position).Returns(barelyVisiblePosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		Vector2D<int> finalPosition = barelyVisiblePosition;
 		mockWindow.SetupSet(w => w.Position = It.IsAny<Vector2D<int>>())
 			.Callback<Vector2D<int>>(pos => finalPosition = pos);
 		mockWindow.SetupSet(w => w.Size = It.IsAny<Vector2D<int>>());
-		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowState>());
+		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowLayoutState>());
 
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.EnsureWindowPositionIsValid();
@@ -271,7 +270,7 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(windowSize);
 		mockWindow.Setup(w => w.Position).Returns(partiallyVisiblePosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		mockWindow.SetupSet(w => w.Position = It.IsAny<Vector2D<int>>());
 
@@ -302,13 +301,13 @@ public sealed class ImGuiAppTests : IDisposable
 		mockWindow.Setup(w => w.Size).Returns(oversizedSize);
 		mockWindow.Setup(w => w.Position).Returns(offScreenPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		Vector2D<int> finalSize = oversizedSize;
 		mockWindow.SetupSet(w => w.Position = It.IsAny<Vector2D<int>>());
 		mockWindow.SetupSet(w => w.Size = It.IsAny<Vector2D<int>>())
 			.Callback<Vector2D<int>>(size => finalSize = size);
-		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowState>());
+		mockWindow.SetupSet(w => w.WindowState = It.IsAny<WindowLayoutState>());
 
 		ImGuiApp.window = mockWindow.Object;
 		ImGuiApp.EnsureWindowPositionIsValid();
@@ -343,7 +342,7 @@ finalSize.Y, $"Window height {finalSize.Y} should be <= {smallMonitorBounds.Size
 		mockWindow.Setup(w => w.Size).Returns(validSize);
 		mockWindow.Setup(w => w.Position).Returns(validPosition);
 		mockWindow.Setup(w => w.Monitor).Returns(mockMonitor.Object);
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		ImGuiApp.window = mockWindow.Object;
 
@@ -584,7 +583,7 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 	/// reload path uploads through <see cref="IRendererBackend"/> rather than through this object, so
 	/// no GL entry point is ever called.
 	/// </summary>
-	private static Silk.NET.OpenGL.GL UnboundGL() => new(Mock.Of<INativeContext>());
+	private static Hexa.NET.OpenGL.GL UnboundGL() => new(Mock.Of<HexaGen.Runtime.IGLContext>());
 
 	[TestMethod]
 	public void CheckAndHandleContextChange_WhenTheGLIsReplaced_ReloadsTrackedTextures()
@@ -614,14 +613,14 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 			};
 			ImGuiApp.Textures[path] = texture;
 
-			using Silk.NET.OpenGL.GL first = UnboundGL();
+			using Hexa.NET.OpenGL.GL first = UnboundGL();
 			ImGuiApp.gl = first;
 			ImGuiApp.CheckAndHandleContextChange();
 
 			Assert.AreEqual(0, backend.CreateTextureCallCount, "The first observation of a GL has nothing to reload against");
 			Assert.AreEqual(1001, texture.TextureId, "The first observation should leave the tracked texture alone");
 
-			using Silk.NET.OpenGL.GL second = UnboundGL();
+			using Hexa.NET.OpenGL.GL second = UnboundGL();
 			ImGuiApp.gl = second;
 			ImGuiApp.CheckAndHandleContextChange();
 
@@ -662,7 +661,7 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 				Height = 1
 			};
 
-			using Silk.NET.OpenGL.GL only = UnboundGL();
+			using Hexa.NET.OpenGL.GL only = UnboundGL();
 			ImGuiApp.gl = only;
 
 			ImGuiApp.CheckAndHandleContextChange();

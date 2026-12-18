@@ -4,14 +4,14 @@ namespace ktsu.ImGui.App.Tests;
 
 using System.Collections.ObjectModel;
 using ktsu.ImGui.App.ImGuiController;
-using Silk.NET.Maths;
-using Silk.NET.OpenGL;
+using ktsu.ImGui.App.Windowing;
+using Hexa.NET.OpenGL;
 using Color = System.Drawing.Color;
 
 /// <summary>
 /// A test implementation of IGL for testing purposes.
 /// </summary>
-public sealed unsafe class TestGL : IGL
+internal sealed unsafe class TestGL : IGL
 {
 	private bool _disposed;
 
@@ -56,7 +56,7 @@ public sealed unsafe class TestGL : IGL
 		ThrowIfDisposed();
 	}
 
-	public void BlendFuncSeparate(GLEnum srcRGB, GLEnum dstRGB, GLEnum srcAlpha, GLEnum dstAlpha)
+	public void BlendFuncSeparate(GLBlendingFactor srcRGB, GLBlendingFactor dstRGB, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 	{
 		ThrowIfDisposed();
 	}

@@ -3,14 +3,14 @@
 namespace ktsu.ImGui.App.Tests;
 
 using ktsu.ImGui.App.ImGuiController;
-using Silk.NET.Maths;
-using Silk.NET.OpenGL;
+using ktsu.ImGui.App.Windowing;
+using Hexa.NET.OpenGL;
 using Color = System.Drawing.Color;
 
 /// <summary>
 /// A mock GL implementation that delegates to TestGL.
 /// </summary>
-public sealed unsafe class MockGL(TestGL testGL) : IGL
+internal sealed unsafe class MockGL(TestGL testGL) : IGL
 {
 	private readonly TestGL _testGL = testGL ?? throw new ArgumentNullException(nameof(testGL));
 	private bool _disposed;
@@ -50,7 +50,7 @@ public sealed unsafe class MockGL(TestGL testGL) : IGL
 		_testGL.BlendEquation(mode);
 	}
 
-	public void BlendFuncSeparate(GLEnum srcRGB, GLEnum dstRGB, GLEnum srcAlpha, GLEnum dstAlpha)
+	public void BlendFuncSeparate(GLBlendingFactor srcRGB, GLBlendingFactor dstRGB, GLBlendingFactor srcAlpha, GLBlendingFactor dstAlpha)
 	{
 		ThrowIfDisposed();
 		_testGL.BlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);

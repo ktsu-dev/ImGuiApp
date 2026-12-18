@@ -3,12 +3,12 @@
 namespace ktsu.ImGui.App.Tests;
 
 using ktsu.ImGui.App.ImGuiController;
-using Silk.NET.OpenGL;
+using Hexa.NET.OpenGL;
 
 /// <summary>
 /// A test implementation of IOpenGLProvider that returns a mock GL instance.
 /// </summary>
-public sealed class TestOpenGLProvider(IGL mockGL) : IOpenGLProvider
+internal sealed class TestOpenGLProvider(IGL mockGL) : IOpenGLProvider
 {
 	private readonly IGL _mockGL = mockGL ?? throw new ArgumentNullException(nameof(mockGL));
 	private bool _disposed;

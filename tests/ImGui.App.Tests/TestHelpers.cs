@@ -5,8 +5,7 @@ namespace ktsu.ImGui.App.Tests;
 using System.Numerics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Silk.NET.Maths;
-using Silk.NET.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Provides helper methods for testing ImGuiApp components.
@@ -17,12 +16,12 @@ public static class TestHelpers
 	/// Creates a mock window with default settings.
 	/// </summary>
 	/// <returns>A mock IWindow instance.</returns>
-	public static Mock<IWindow> CreateMockWindow()
+	internal static Mock<IWindow> CreateMockWindow()
 	{
 		Mock<IWindow> mockWindow = new();
 		mockWindow.Setup(w => w.Size).Returns(new Vector2D<int>(1280, 720));
 		mockWindow.Setup(w => w.Position).Returns(new Vector2D<int>(0, 0));
-		mockWindow.Setup(w => w.WindowState).Returns(WindowState.Normal);
+		mockWindow.Setup(w => w.WindowState).Returns(WindowLayoutState.Normal);
 
 		// Set up window lifecycle events
 		WindowEventHandlers handlers = new();
@@ -72,7 +71,7 @@ public static class TestHelpers
 			{
 				Size = new Vector2(800, 600),
 				Pos = new Vector2(100, 100),
-				LayoutState = WindowState.Normal
+				LayoutState = WindowLayoutState.Normal
 			}
 		};
 	}
@@ -94,7 +93,7 @@ public static class TestHelpers
 	/// <param name="window">The mock window to simulate.</param>
 	/// <exception cref="ArgumentNullException">Thrown when window is null.</exception>
 	/// <exception cref="ArgumentException">Thrown when window is not a mock window created by CreateMockWindow.</exception>
-	public static void SimulateWindowLifecycle(IWindow window)
+	internal static void SimulateWindowLifecycle(IWindow window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
@@ -141,7 +140,7 @@ public static class TestHelpers
 	/// <param name="window">The mock window whose Closing handlers should run.</param>
 	/// <exception cref="ArgumentNullException">Thrown when window is null.</exception>
 	/// <exception cref="ArgumentException">Thrown when window is not a mock window created by CreateMockWindow.</exception>
-	public static void SimulateClosing(IWindow window)
+	internal static void SimulateClosing(IWindow window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
@@ -166,11 +165,11 @@ public static class TestHelpers
 	/// <param name="expectedPosition">The expected window position.</param>
 	/// <param name="expectedState">The expected window state.</param>
 	/// <exception cref="ArgumentNullException">Thrown when window is null.</exception>
-	public static void VerifyWindowProperties(
+	internal static void VerifyWindowProperties(
 		IWindow window,
 		Vector2D<int> expectedSize,
 		Vector2D<int> expectedPosition,
-		WindowState expectedState)
+		WindowLayoutState expectedState)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 

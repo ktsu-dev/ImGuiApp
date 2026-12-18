@@ -7,6 +7,8 @@
     <!-- The headless harness drives the same ImGuiContextHost the desktop controller does (#313),
          rather than keeping a copy of the context setup that could drift from it. -->
     <InternalsVisibleTo Include="ktsu.ImGui.App.Testing" />
+    <!-- Moq builds its proxies in this assembly, and the tests mock the internal OpenGL factory. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -54,24 +56,17 @@
   </ItemGroup>
 
   <ItemGroup Condition="!$(TargetFramework.Contains('-ios'))">
-    <PackageReference Include="Silk.NET" />
-    <PackageReference Include="Silk.NET.Core" />
-    <PackageReference Include="Silk.NET.Maths" />
-    <PackageReference Include="Silk.NET.OpenGL" />
-    <PackageReference Include="Silk.NET.Input" />
-    <PackageReference Include="Silk.NET.Input.Common" />
-    <PackageReference Include="Silk.NET.Input.Sdl" />
-    <PackageReference Include="Silk.NET.Windowing" />
-    <PackageReference Include="Silk.NET.Windowing.Common" />
-    <PackageReference Include="Silk.NET.Windowing.Sdl" />
+    <PackageReference Include="Hexa.NET.OpenGL.Core" />
+    <PackageReference Include="Hexa.NET.OpenGL4" />
+    <PackageReference Include="Hexa.NET.SDL3" />
   </ItemGroup>
 
   <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
     <Compile Remove="ImGuiApp.cs" />
-    <!-- Embedded/non-blocking hosting reparents a Silk.NET window via Win32 NativeMethods; the iOS
+    <!-- Embedded/non-blocking hosting reparents the SDL window via Win32 NativeMethods; the iOS
          stub (ImGuiApp.iOS.cs) provides a throwing StartEmbedded instead, so this partial is excluded. -->
     <Compile Remove="ImGuiApp.Embedded.cs" />
-    <!-- File drops arrive through the Silk.NET window's drop event; an iOS app has no file manager to
+    <!-- File drops arrive through the SDL window's drop event; an iOS app has no file manager to
          drop from, so OnFilesDropped is simply never called there. -->
     <Compile Remove="ImGuiApp.FileDrop.cs" />
     <!-- Per-region blend modes drive the desktop OpenGL renderer (ImGuiController.SetBlendMode);
@@ -80,7 +75,7 @@
     <!-- HDR presentation goes through the desktop OpenGL window (ImGuiController/Hdr, removed below). -->
     <Compile Remove="ImGuiApp.Hdr.cs" />
     <!-- ImGuiAppConfig.cs, ImGuiAppWindowState.cs, and FontMemoryGuard.cs are platform-neutral
-         and now compile for net10.0-ios: their Silk.NET-coupled members are gated behind #if !IOS
+         and now compile for net10.0-ios: their windowing-coupled members are gated behind #if !IOS
          so the shared ImGuiAppConfig surface (and Start(ImGuiAppConfig)) is available on iOS. -->
     <Compile Remove="ForceDpiAware.cs" />
     <Compile Remove="GdiPlusHelper.cs" />
@@ -94,6 +89,8 @@
          this type live in ImGuiController/, which is also removed below. -->
     <Compile Remove="ImGuiExtensionManager.cs" />
     <Compile Remove="ImGuiController\**\*.cs" />
+    <!-- The desktop window and its input, on SDL3. The iOS head has its own view and touch input. -->
+    <Compile Remove="Windowing\**\*.cs" />
     <!-- Starts clipboard tools as processes, which iOS doesn't allow; ImageClipboard.ForThisPlatform
          answers with the unsupported clipboard there instead. -->
     <Compile Remove="Clipboard\SystemClipboardProcesses.cs" />

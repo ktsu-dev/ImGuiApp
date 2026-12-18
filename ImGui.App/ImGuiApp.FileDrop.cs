@@ -4,7 +4,7 @@ namespace ktsu.ImGui.App;
 
 using System.Numerics;
 
-using Silk.NET.Input;
+using ktsu.ImGui.App.Windowing;
 
 /// <summary>
 /// Files dropped onto the window from the file manager.
