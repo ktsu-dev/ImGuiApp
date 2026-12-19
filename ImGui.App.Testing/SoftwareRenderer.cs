@@ -1,4 +1,4 @@
-// Copyright (c) 2023-2026 ktsu-dev contributors
+﻿// Copyright (c) 2023-2026 ktsu-dev contributors
 
 namespace ktsu.ImGui.App.Testing;
 
@@ -56,6 +56,9 @@ public sealed partial class SoftwareRenderer(int width, int height) : IRendererB
 
 	/// <summary>Gets how many deferred frames have been rasterized, which tests read to tell a skipped frame from a drawn one.</summary>
 	internal int DeferredFramesRasterized { get; private set; }
+
+	/// <summary>Gets how many textures the renderer holds, which tests read to check that disposing releases them.</summary>
+	internal int TextureCount => textures.Count;
 
 	/// <summary>Fills the render target with one color, discarding the previous frame.</summary>
 	/// <param name="color">The clear color.</param>

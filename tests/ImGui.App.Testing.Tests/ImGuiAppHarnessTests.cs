@@ -130,6 +130,33 @@ public sealed class ImGuiAppHarnessTests
 		Assert.ThrowsExactly<InvalidOperationException>(() => ImGuiAppHarness.Start(new ImGuiAppConfig(), Window()));
 	}
 
+	/// <summary>
+	/// Every UI test project runs one harness per test method in one process, so a harness that
+	/// leaked its context, its textures or the live slot would surface later as an unrelated
+	/// "already running" failure or as state bleeding between tests.
+	/// </summary>
+	[TestMethod]
+	public void Dispose_DestroysTheContextAndAllowsANewStart()
+	{
+		ImGuiAppHarness first = ImGuiAppHarness.Start(new ImGuiAppConfig(), Window());
+		first.Step();
+		ImGuiContextPtr firstContext = ImGui.GetCurrentContext();
+		Assert.IsFalse(firstContext.IsNull, "A started harness should have made its context current.");
+		Assert.IsGreaterThan(0, first.Renderer.TextureCount, "A stepped frame should have uploaded the font atlas.");
+
+		first.Dispose();
+
+		ImGuiContextPtr afterDispose = ImGui.GetCurrentContext();
+		Assert.IsTrue(afterDispose.IsNull || afterDispose != firstContext, "Disposing should destroy the harness's context.");
+		Assert.AreEqual(0, first.Renderer.TextureCount, "Disposing should release the renderer's textures.");
+
+		first.Dispose();
+
+		using ImGuiAppHarness second = ImGuiAppHarness.Start(new ImGuiAppConfig(), Window());
+		second.Step();
+		Assert.AreEqual(1, second.FrameCount, "A new harness should start and draw after the first is disposed.");
+	}
+
 	[TestMethod]
 	public void Capture_BeforeAnyFrame_Throws()
 	{
