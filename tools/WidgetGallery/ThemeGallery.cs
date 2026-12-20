@@ -154,23 +154,20 @@ internal static class ThemeGallery
 		const ImGuiWindowFlags Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse
 			| ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
 
-		if (ImGui.Begin(title + "##theme-preview", Flags))
+		if (ImGui.Begin(title + "##theme-preview", Flags) && ImGui.BeginTabBar("##tabs"))
 		{
-			if (ImGui.BeginTabBar("##tabs"))
+			if (ImGui.BeginTabItem("Controls"))
 			{
-				if (ImGui.BeginTabItem("Controls"))
-				{
-					DrawControls();
-					ImGui.EndTabItem();
-				}
-
-				if (ImGui.BeginTabItem("Data"))
-				{
-					ImGui.EndTabItem();
-				}
-
-				ImGui.EndTabBar();
+				DrawControls();
+				ImGui.EndTabItem();
 			}
+
+			if (ImGui.BeginTabItem("Data"))
+			{
+				ImGui.EndTabItem();
+			}
+
+			ImGui.EndTabBar();
 		}
 
 		ImGui.End();
