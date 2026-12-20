@@ -59,9 +59,13 @@ public sealed class ImagePolicyTests
 			ImageResolver = src => src == "logo.png" ? new MarkdownImageResult(7, new Vector2(32)) : null,
 		};
 
-		MarkdownImageResult? resolved = ImagePolicy.Resolve("logo.png", config);
-		Assert.IsNotNull(resolved);
-		Assert.AreEqual(new Vector2(32), resolved.Value.Size);
+		if (ImagePolicy.Resolve("logo.png", config) is not MarkdownImageResult resolved)
+		{
+			Assert.Fail("A local source should resolve");
+			return;
+		}
+
+		Assert.AreEqual(new Vector2(32), resolved.Size);
 		Assert.IsNull(ImagePolicy.Resolve("missing.png", config));
 		Assert.IsNull(ImagePolicy.Resolve("logo.png", new MarkdownConfig()));
 	}
