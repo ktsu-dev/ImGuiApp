@@ -14,7 +14,7 @@ using ktsu.ImGui.App.Testing;
 using ktsu.ImGui.Widgets;
 
 /// <summary>
-/// Lays captured tiles out in captioned rows under category headings and renders the result,
+/// Lays captured tiles out in captioned rows under section headings and renders the result,
 /// through ImGui itself, into one image.
 /// </summary>
 /// <remarks>
@@ -36,7 +36,7 @@ internal static class GalleryCompositor
 	/// <param name="tiles">The tiles, in the order they are to appear.</param>
 	/// <param name="settings">How the gallery is being rendered.</param>
 	/// <returns>The composite image.</returns>
-	public static Bitmap32 Compose(string title, IReadOnlyList<CapturedTile> tiles, GallerySettings settings)
+	public static Bitmap32 Compose(string title, IReadOnlyList<CompositeTile> tiles, GallerySettings settings)
 	{
 		if (tiles.Count == 0)
 		{
@@ -71,7 +71,7 @@ internal static class GalleryCompositor
 		return TileCapture.Crop(harness.Target, new Rectangle(0, 0, width, layout.Height), 0);
 	}
 
-	private static void Draw(string title, IReadOnlyList<CapturedTile> tiles, List<ImGuiAppTextureInfo> textures, GalleryLayout layout, int width)
+	private static void Draw(string title, IReadOnlyList<CompositeTile> tiles, List<ImGuiAppTextureInfo> textures, GalleryLayout layout, int width)
 	{
 		ImGuiViewportPtr viewport = ImGui.GetMainViewport();
 		ImGui.SetNextWindowPos(viewport.Pos);
@@ -106,13 +106,13 @@ internal static class GalleryCompositor
 			for (int i = 0; i < tiles.Count; i++)
 			{
 				GalleryLayout.Placement placement = layout.Placements[i];
-				CapturedTile tile = tiles[i];
+				CompositeTile tile = tiles[i];
 
 				ImGui.SetCursorScreenPos(placement.Image);
 				ImGuiWidgets.Image(textures[i].TextureId, new Vector2(tile.Pixels.Width, tile.Pixels.Height));
 
 				ImGui.SetCursorScreenPos(placement.Caption);
-				ImGui.TextDisabled(tile.Entry.Name);
+				ImGui.TextDisabled(tile.Caption);
 			}
 		}
 
@@ -123,7 +123,7 @@ internal static class GalleryCompositor
 	/// <summary>Where everything in a composite goes, worked out before anything is drawn.</summary>
 	private sealed class GalleryLayout
 	{
-		/// <summary>A category heading.</summary>
+		/// <summary>A section heading.</summary>
 		/// <param name="Text">The heading's text.</param>
 		/// <param name="Position">Its top-left corner.</param>
 		public readonly record struct Heading(string Text, Vector2 Position);
@@ -145,9 +145,9 @@ internal static class GalleryCompositor
 
 		/// <summary>
 		/// Flows tiles left to right in rows, starting a new row when the next tile would cross the
-		/// right-hand margin and a new section whenever the category changes.
+		/// right-hand margin and a new section whenever the section changes.
 		/// </summary>
-		public static GalleryLayout Compute(IReadOnlyList<CapturedTile> tiles, int width, float lineHeight)
+		public static GalleryLayout Compute(IReadOnlyList<CompositeTile> tiles, int width, float lineHeight)
 		{
 			const float padding = OuterPadding;
 			const float gap = TileGap;
@@ -163,15 +163,15 @@ internal static class GalleryCompositor
 			float y = padding + lineHeight;
 			float x = padding;
 			float rowHeight = 0f;
-			GalleryCategory? category = null;
+			string? section = null;
 
-			foreach (CapturedTile tile in tiles)
+			foreach (CompositeTile tile in tiles)
 			{
-				if (tile.Entry.Category != category)
+				if (!string.Equals(tile.Section, section, StringComparison.Ordinal))
 				{
-					category = tile.Entry.Category;
+					section = tile.Section;
 					y += rowHeight + SectionGap;
-					layout.Headings.Add(new Heading(GallerySettings.CategoryTitle(category.Value), new Vector2(padding, y)));
+					layout.Headings.Add(new Heading(section, new Vector2(padding, y)));
 					y += lineHeight + HeadingGap;
 					x = padding;
 					rowHeight = 0f;
@@ -199,4 +199,19 @@ internal static class GalleryCompositor
 			return layout;
 		}
 	}
+}
+
+/// <summary>One picture in a composite, with the caption and section heading it is shown under.</summary>
+/// <param name="Caption">The text drawn beneath the picture.</param>
+/// <param name="Section">The heading the picture is grouped under. A new heading starts whenever it changes.</param>
+/// <param name="Pixels">The picture.</param>
+/// <param name="CaptionSize">The size of the caption in the gallery's font.</param>
+/// <param name="LineHeight">The height of one line of text in the gallery's font.</param>
+internal sealed record CompositeTile(string Caption, string Section, Bitmap32 Pixels, Vector2 CaptionSize, float LineHeight)
+{
+	/// <summary>Makes a composite tile from a captured widget tile, grouped under its category.</summary>
+	/// <param name="tile">The captured tile.</param>
+	/// <returns>The composite tile.</returns>
+	public static CompositeTile FromWidget(CapturedTile tile) =>
+		new(tile.Entry.Name, GallerySettings.CategoryTitle(tile.Entry.Category), tile.Pixels, tile.CaptionSize, tile.LineHeight);
 }

@@ -1,8 +1,9 @@
 # Widget gallery
 
 Renders every widget in `ktsu.ImGui.Widgets` headlessly, one picture per widget, and composites the
-pictures into captioned gallery images for the README. It runs on the same CPU rasterizer as the UI
-test suites, so it needs no window, no GPU and no display.
+pictures into captioned gallery images for the README. It also renders a preview of every built-in
+`ktsu.ImGui.Styler` theme. It runs on the same CPU rasterizer as the UI test suites, so it needs no
+window, no GPU and no display.
 
 ```bash
 dotnet run -c Release --project tools/WidgetGallery -- --material-icons path/to/MaterialSymbolsOutlined.ttf
@@ -15,10 +16,13 @@ A full run takes about fifteen seconds and writes to `docs/gallery/`:
 | `widgets/<name>.png` | One tile per widget, cropped to what it drew plus an 8 px margin |
 | `widgets.png` | Every tile, grouped under the README's feature-list headings |
 | `widgets-<group>.png` | One sheet per group, for a README that shows a group at a time |
+| `themes/<name>.png` | One preview per built-in theme: a small window of standard controls drawn in it |
+| `themes.png` | Every theme preview, dark themes first, then light |
 
-Options: `--out <dir>`, `--only <text>` (capture matching tiles only, and skip the composites),
-`--width <pixels>` for the composites, and `--check`, which reports any `ImGuiWidgets` member with no
-tile and exits 1 if there is one.
+Options: `--out <dir>`, `--only <text>` (capture matching widget tiles only, and skip the composites
+and the theme previews), `--themes` (render only the theme previews and their sheet), `--width
+<pixels>` for the composites, and `--check`, which reports any `ImGuiWidgets` member with no tile and
+exits 1 if there is one.
 
 ## Regenerated on main
 
@@ -42,6 +46,13 @@ An entry draws its widget as a test would, and can then:
 - `Cleanup`: close whatever `Interact` opened. Hexa's dialogs are process-static, so a dialog left
   open would be drawn over every later dialog's tile.
 - `InComposite = false`: write the tile but leave it out of the composites.
+
+## Theme previews
+
+`ThemeGallery` draws the same window once per theme in `Theme.AllThemes`: a focused title bar, tabs,
+a button, a checkbox, a slider, a combo, a text field, a progress bar and an open header with a
+selected row. Each preview is a fixed 272 by 214 pixels, so four fit across the default sheet width.
+A theme added to `ktsu.ThemeProvider` gets a preview on the next run with nothing to register here.
 
 ## How a tile is cropped
 

@@ -16,11 +16,13 @@
   <ItemGroup>
     <ProjectReference Include="..\..\ImGui.App.Testing\ImGui.App.Testing.csproj" />
     <ProjectReference Include="..\..\ImGui.Widgets\ImGui.Widgets.csproj" />
+    <ProjectReference Include="..\..\ImGui.Styler\ImGui.Styler.csproj" />
     <PackageReference Include="Hexa.NET.ImGui" />
     <PackageReference Include="Hexa.NET.ImGui.Widgets" />
     <PackageReference Include="ktsu.Semantics.Color" />
     <PackageReference Include="ktsu.Semantics.Paths" />
     <PackageReference Include="ktsu.Semantics.Strings" />
+    <PackageReference Include="ktsu.ThemeProvider" />
     <PackageReference Include="Polyfill" PrivateAssets="all" />
   </ItemGroup>
 </Project>

@@ -14,5 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\tools\WidgetGallery\WidgetGallery.csproj" />
+    <ProjectReference Include="..\..\ImGui.Styler\ImGui.Styler.csproj" />
+    <PackageReference Include="ktsu.ThemeProvider" />
   </ItemGroup>
 </Project>

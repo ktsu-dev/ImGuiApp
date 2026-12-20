@@ -67,6 +67,10 @@ Bridges the physically-grounded [`ktsu.Semantics.Color`](https://github.com/ktsu
 
 Advanced theming system with 50+ built-in themes, scoped styling, semantic text colors, button alignment, a theme-aware color palette, and an interactive theme browser. Color construction and manipulation are provided by `ImGui.Color`.
 
+![Every built-in ktsu.ImGui.Styler theme](docs/gallery/themes.png)
+
+Each theme's preview on its own is in [`docs/gallery/themes`](docs/gallery/themes). They are rendered headlessly by the same tool as the widget gallery, and `--themes` renders only these.
+
 ### NodeGraph - Node Metadata (UI-Agnostic)
 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.NodeGraph?label=ktsu.NodeGraph&logo=nuget)](https://nuget.org/packages/ktsu.NodeGraph)

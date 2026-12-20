@@ -14,7 +14,7 @@ dotnet run --project examples/ImGuiWidgetsDemo    # Run widgets demo
 dotnet run --project examples/ImGuiStylerDemo     # Run styler demo
 dotnet run --project examples/ImGuiPopupsDemo     # Run popups demo
 dotnet build -c Release                           # Build release configuration
-dotnet run -c Release --project tools/WidgetGallery  # Render widget gallery images into docs/gallery
+dotnet run -c Release --project tools/WidgetGallery  # Render widget gallery and theme preview images into docs/gallery
 ```
 
 ## Project Structure
@@ -62,8 +62,10 @@ This is the **ktsu ImGui Suite**, a collection of .NET libraries for building De
 - `tools/WidgetGallery/` - Renders every widget in `ktsu.ImGui.Widgets` headlessly, one tile per
   widget, and composites them into captioned gallery images under `docs/gallery/`. Tiles live in
   `Catalog/`, one file per README feature group; `--check` fails when an `ImGuiWidgets` member has no
-  tile, so **a new widget needs a gallery entry as well as a demo and an isolation suite**. See its
-  README for cropping, fonts and dialog cleanup.
+  tile, so **a new widget needs a gallery entry as well as a demo and an isolation suite**. It also
+  renders one preview per built-in `ImGui.Styler` theme into `docs/gallery/themes/` and a sheet of
+  them, `docs/gallery/themes.png` (`--themes` renders only those). See its README for cropping, fonts
+  and dialog cleanup.
 
 ### Tests
 
