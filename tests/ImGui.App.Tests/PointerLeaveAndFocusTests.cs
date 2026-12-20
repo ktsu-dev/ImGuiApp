@@ -3,10 +3,14 @@
 namespace ktsu.ImGui.App.Tests;
 
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 using Hexa.NET.ImGui;
+using Hexa.NET.SDL3;
 
 using ktsu.ImGui.App.Testing;
+using ktsu.ImGui.App.Tests.Windowing;
+using ktsu.ImGui.App.Windowing;
 
 using Controller = ktsu.ImGui.App.ImGuiController.ImGuiController;
 
@@ -98,5 +102,44 @@ public sealed class PointerLeaveAndFocusTests
 		harness.Step();
 
 		Assert.IsTrue(ImGui.IsMouseDown(ImGuiMouseButton.Left));
+	}
+
+	[TestMethod]
+	public void TheController_ForwardsTheWindowsLeaveAndFocusEvents_UntilDisposed()
+	{
+		using ImGuiAppHarness harness = ImGuiAppHarness.Start(new ImGuiAppConfig(), Window());
+		using SdlWindow window = new(new SdlWindowOptions { Title = "Wiring", Size = new Vector2D<int>(640, 480) });
+		using SdlInputContext input = (SdlInputContext)window.CreateInput();
+
+		// Only the event wiring is under test, so the controller is built without a GL context:
+		// BeginFrame and Dispose skip the context host and renderer when they are absent.
+		Controller controller = (Controller)RuntimeHelpers.GetUninitializedObject(typeof(Controller));
+		controller._view = window;
+		controller._input = input;
+		controller.BeginFrame();
+
+		ImGuiIOPtr io = ImGui.GetIO();
+		io.AddMousePosEvent(100f, 100f);
+		harness.Step(2);
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowMouseLeave));
+		harness.Step();
+		Assert.IsFalse(ImGui.IsMousePosValid(), "the window's mouse-leave should reach ImGui through the controller");
+
+		io.AddMousePosEvent(100f, 100f);
+		io.AddMouseButtonEvent(0, true);
+		harness.Step(2);
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowFocusLost));
+		harness.Step();
+		Assert.IsFalse(ImGui.IsMouseDown(ImGuiMouseButton.Left), "the window's focus loss should reach ImGui through the controller");
+
+		controller.Dispose();
+		io.AddMousePosEvent(100f, 100f);
+		io.AddMouseButtonEvent(0, true);
+		harness.Step(2);
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowMouseLeave));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowFocusLost));
+		harness.Step();
+		Assert.IsTrue(ImGui.IsMousePosValid(), "a disposed controller should no longer listen for mouse-leave");
+		Assert.IsTrue(ImGui.IsMouseDown(ImGuiMouseButton.Left), "a disposed controller should no longer listen for focus changes");
 	}
 }
