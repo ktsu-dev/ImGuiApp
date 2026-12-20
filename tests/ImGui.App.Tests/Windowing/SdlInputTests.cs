@@ -45,6 +45,17 @@ public sealed class SdlInputTests : IDisposable
 	}
 
 	[TestMethod]
+	public void ThePointerLeavingTheWindow_RaisesMouseLeaveThroughTheWindowsEventLoop()
+	{
+		int left = 0;
+		Mouse.MouseLeave += _ => left++;
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowMouseLeave));
+
+		Assert.AreEqual(1, left);
+	}
+
+	[TestMethod]
 	public void AKeyPress_RaisesKeyDownWithTheKeyAndItsScancode()
 	{
 		List<(Key Key, int Scancode)> downs = [];

@@ -134,6 +134,7 @@ internal sealed class ImGuiController : IDisposable
 		_keyboard = _input?.Keyboards[0];
 		_mouse = _input?.Mice[0];
 		_view?.Resize += WindowResized;
+		_view?.FocusChanged += OnFocusChanged;
 
 		if (_keyboard is not null)
 		{
@@ -148,6 +149,7 @@ internal sealed class ImGuiController : IDisposable
 			_mouse.MouseUp += OnMouseUp;
 			_mouse.MouseMove += OnMouseMove;
 			_mouse.Scroll += OnMouseScroll;
+			_mouse.MouseLeave += OnMouseLeave;
 		}
 	}
 
@@ -204,6 +206,29 @@ internal sealed class ImGuiController : IDisposable
 			io.AddMouseButtonEvent((int)imguiMouseButton, down);
 		}
 		// Auxiliary buttons (Button4-Button12, Unknown) are ignored
+	}
+
+	/// <summary>
+	/// Tells ImGui the pointer has left the window, so nothing stays hovered and no tooltip stays
+	/// open until it comes back. ImGui reads a position of <c>-FLT_MAX</c> as "no mouse", as its own
+	/// SDL3 and GLFW backends report it; the sentinel is not scaled like a real position.
+	/// </summary>
+	/// <param name="_">The mouse that left.</param>
+	internal static void OnMouseLeave(IMouse _)
+	{
+		ImGuiApp.OnUserInput();
+		ImGui.GetIO().AddMousePosEvent(-float.MaxValue, -float.MaxValue);
+	}
+
+	/// <summary>
+	/// Tells ImGui the window gained or lost focus. On a loss ImGui releases the keys and buttons it
+	/// thinks are held, since their release events go to whichever app now has focus.
+	/// </summary>
+	/// <param name="focused">Whether the window now has focus.</param>
+	internal static void OnFocusChanged(bool focused)
+	{
+		ImGuiApp.OnUserInput();
+		ImGui.GetIO().AddFocusEvent(focused);
 	}
 
 	internal static void OnMouseMove(IMouse _, Vector2 position)
@@ -532,6 +557,7 @@ internal sealed class ImGuiController : IDisposable
 		if (_view is not null && _keyboard is not null && _mouse is not null)
 		{
 			_view.Resize -= WindowResized;
+			_view.FocusChanged -= OnFocusChanged;
 			_keyboard.KeyDown -= OnKeyDown;
 			_keyboard.KeyUp -= OnKeyUp;
 			_keyboard.KeyChar -= OnKeyChar;
@@ -539,6 +565,7 @@ internal sealed class ImGuiController : IDisposable
 			_mouse.MouseUp -= OnMouseUp;
 			_mouse.MouseMove -= OnMouseMove;
 			_mouse.Scroll -= OnMouseScroll;
+			_mouse.MouseLeave -= OnMouseLeave;
 		}
 
 		// The context first: it releases ImGui's textures through the renderer, which has to still
