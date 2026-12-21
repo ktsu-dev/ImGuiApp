@@ -5,6 +5,8 @@ Changes since v3.0.0:
 - Show the Bulkhead, Sortie, Phosphor and Monsoon looks in the README (Claude)
 - Combine the theme preview's window and tab bar checks (Claude)
 - Render a preview of every built-in theme for the README (Claude)
+- Test that the controller wires and unwires the leave and focus handlers (Claude)
+- Tell ImGui when the pointer leaves the window and when focus changes (Claude)
 - [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
 - Merge main into dependabot/nuget/Polyfill-12.0.0 (Claude)
 - [patch] Cover every key position and the window's layout and monitor logic (Claude)
@@ -448,9 +450,6 @@ Changes since v3.0.0:
 - [minor] Measure links between their pins rather than between node centres (Claude)
 - [minor] Pull edges towards horizontal, not just out of their own way (Claude)
 - Record reordering in the pass that already walks the edges (Claude)
-- Share the backward-edge tests' setup to clear the duplication gate (Claude)
-- [minor] Let a backward edge's endpoints slide around each other to reorder (Claude)
-- Give every published package its own DESCRIPTION.md (Claude)
-- Cover t
+- Share the backward-edge tests' setup to clear the duplication gate (Cla
 
 ... (truncated due to NuGet length limits)
