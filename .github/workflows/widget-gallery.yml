@@ -113,7 +113,7 @@ jobs:
       # tile fails, which fails the job before anything is committed.
       - name: Regenerate the gallery
         run: |
-          rm -f docs/gallery/widgets/*.png docs/gallery/widgets*.png docs/gallery/themes/*.png docs/gallery/themes.png
+          rm -f docs/gallery/widgets/*.png docs/gallery/widgets*.png docs/gallery/themes/*.png docs/gallery/themes.png docs/gallery/looks/*.png
           dotnet run -c Release --no-build --project tools/WidgetGallery -- \
             --material-icons "$RUNNER_TEMP/MaterialSymbolsOutlined.ttf"
 
