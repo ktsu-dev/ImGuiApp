@@ -122,6 +122,23 @@ public sealed class MarkdownRenderingTests
 	}
 
 	[TestMethod]
+	public void ARemoteImage_ShowsThePlaceholder_WithoutCallingTheResolver()
+	{
+		// #795: a remote src went to the resolver in both the measure and the draw pass. This resolver
+		// would hand back the logo for any src, so the image would draw as the logo if it were asked.
+		List<string> resolved = [];
+		Show(
+			"![a remote badge](HTTPS://img.example/logo.png)",
+			imageResolver: src =>
+			{
+				resolved.Add(src);
+				return new MarkdownImageResult((logo ??= CreateLogo()).TextureId, new Vector2(LogoSize));
+			});
+
+		Assert.IsEmpty(resolved, "A remote image source reached the resolver.");
+	}
+
+	[TestMethod]
 	public void AnUnresolvedImage_KeepsItsCaptionInsideThePlaceholder()
 	{
 		// #686: the placeholder drew the image's whole URL, unclipped, over whatever followed it. The
@@ -197,14 +214,14 @@ public sealed class MarkdownRenderingTests
 		Assert.AreEqual("Bold H1", string.Join(' ', requested.Order()));
 	}
 
-	private void Show(string markdown, Func<MarkdownFontRole, float, ImFontPtr?>? fontResolver = null)
+	private void Show(string markdown, Func<MarkdownFontRole, float, ImFontPtr?>? fontResolver = null, Func<string, MarkdownImageResult?>? imageResolver = null)
 	{
 		MarkdownConfig config = new()
 		{
 			LinkColor = LinkMagenta,
 			FontResolver = fontResolver,
 			OnLinkClicked = clicked.Add,
-			ImageResolver = src => src == "logo.png" ? new MarkdownImageResult((logo ??= CreateLogo()).TextureId, new Vector2(LogoSize)) : null,
+			ImageResolver = imageResolver ?? (src => src == "logo.png" ? new MarkdownImageResult((logo ??= CreateLogo()).TextureId, new Vector2(LogoSize)) : null),
 		};
 
 		harness = ImGuiAppHarness.Start(
