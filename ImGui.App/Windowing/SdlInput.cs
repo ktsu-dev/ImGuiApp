@@ -63,8 +63,11 @@ internal sealed class SdlInputContext : IInputContext
 				mouse.RaiseButton(SdlKeyMap.FromSdlButton(sdlEvent.Button.Button), down: false);
 				break;
 			case SDLEventType.MouseWheel:
-				float direction = sdlEvent.Wheel.Direction == SDLMouseWheelDirection.Flipped ? -1f : 1f;
-				mouse.RaiseScroll(new ScrollWheel(sdlEvent.Wheel.X * direction, sdlEvent.Wheel.Y * direction));
+				// SDL's x is positive to the right; ImGui's wheel_x is positive to the left, so it is
+				// negated, as imgui_impl_sdl3.cpp does. Direction is deliberately ignored: SDL has
+				// already applied the OS natural-scrolling setting to x and y, and Flipped only reports
+				// that it did. Undoing it would scroll against the user's setting.
+				mouse.RaiseScroll(new ScrollWheel(-sdlEvent.Wheel.X, sdlEvent.Wheel.Y));
 				break;
 			default:
 				break;

@@ -76,9 +76,9 @@ internal interface ICursor
 	public bool IsSupported(StandardCursor standardCursor);
 }
 
-/// <summary>How the wheel turned.</summary>
-/// <param name="X">Steps to the right.</param>
-/// <param name="Y">Steps away from the user.</param>
+/// <summary>How the wheel turned, in ImGui's <c>AddMouseWheelEvent</c> convention, which it is passed to unchanged.</summary>
+/// <param name="X">Horizontal steps: positive scrolls the content left, negative right. This is the opposite sign to SDL's wheel <c>x</c>.</param>
+/// <param name="Y">Vertical steps: positive scrolls up, negative down, with the OS natural-scrolling setting already applied.</param>
 internal readonly record struct ScrollWheel(float X, float Y);
 
 /// <summary>Whether the pointer shows, and whether the window has captured it.</summary>

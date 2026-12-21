@@ -143,26 +143,42 @@ public sealed class SdlInputTests : IDisposable
 	}
 
 	[TestMethod]
-	public void TheWheel_ScrollsByWhatSdlReports()
+	public void TheWheel_ScrollsVerticallyByWhatSdlReports()
+	{
+		List<ScrollWheel> scrolls = [];
+		Mouse.Scroll += (_, wheel) => scrolls.Add(wheel);
+
+		input.Dispatch(SdlEvents.Wheel(0f, -1f, SDLMouseWheelDirection.Normal));
+		input.Dispatch(SdlEvents.Wheel(0f, 2f, SDLMouseWheelDirection.Normal));
+
+		ScrollWheel[] expected = [new ScrollWheel(0f, -1f), new ScrollWheel(0f, 2f)];
+		CollectionAssert.AreEqual(expected, scrolls);
+	}
+
+	[TestMethod]
+	public void AWheelTurnedRight_ReachesImGuiAsNegativeX()
+	{
+		// SDL: x > 0 is right. ImGui's AddMouseWheelEvent: wheel_x < 0 scrolls right.
+		List<ScrollWheel> scrolls = [];
+		Mouse.Scroll += (_, wheel) => scrolls.Add(wheel);
+
+		input.Dispatch(SdlEvents.Wheel(1f, 0f, SDLMouseWheelDirection.Normal));
+		input.Dispatch(SdlEvents.Wheel(-0.5f, 0f, SDLMouseWheelDirection.Normal));
+
+		ScrollWheel[] expected = [new ScrollWheel(-1f, 0f), new ScrollWheel(0.5f, 0f)];
+		CollectionAssert.AreEqual(expected, scrolls);
+	}
+
+	[TestMethod]
+	public void AFlippedWheel_ScrollsTheSameAsANormalOne_BecauseSdlAlreadyAppliedNaturalScrolling()
 	{
 		List<ScrollWheel> scrolls = [];
 		Mouse.Scroll += (_, wheel) => scrolls.Add(wheel);
 
 		input.Dispatch(SdlEvents.Wheel(0.5f, -1f, SDLMouseWheelDirection.Normal));
-
-		ScrollWheel[] expected = [new ScrollWheel(0.5f, -1f)];
-		CollectionAssert.AreEqual(expected, scrolls);
-	}
-
-	[TestMethod]
-	public void AFlippedWheel_IsTurnedBackSoContentMovesTheWayTheUserExpects()
-	{
-		List<ScrollWheel> scrolls = [];
-		Mouse.Scroll += (_, wheel) => scrolls.Add(wheel);
-
 		input.Dispatch(SdlEvents.Wheel(0.5f, -1f, SDLMouseWheelDirection.Flipped));
 
-		ScrollWheel[] expected = [new ScrollWheel(-0.5f, 1f)];
+		ScrollWheel[] expected = [new ScrollWheel(-0.5f, -1f), new ScrollWheel(-0.5f, -1f)];
 		CollectionAssert.AreEqual(expected, scrolls);
 	}
 
