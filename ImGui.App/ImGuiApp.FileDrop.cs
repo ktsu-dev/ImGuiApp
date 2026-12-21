@@ -4,8 +4,6 @@ namespace ktsu.ImGui.App;
 
 using System.Numerics;
 
-using ktsu.ImGui.App.Windowing;
-
 /// <summary>
 /// Files dropped onto the window from the file manager.
 /// </summary>
@@ -15,13 +13,13 @@ public static partial class ImGuiApp
 	/// Forwards the window's file-drop event to <see cref="ImGuiAppConfig.OnFilesDropped"/>.
 	/// </summary>
 	internal static void SetupWindowFileDropHandler() =>
-		window!.FileDrop += paths => DeliverDroppedFiles(paths, DropPosition());
+		window!.FileDrop += (paths, position) => DeliverDroppedFiles(paths, DropPosition(position));
 
 	/// <summary>
 	/// Hands dropped paths to the application, skipping a drop that carried nothing.
 	/// </summary>
 	/// <param name="paths">The paths the windowing backend reported.</param>
-	/// <param name="position">Where the pointer was, in ImGui's screen coordinates.</param>
+	/// <param name="position">Where the files were dropped, in ImGui's screen coordinates.</param>
 	internal static void DeliverDroppedFiles(string[]? paths, Vector2 position)
 	{
 		if (paths is null || paths.Length == 0 || Config.OnFilesDropped is null)
@@ -35,22 +33,14 @@ public static partial class ImGuiApp
 	}
 
 	/// <summary>
-	/// Reads where the pointer is now, which is where the drop landed.
+	/// Converts where the drop landed, as the window reports it, to ImGui's coordinates.
 	/// </summary>
 	/// <remarks>
-	/// The drop event carries no position, but every desktop backend moves the cursor to the drop
-	/// point before raising it, and the mouse reads the cursor live rather than from the last move
-	/// event, which the window may not have received while the drag belonged to another application.
+	/// The position comes from the drop event itself, not from the mouse. The SDL3 mouse position
+	/// is the last move event's, and the window receives no move events while another application
+	/// owns the drag, so it would name where the pointer last moved inside the window instead.
 	/// </remarks>
-	/// <returns>The pointer position in framebuffer pixels, or the origin when there is no mouse.</returns>
-	internal static Vector2 DropPosition()
-	{
-		if (inputContext is null || inputContext.Mice.Count == 0)
-		{
-			return Vector2.Zero;
-		}
-
-		IMouse mouse = inputContext.Mice[0];
-		return mouse.Position * WindowToFramebufferScale;
-	}
+	/// <param name="windowPosition">The drop position in window coordinates.</param>
+	/// <returns>The drop position in framebuffer pixels.</returns>
+	internal static Vector2 DropPosition(Vector2 windowPosition) => windowPosition * WindowToFramebufferScale;
 }

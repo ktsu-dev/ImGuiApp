@@ -84,10 +84,12 @@ internal static unsafe class SdlEvents
 		return sdlEvent;
 	}
 
-	internal static SDLEvent DropFile(nint utf8)
+	internal static SDLEvent DropFile(nint utf8, float x = 0, float y = 0)
 	{
 		SDLEvent sdlEvent = Of(SDLEventType.DropFile);
 		sdlEvent.Drop.Data = (byte*)utf8;
+		sdlEvent.Drop.X = x;
+		sdlEvent.Drop.Y = y;
 		return sdlEvent;
 	}
 }

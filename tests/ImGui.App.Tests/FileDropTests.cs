@@ -15,6 +15,7 @@ using ktsu.ImGui.App.Windowing;
 public sealed class FileDropTests
 {
 	private Mock<IWindow> mockWindow = null!;
+	private static readonly string[] OnePath = ["/a.png"];
 	private readonly List<(string[] Paths, Vector2 Position)> drops = [];
 
 	[TestInitialize]
@@ -39,13 +40,12 @@ public sealed class FileDropTests
 	}
 
 	[TestMethod]
-	public void ADropOnTheWindowReachesTheApplicationWithThePointerPosition()
+	public void ADropOnTheWindowReachesTheApplicationWithTheDropPosition()
 	{
 		ImGuiApp.SetupWindowFileDropHandler();
-		UseMouseAt(new Vector2(120, 45));
 
 		string[] paths = ["/photos/a.png", "/photos/b.jpg"];
-		mockWindow.Raise(w => w.FileDrop += null, [paths]);
+		mockWindow.Raise(w => w.FileDrop += null, paths, new Vector2(120, 45));
 
 		Assert.HasCount(1, drops);
 		CollectionAssert.AreEqual(paths, drops[0].Paths);
@@ -53,22 +53,30 @@ public sealed class FileDropTests
 	}
 
 	[TestMethod]
+	public void TheDropPositionIsTheDropsNotWhereThePointerLastMoved()
+	{
+		// During an OS drag the window gets no motion events, so the mouse still holds the point
+		// where the pointer left the window.
+		ImGuiApp.SetupWindowFileDropHandler();
+		UseMouseAt(new Vector2(1270, 300));
+
+		mockWindow.Raise(w => w.FileDrop += null, OnePath, new Vector2(100, 40));
+
+		Assert.HasCount(1, drops);
+		Assert.AreEqual(new Vector2(100, 40), drops[0].Position);
+	}
+
+	[TestMethod]
 	public void TheDropPositionIsInFramebufferPixelsOnAScaledSurface()
 	{
 		mockWindow.Setup(w => w.Size).Returns(new Vector2D<int>(800, 600));
 		mockWindow.Setup(w => w.FramebufferSize).Returns(new Vector2D<int>(1600, 1200));
-		UseMouseAt(new Vector2(100, 50));
+		ImGuiApp.SetupWindowFileDropHandler();
 
-		Assert.AreEqual(new Vector2(200, 100), ImGuiApp.DropPosition(),
-			"ImGui works in framebuffer pixels, so a window-unit cursor is scaled like a mouse move.");
-	}
+		mockWindow.Raise(w => w.FileDrop += null, OnePath, new Vector2(100, 50));
 
-	[TestMethod]
-	public void WithNoMouseTheDropLandsAtTheOrigin()
-	{
-		ImGuiApp.inputContext = null;
-
-		Assert.AreEqual(Vector2.Zero, ImGuiApp.DropPosition());
+		Assert.AreEqual(new Vector2(200, 100), drops[0].Position,
+			"ImGui works in framebuffer pixels, so a window-unit drop is scaled like a mouse move.");
 	}
 
 	[TestMethod]
