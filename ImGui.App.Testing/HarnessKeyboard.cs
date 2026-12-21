@@ -57,11 +57,12 @@ public sealed class HarnessKeyboard(ImGuiAppHarness harness)
 		Ensure.NotNull(harness);
 		Ensure.NotNull(text);
 
-		for (int i = 0; i < text.Length; i++)
+		int start = 0;
+		while (start < text.Length)
 		{
-			int length = char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]) ? 2 : 1;
-			ImGuiController.AddTypedCharacters(ImGui.GetIO(), text.Substring(i, length));
-			i += length - 1;
+			int length = char.IsSurrogatePair(text, start) ? 2 : 1;
+			ImGuiController.AddTypedCharacters(ImGui.GetIO(), text.Substring(start, length));
+			start += length;
 			harness.Step();
 		}
 	}

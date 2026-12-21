@@ -83,7 +83,7 @@ public sealed class TypedCharacterQueueTests
 
 		harness.Step(2);
 
-		CollectionAssert.AreEqual(new[] { expected }, queued);
+		Assert.AreSequenceEqual([expected], queued);
 		Assert.IsEmpty(controller._pressedChars, "The queue is drained once handed to ImGui.");
 	}
 }

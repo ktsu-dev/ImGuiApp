@@ -354,7 +354,7 @@ public sealed class ImGuiAppHarnessTests
 
 		// Invalid UTF-8 in ImGui's buffer reads back as U+FFFD, so a corrupted store shows here.
 		Assert.AreEqual(character, text);
-		CollectionAssert.AreEqual(expectedUtf8, System.Text.Encoding.UTF8.GetBytes(text));
+		Assert.AreSequenceEqual(expectedUtf8, System.Text.Encoding.UTF8.GetBytes(text));
 	}
 
 	[TestMethod]
