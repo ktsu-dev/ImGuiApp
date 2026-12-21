@@ -2,11 +2,18 @@
 
 Changes since v3.0.0:
 
+- Step through typed text with a while loop instead of moving the for counter (Claude)
+- Test the desktop controller's typed-character queue with an emoji (Claude)
+- Queue a typed emoji as one codepoint, so text fields store valid UTF-8 [patch] (Claude)
 - Show the Bulkhead, Sortie, Phosphor and Monsoon looks in the README (Claude)
 - Combine the theme preview's window and tab bar checks (Claude)
 - Render a preview of every built-in theme for the README (Claude)
+- Bind the resolved image with a pattern instead of dereferencing a nullable (Claude)
+- Send only local image sources to ImageResolver [patch] (Claude)
 - Test that the controller wires and unwires the leave and focus handlers (Claude)
 - Tell ImGui when the pointer leaves the window and when focus changes (Claude)
+- Scroll in ImGui's horizontal sign and keep natural scrolling under SDL3 (Claude)
+- Test the markdown parse cache's 32-entry bound and oldest-first eviction (Claude)
 - [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
 - Merge main into dependabot/nuget/Polyfill-12.0.0 (Claude)
 - [patch] Cover every key position and the window's layout and monitor logic (Claude)
@@ -443,13 +450,6 @@ Changes since v3.0.0:
 - Add a benchmark harness for iterating on layout behaviour (Claude)
 - [minor] Answer a hovered node with the links and reach it has (Claude)
 - Measure repulsion across the clear space between node boxes (Claude)
-- Use Ensure.NotNull for the panel's argument guards (Claude)
-- [minor] Put the whole layout tuning surface on a reusable panel (Claude)
-- [minor] Untwist links that cross where they meet at a node (Claude)
-- [minor] Raise MaxVelocity so a graph settles in seconds, not minutes (Claude)
-- [minor] Measure links between their pins rather than between node centres (Claude)
-- [minor] Pull edges towards horizontal, not just out of their own way (Claude)
-- Record reordering in the pass that already walks the edges (Claude)
-- Share the backward-edge tests' setup to clear the duplication gate (Cla
+- Use Ensure.NotNull f
 
 ... (truncated due to NuGet length limits)
