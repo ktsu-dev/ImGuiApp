@@ -158,4 +158,51 @@ public sealed class DeferredDrawingTests
 
 		Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(10, dialogOpen: true, ref tracker));
 	}
+
+	[TestMethod]
+	public void EvaluatePumpWarning_ConsecutiveFrames_ReportsNothing()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+
+		Assert.IsNull(ImGuiWidgets.EvaluatePumpWarning(1, dialogOpen: true, ref tracker));
+		Assert.IsNull(ImGuiWidgets.EvaluatePumpWarning(2, dialogOpen: true, ref tracker));
+	}
+
+	[TestMethod]
+	public void EvaluatePumpWarning_GapWithDialogOpen_ReportsTheSkippedPump()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePumpWarning(1, dialogOpen: true, ref tracker);
+
+		Assert.AreEqual(ImGuiWidgets.SkippedPumpWarning, ImGuiWidgets.EvaluatePumpWarning(5, dialogOpen: true, ref tracker));
+		Assert.AreEqual(5, tracker.LastFrame, "The pump after the gap still counts as this frame's pump.");
+	}
+
+	[TestMethod]
+	public void EvaluatePumpWarning_SameFrame_ReportsTheDoublePump()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePumpWarning(3, dialogOpen: true, ref tracker);
+
+		Assert.AreEqual(ImGuiWidgets.DoublePumpWarning, ImGuiWidgets.EvaluatePumpWarning(3, dialogOpen: true, ref tracker));
+	}
+
+	[TestMethod]
+	public void OpenDialogProbes_AnyOpen_FollowsAddAndRemove()
+	{
+		object owner = new();
+		bool before = OpenDialogProbes.AnyOpen;
+
+		OpenDialogProbes.Add(owner, "probe", "window");
+		try
+		{
+			Assert.IsTrue(OpenDialogProbes.AnyOpen);
+		}
+		finally
+		{
+			OpenDialogProbes.Remove(owner);
+		}
+
+		Assert.AreEqual(before, OpenDialogProbes.AnyOpen);
+	}
 }
