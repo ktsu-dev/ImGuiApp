@@ -3,6 +3,7 @@
 namespace ktsu.ImGui.App.Windowing;
 
 using System.Collections.Generic;
+using System.Numerics;
 
 using HexaGen.Runtime;
 
@@ -79,8 +80,11 @@ internal interface IWindow : IDisposable
 	/// <summary>Raised when the window gains or loses keyboard focus.</summary>
 	public event Action<bool>? FocusChanged;
 
-	/// <summary>Raised when files are dropped on the window, with their paths.</summary>
-	public event Action<string[]>? FileDrop;
+	/// <summary>
+	/// Raised when files are dropped on the window, with their paths and where they were dropped,
+	/// in window coordinates.
+	/// </summary>
+	public event Action<string[], Vector2>? FileDrop;
 
 	/// <summary>Creates the window and runs its loop until it closes.</summary>
 	public void Run();

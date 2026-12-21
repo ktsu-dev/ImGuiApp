@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 using Hexa.NET.SDL3;
@@ -67,6 +68,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	private readonly Dictionary<uint, SdlMonitor> monitors = [];
 	private readonly Dictionary<SDLSystemCursor, SDLCursorPtr> systemCursors = [];
 	private readonly List<string> droppedPaths = [];
+	private Vector2 dropPosition;
 
 	private string title = options.Title;
 	private Vector2D<int> size = options.Size;
@@ -238,7 +240,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	public event Action<bool>? FocusChanged;
 
 	/// <inheritdoc/>
-	public event Action<string[]>? FileDrop;
+	public event Action<string[], Vector2>? FileDrop;
 
 	/// <inheritdoc/>
 	[ExcludeFromCodeCoverage(Justification = "Runs a live SDL window and OpenGL context, which unit tests do not have. Each event it pumps goes through HandleEvent, which is tested.")]
@@ -562,8 +564,15 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 				break;
 			case SDLEventType.DropBegin:
 				droppedPaths.Clear();
+				dropPosition = Vector2.Zero;
+				break;
+			case SDLEventType.DropPosition:
+				dropPosition = new(sdlEvent.Drop.X, sdlEvent.Drop.Y);
 				break;
 			case SDLEventType.DropFile:
+				// The drop carries where it landed. The pointer's last move event does not: while
+				// another application owns the drag, the window receives no motion events.
+				dropPosition = new(sdlEvent.Drop.X, sdlEvent.Drop.Y);
 				string? path = Marshal.PtrToStringUTF8((nint)sdlEvent.Drop.Data);
 				if (!string.IsNullOrEmpty(path))
 				{
@@ -576,7 +585,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 				{
 					string[] paths = [.. droppedPaths];
 					droppedPaths.Clear();
-					FileDrop?.Invoke(paths);
+					FileDrop?.Invoke(paths, dropPosition);
 				}
 
 				break;
