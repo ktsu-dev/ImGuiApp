@@ -236,9 +236,12 @@ public static partial class ImGuiWidgets
 		bool skipped = EvaluateSkippedPump(currentFrame, dialogOpen, ref tracker);
 		bool doublePumped = EvaluatePump(currentFrame, ref tracker) == PumpState.DoublePumped;
 
-		return skipped ? SkippedPumpWarning
-			: doublePumped ? DoublePumpWarning
-			: null;
+		if (skipped)
+		{
+			return SkippedPumpWarning;
+		}
+
+		return doublePumped ? DoublePumpWarning : null;
 	}
 
 	/// <summary>
