@@ -93,6 +93,75 @@ public sealed class SdlWindowTests : IDisposable
 	}
 
 	[TestMethod]
+	public void OneClickOnTheCloseButton_ConsultsTheClosingHandlerOnce()
+	{
+		// SDL3 posts Quit right after WindowCloseRequested when the last window is closed (ktsu-dev/ImGuiApp#800).
+		int attempts = 0;
+		window.Closing += () =>
+		{
+			attempts++;
+			window.IsClosing = false;
+		};
+
+		window.BeginEventPump();
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowCloseRequested));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.Quit));
+
+		Assert.AreEqual(1, attempts);
+	}
+
+	[TestMethod]
+	public void AnAcceptedCloseFollowedByQuit_RaisesClosingOnce()
+	{
+		int closingRaised = 0;
+		window.Closing += () => closingRaised++;
+
+		window.BeginEventPump();
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowCloseRequested));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.Quit));
+
+		Assert.AreEqual(1, closingRaised);
+		Assert.IsTrue(window.IsClosing);
+	}
+
+	[TestMethod]
+	public void AQuitInALaterPump_IsStillAskedAfterACancelledClose()
+	{
+		// A cancelled close-button click must not swallow a later OS-initiated quit (Cmd+Q, logoff).
+		int attempts = 0;
+		window.Closing += () =>
+		{
+			attempts++;
+			window.IsClosing = attempts > 1;
+		};
+
+		window.BeginEventPump();
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowCloseRequested));
+		window.BeginEventPump();
+		window.HandleEvent(SdlEvents.Of(SDLEventType.Quit));
+
+		Assert.AreEqual(2, attempts);
+		Assert.IsTrue(window.IsClosing);
+	}
+
+	[TestMethod]
+	public void TwoCloseButtonClicksInOnePump_AreEachAsked()
+	{
+		int attempts = 0;
+		window.Closing += () =>
+		{
+			attempts++;
+			window.IsClosing = false;
+		};
+
+		window.BeginEventPump();
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowCloseRequested));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.WindowCloseRequested));
+
+		Assert.AreEqual(2, attempts);
+	}
+
+	[TestMethod]
 	public void AClosingHandler_CanKeepTheWindowOpen()
 	{
 		window.Closing += () => window.IsClosing = false;
