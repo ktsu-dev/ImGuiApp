@@ -324,6 +324,40 @@ public sealed class ImGuiAppHarnessTests
 	}
 
 	[TestMethod]
+	[DataRow("\U0001F600", new byte[] { 0xF0, 0x9F, 0x98, 0x80 }, DisplayName = "emoji")]
+	[DataRow("\U00020000", new byte[] { 0xF0, 0xA0, 0x80, 0x80 }, DisplayName = "CJK Extension B")]
+	[DataRow("\u00E9", new byte[] { 0xC3, 0xA9 }, DisplayName = "accented letter")]
+	[DataRow("\u6F22", new byte[] { 0xE6, 0xBC, 0xA2 }, DisplayName = "CJK")]
+	public void Keyboard_Type_StoresTheCharacterAsValidUtf8InAnInputText(string character, byte[] expectedUtf8)
+	{
+		// A non-BMP character arrives as two surrogate halves, which must reach ImGui as one
+		// codepoint rather than two invalid 3-byte sequences (ktsu-dev/ImGuiApp#802).
+		string text = string.Empty;
+		using ImGuiAppHarness harness = ImGuiAppHarness.Start(
+			new ImGuiAppConfig
+			{
+				OnRender = _ =>
+				{
+					ImGui.SetNextWindowPos(Vector2.Zero);
+					ImGui.SetNextWindowSize(new Vector2(240, 150));
+					ImGui.Begin("probe", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings);
+					ImGui.SetKeyboardFocusHere();
+					ImGui.InputText("field", ref text, 64);
+					ImGui.End();
+				},
+			},
+			Window());
+
+		harness.Step(2);
+		harness.Keyboard.Type(character);
+		harness.Step();
+
+		// Invalid UTF-8 in ImGui's buffer reads back as U+FFFD, so a corrupted store shows here.
+		Assert.AreEqual(character, text);
+		Assert.AreSequenceEqual(expectedUtf8, System.Text.Encoding.UTF8.GetBytes(text));
+	}
+
+	[TestMethod]
 	public void DropFiles_DeliversThePathsAndPositionThenRendersAFrame()
 	{
 		string[]? dropped = null;

@@ -4,6 +4,8 @@ namespace ktsu.ImGui.App.Testing;
 
 using Hexa.NET.ImGui;
 
+using ktsu.ImGui.App.ImGuiController;
+
 /// <summary>
 /// Injects keyboard events straight into ImGui's event queue. Shortcuts go through key events,
 /// while typed text goes through the character queue, which is what ImGui text widgets read.
@@ -46,14 +48,21 @@ public sealed class HarnessKeyboard(ImGuiAppHarness harness)
 	/// Types text one character per frame, through the same character queue a real keyboard feeds.
 	/// </summary>
 	/// <param name="text">The text to type.</param>
+	/// <remarks>
+	/// A character outside the BMP, such as an emoji, is one character: both of its UTF-16 units are
+	/// queued in the same frame, as one codepoint, the way the app's keyboard queues them.
+	/// </remarks>
 	public void Type(string text)
 	{
 		Ensure.NotNull(harness);
 		Ensure.NotNull(text);
 
-		foreach (char character in text)
+		int start = 0;
+		while (start < text.Length)
 		{
-			ImGui.GetIO().AddInputCharacter(character);
+			int length = char.IsSurrogatePair(text, start) ? 2 : 1;
+			ImGuiController.AddTypedCharacters(ImGui.GetIO(), text.Substring(start, length));
+			start += length;
 			harness.Step();
 		}
 	}
