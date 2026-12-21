@@ -334,12 +334,28 @@ internal sealed class ImGuiController : IDisposable
 			return;
 		}
 
-		foreach (char c in _pressedChars)
-		{
-			io.AddInputCharacter(c);
-		}
-
+		AddTypedCharacters(io, _pressedChars);
 		_pressedChars.Clear();
+	}
+
+	/// <summary>
+	/// Queues typed UTF-16 units as ImGui input characters, pairing surrogates into one codepoint.
+	/// </summary>
+	/// <param name="io">ImGui's IO.</param>
+	/// <param name="units">The UTF-16 units, in the order they were typed.</param>
+	/// <remarks>
+	/// SDL hands typed text over as UTF-8 and the keyboard raises it one UTF-16 unit at a time, so a
+	/// character outside the BMP, such as an emoji, arrives as two surrogate halves.
+	/// <c>AddInputCharacter</c> takes each as a codepoint of its own, which InputText stores as two
+	/// invalid 3-byte sequences; <c>AddInputCharacterUTF16</c> holds the high half until the low one
+	/// arrives (ktsu-dev/ImGuiApp#802).
+	/// </remarks>
+	internal static void AddTypedCharacters(ImGuiIOPtr io, IEnumerable<char> units)
+	{
+		foreach (char unit in units)
+		{
+			io.AddInputCharacterUTF16(unit);
+		}
 	}
 
 	internal void PressChar(char keyChar) => _pressedChars.Add(keyChar);
