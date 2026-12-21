@@ -50,6 +50,9 @@ internal sealed class SdlInputContext : IInputContext
 			case SDLEventType.TextInput:
 				keyboard.RaiseText(Marshal.PtrToStringUTF8((nint)sdlEvent.Text.Text));
 				break;
+			case SDLEventType.WindowMouseLeave:
+				mouse.RaiseLeave();
+				break;
 			case SDLEventType.MouseMotion:
 				mouse.RaiseMove(new Vector2(sdlEvent.Motion.X, sdlEvent.Motion.Y));
 				break;
@@ -123,6 +126,9 @@ internal sealed class SdlMouse(ICursor cursor) : IMouse
 	/// <inheritdoc/>
 	public event Action<IMouse, ScrollWheel>? Scroll;
 
+	/// <inheritdoc/>
+	public event Action<IMouse>? MouseLeave;
+
 	/// <summary>Records the pointer's position and raises <see cref="MouseMove"/>.</summary>
 	/// <param name="position">The position in window units.</param>
 	internal void RaiseMove(Vector2 position)
@@ -139,6 +145,9 @@ internal sealed class SdlMouse(ICursor cursor) : IMouse
 	/// <summary>Raises <see cref="Scroll"/>.</summary>
 	/// <param name="wheel">How far the wheel turned.</param>
 	internal void RaiseScroll(ScrollWheel wheel) => Scroll?.Invoke(this, wheel);
+
+	/// <summary>Raises <see cref="MouseLeave"/>.</summary>
+	internal void RaiseLeave() => MouseLeave?.Invoke(this);
 }
 
 /// <summary>An SDL window's pointer.</summary>

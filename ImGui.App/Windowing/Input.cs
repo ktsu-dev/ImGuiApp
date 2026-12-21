@@ -54,6 +54,9 @@ internal interface IMouse
 
 	/// <summary>Raised when the wheel turns.</summary>
 	public event Action<IMouse, ScrollWheel>? Scroll;
+
+	/// <summary>Raised when the pointer leaves the window.</summary>
+	public event Action<IMouse>? MouseLeave;
 }
 
 /// <summary>
