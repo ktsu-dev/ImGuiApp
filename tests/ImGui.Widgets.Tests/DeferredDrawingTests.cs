@@ -90,4 +90,72 @@ public sealed class DeferredDrawingTests
 
 		Assert.IsFalse(ImGuiWidgets.EvaluateFallbackTick(5, pumpHasEverRun: false, ref tracker));
 	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_ConsecutiveFrames_DoesNotReport()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+
+		for (int frame = 0; frame < 5; frame++)
+		{
+			Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(frame, dialogOpen: true, ref tracker));
+			_ = ImGuiWidgets.EvaluatePump(frame, ref tracker);
+		}
+	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_GapWithDialogOpen_Reports()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePump(10, ref tracker);
+
+		Assert.IsTrue(ImGuiWidgets.EvaluateSkippedPump(12, dialogOpen: true, ref tracker));
+	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_GapWithNoDialogOpen_DoesNotReport()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePump(10, ref tracker);
+
+		Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(20, dialogOpen: false, ref tracker));
+	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_FrameCounterResets_DoesNotReport()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePump(500, ref tracker);
+
+		Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(0, dialogOpen: true, ref tracker));
+	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_NeverPumped_DoesNotReport()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+
+		Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(100, dialogOpen: true, ref tracker));
+	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_SecondGap_ReportsOnlyOnce()
+	{
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePump(10, ref tracker);
+		Assert.IsTrue(ImGuiWidgets.EvaluateSkippedPump(12, dialogOpen: true, ref tracker));
+		_ = ImGuiWidgets.EvaluatePump(12, ref tracker);
+
+		Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(20, dialogOpen: true, ref tracker));
+	}
+
+	[TestMethod]
+	public void EvaluateSkippedPump_SameFrame_DoesNotReport()
+	{
+		// A second pump in one frame is the double-pump warning's case, not a gap.
+		ImGuiWidgets.PumpTracker tracker = default;
+		_ = ImGuiWidgets.EvaluatePump(10, ref tracker);
+
+		Assert.IsFalse(ImGuiWidgets.EvaluateSkippedPump(10, dialogOpen: true, ref tracker));
+	}
 }

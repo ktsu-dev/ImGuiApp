@@ -658,6 +658,13 @@ They are mutually exclusive: calling both in the same frame draws every dialog t
 `ImGuiWidgets` detects this (via the ImGui frame counter) and logs a `Trace.TraceWarning`, but does
 not throw.
 
+A pump that skips frames while a dialog is open (one behind an early `return`, a tab or an
+`if (showTools)` block) leaves the dialog undrawn on those frames, so it flickers or vanishes. The
+next pump notices the gap in the frame counter and logs a `Trace.TraceWarning` naming the skipped
+pump, once per process so a deliberate pause does not flood the log. A gap with no dialog open, or a
+frame counter that went backwards (a recreated context), is not reported. The pure check is
+`ImGuiWidgets.EvaluateSkippedPump`, fed `OpenDialogProbes.AnyOpen`.
+
 Showing a dialog (`OpenFileDialog`, `SaveFileDialog`, `OpenFolderDialog`, `RenameDialog`,
 `DialogMessageBox`, or `ShowMessageBox`) before any pump has ever run throws
 `InvalidOperationException` — otherwise it would never appear, and the manager's internal
