@@ -3,3 +3,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("ktsu.examples.ImGuiMonsoonDemo.UITests")]
+[assembly: InternalsVisibleTo("ktsu.ImGui.WidgetGallery")]

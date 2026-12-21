@@ -64,8 +64,9 @@ This is the **ktsu ImGui Suite**, a collection of .NET libraries for building De
   `Catalog/`, one file per README feature group; `--check` fails when an `ImGuiWidgets` member has no
   tile, so **a new widget needs a gallery entry as well as a demo and an isolation suite**. It also
   renders one preview per built-in `ImGui.Styler` theme into `docs/gallery/themes/` and a sheet of
-  them, `docs/gallery/themes.png` (`--themes` renders only those). See its README for cropping, fonts
-  and dialog cleanup.
+  them, `docs/gallery/themes.png` (`--themes` renders only those), and a screen of each themed widget
+  package into `docs/gallery/looks/` (`--looks`): the Sortie, Phosphor and Monsoon demos through their
+  `BuildConfig`, and a Bulkhead panel of its own. See its README for cropping, fonts and dialog cleanup.
 
 ### Tests
 

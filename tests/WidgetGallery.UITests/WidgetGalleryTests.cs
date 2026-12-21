@@ -5,6 +5,7 @@
 namespace ktsu.ImGui.WidgetGallery.UITests;
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -81,6 +82,42 @@ public sealed class WidgetGalleryTests
 		Assert.IsFalse(File.Exists(Path.Join(output, "widgets.png")));
 		Assert.IsFalse(Directory.Exists(Path.Join(output, "themes")));
 		Assert.IsFalse(File.Exists(Path.Join(output, "themes.png")));
+		Assert.IsFalse(Directory.Exists(Path.Join(output, "looks")));
+	}
+
+	[TestMethod]
+	public void Looks_WritesAScreenForEveryLookAtItsSize()
+	{
+		Assert.AreEqual(0, Program.Run(["--out", output, "--looks"]));
+
+		foreach (LookGallery.Look look in LookGallery.Looks)
+		{
+			string path = Path.Join(output, "looks", look.Slug + ".png");
+			AssertIsPng(path);
+			(int width, int height) = PngSize(path);
+			Assert.AreEqual((int)look.Size.X, width, $"{look.Slug} width");
+			Assert.AreEqual((int)look.Size.Y, height, $"{look.Slug} height");
+		}
+
+		Assert.IsFalse(Directory.Exists(Path.Join(output, "themes")));
+		Assert.IsFalse(Directory.Exists(Path.Join(output, "widgets")));
+	}
+
+	[TestMethod]
+	public void Looks_ShowSortieAndPhosphorInBothOfTheirStates()
+	{
+		GallerySettings settings = new() { OutputDirectory = output };
+		LookGallery.Look standby = LookGallery.Looks.Single(look => look.Slug == "sortie-standby");
+		LookGallery.Look emergency = LookGallery.Looks.Single(look => look.Slug == "sortie-emergency");
+		LookGallery.Look green = LookGallery.Looks.Single(look => look.Slug == "phosphor-green");
+		LookGallery.Look amber = LookGallery.Looks.Single(look => look.Slug == "phosphor-amber");
+
+		Assert.IsFalse(
+			LookGallery.Capture(standby, settings).Pixels.SequenceEqual(LookGallery.Capture(emergency, settings).Pixels),
+			"Sortie's standby and emergency screens are identical, so the condition was not applied.");
+		Assert.IsFalse(
+			LookGallery.Capture(green, settings).Pixels.SequenceEqual(LookGallery.Capture(amber, settings).Pixels),
+			"Phosphor's green and amber screens are identical, so the tint was not applied.");
 	}
 
 	[TestMethod]
@@ -147,6 +184,21 @@ public sealed class WidgetGalleryTests
 		}
 
 		AssertIsPng(Path.Join(output, "themes.png"));
+
+		foreach (LookGallery.Look look in LookGallery.Looks)
+		{
+			AssertIsPng(Path.Join(output, "looks", look.Slug + ".png"));
+		}
+	}
+
+	private static (int Width, int Height) PngSize(string path)
+	{
+		// The IHDR chunk follows the eight-byte signature: length and type, then width and height
+		// as big-endian 32-bit integers.
+		byte[] header = new byte[24];
+		using FileStream stream = File.OpenRead(path);
+		Assert.AreEqual(header.Length, stream.Read(header));
+		return (BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(16, 4)), BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(20, 4)));
 	}
 
 	private static void AssertIsPng(string path)

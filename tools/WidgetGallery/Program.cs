@@ -14,7 +14,8 @@ using ktsu.ImGui.WidgetGallery.Catalog;
 /// <summary>
 /// Renders every widget in <c>ktsu.ImGui.Widgets</c> headlessly, one tile per widget, and composites
 /// the tiles into gallery images for the README. It also renders a preview of every built-in
-/// <c>ktsu.ImGui.Styler</c> theme and a sheet of them.
+/// <c>ktsu.ImGui.Styler</c> theme and a sheet of them, and the demo screen of each themed widget
+/// package.
 /// </summary>
 internal static class Program
 {
@@ -23,8 +24,9 @@ internal static class Program
 
 		  --out <dir>             Where to write images. Default: docs/gallery in the repository.
 		  --only <text>           Capture only widget tiles whose name contains the text. Skips the
-		                          composites and the theme previews.
+		                          composites, the theme previews and the demo screens.
 		  --themes                Render only the theme previews and their sheet.
+		  --looks                 Render only the Bulkhead, Sortie, Phosphor and Monsoon demo screens.
 		  --width <pixels>        Width of the composite images. Default: 1200.
 		  --material-icons <ttf>  A Material icon font for the date picker, file tree and file dialogs.
 		                          Material Symbols covers every glyph they draw; MaterialIcons-Regular.ttf
@@ -68,9 +70,11 @@ internal static class Program
 			Console.WriteLine("Material Icons font not found: the date picker, file tree and file dialogs will show placeholder boxes for their icons.");
 		}
 
-		if (flags.Contains("--themes"))
+		if (flags.Contains("--themes") || flags.Contains("--looks"))
 		{
-			return ThemeGallery.Render(settings) ? 0 : 1;
+			bool themes = !flags.Contains("--themes") || ThemeGallery.Render(settings);
+			bool looks = !flags.Contains("--looks") || LookGallery.Render(settings);
+			return themes && looks ? 0 : 1;
 		}
 
 		List<GalleryEntry> selected = options.TryGetValue("--only", out string? only)
@@ -81,7 +85,8 @@ internal static class Program
 		{
 			bool widgetsCaptured = Render(selected, settings, writeComposites: only is null);
 			bool themesCaptured = only is not null || ThemeGallery.Render(settings);
-			return widgetsCaptured && themesCaptured ? 0 : 1;
+			bool looksCaptured = only is not null || LookGallery.Render(settings);
+			return widgetsCaptured && themesCaptured && looksCaptured ? 0 : 1;
 		}
 		finally
 		{
@@ -105,7 +110,7 @@ internal static class Program
 		{
 			string arg = args[i];
 
-			if (arg is "--check" or "--themes" or "--help" or "-h")
+			if (arg is "--check" or "--themes" or "--looks" or "--help" or "-h")
 			{
 				flags.Add(arg);
 				i++;
