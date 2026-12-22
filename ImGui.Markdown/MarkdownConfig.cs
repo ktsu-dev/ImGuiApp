@@ -70,7 +70,8 @@ public sealed record MarkdownConfig
 
 	/// <summary>
 	/// Resolves a local image source to a texture. Return <see langword="null"/> (or supply
-	/// no resolver) to render a placeholder box with the alt text.
+	/// no resolver) to render a placeholder box with the alt text. Remote sources (<c>http</c> or
+	/// <c>https</c>, in any letter case) always render the placeholder and are never passed here.
 	/// </summary>
 	public Func<string, MarkdownImageResult?>? ImageResolver { get; init; }
 

@@ -14,7 +14,8 @@ using MarkdigAst = Markdig.Syntax.MarkdownDocument;
 /// </summary>
 internal static class MarkdownParser
 {
-	private const int MaxCacheEntries = 32;
+	/// <summary>The most parses <see cref="GetOrParse"/> keeps before evicting the oldest.</summary>
+	internal const int MaxCacheEntries = 32;
 
 	private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
 		.UsePipeTables()
@@ -30,6 +31,18 @@ internal static class MarkdownParser
 #else
 	private static readonly object Gate = new();
 #endif
+
+	/// <summary>Gets how many parses the cache holds now.</summary>
+	internal static int CachedCount
+	{
+		get
+		{
+			lock (Gate)
+			{
+				return Cache.Count;
+			}
+		}
+	}
 
 	/// <summary>Parses markdown into a fresh AST using the configured pipeline.</summary>
 	/// <param name="markdown">The markdown source.</param>

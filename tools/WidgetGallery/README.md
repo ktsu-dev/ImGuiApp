@@ -1,8 +1,10 @@
 # Widget gallery
 
 Renders every widget in `ktsu.ImGui.Widgets` headlessly, one picture per widget, and composites the
-pictures into captioned gallery images for the README. It runs on the same CPU rasterizer as the UI
-test suites, so it needs no window, no GPU and no display.
+pictures into captioned gallery images for the README. It also renders a preview of every built-in
+`ktsu.ImGui.Styler` theme, and a screen of each themed widget package (Bulkhead, Sortie, Phosphor and
+Monsoon) with every one of its widgets. It runs on the same CPU rasterizer as the UI test suites, so it needs no
+window, no GPU and no display.
 
 ```bash
 dotnet run -c Release --project tools/WidgetGallery -- --material-icons path/to/MaterialSymbolsOutlined.ttf
@@ -15,10 +17,15 @@ A full run takes about fifteen seconds and writes to `docs/gallery/`:
 | `widgets/<name>.png` | One tile per widget, cropped to what it drew plus an 8 px margin |
 | `widgets.png` | Every tile, grouped under the README's feature-list headings |
 | `widgets-<group>.png` | One sheet per group, for a README that shows a group at a time |
+| `themes/<name>.png` | One preview per built-in theme: a small window of standard controls drawn in it |
+| `themes.png` | Every theme preview, dark themes first, then light |
+| `looks/<package>.png` | Each themed package's screen: Bulkhead, Sortie in standby and emergency, Phosphor in green and amber, and Monsoon |
 
-Options: `--out <dir>`, `--only <text>` (capture matching tiles only, and skip the composites),
-`--width <pixels>` for the composites, and `--check`, which reports any `ImGuiWidgets` member with no
-tile and exits 1 if there is one.
+Options: `--out <dir>`, `--only <text>` (capture matching widget tiles only, and skip the composites,
+the theme previews and the package screens), `--themes` (render only the theme previews and their
+sheet), `--looks` (render only the package screens), `--width
+<pixels>` for the composites, and `--check`, which reports any `ImGuiWidgets` member with no tile and
+exits 1 if there is one.
 
 ## Regenerated on main
 
@@ -42,6 +49,22 @@ An entry draws its widget as a test would, and can then:
 - `Cleanup`: close whatever `Interact` opened. Hexa's dialogs are process-static, so a dialog left
   open would be drawn over every later dialog's tile.
 - `InComposite = false`: write the tile but leave it out of the composites.
+
+## Theme previews
+
+`ThemeGallery` draws the same window once per theme in `Theme.AllThemes`: a focused title bar, tabs,
+a button, a checkbox, a slider, a combo, a text field, a progress bar and an open header with a
+selected row. Each preview is a fixed 272 by 214 pixels, so four fit across the default sheet width.
+A theme added to `ktsu.ThemeProvider` gets a preview on the next run with nothing to register here.
+
+## Package screens
+
+`LookGallery` photographs the Sortie, Phosphor and Monsoon demos through their own `BuildConfig`, the
+same entry point their UI tests use, so a picture is exactly what running the demo shows. Each demo
+grants the gallery `InternalsVisibleTo` for that, and sets `PolyUseEmbeddedAttribute` so its Polyfill
+types stay out of the gallery's view. The Bulkhead demo shows its widgets one sidebar section at a
+time, so `LookGallery` draws its own Bulkhead panel with every widget at once. A widget added to one
+of these packages belongs in its demo (or, for Bulkhead, in `LookGallery.DrawBulkhead`) to show up here.
 
 ## How a tile is cropped
 

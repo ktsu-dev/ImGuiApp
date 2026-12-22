@@ -13,7 +13,9 @@ using ktsu.ImGui.WidgetGallery.Catalog;
 
 /// <summary>
 /// Renders every widget in <c>ktsu.ImGui.Widgets</c> headlessly, one tile per widget, and composites
-/// the tiles into gallery images for the README.
+/// the tiles into gallery images for the README. It also renders a preview of every built-in
+/// <c>ktsu.ImGui.Styler</c> theme and a sheet of them, and the demo screen of each themed widget
+/// package.
 /// </summary>
 internal static class Program
 {
@@ -21,7 +23,10 @@ internal static class Program
 		Usage: dotnet run -c Release --project tools/WidgetGallery -- [options]
 
 		  --out <dir>             Where to write images. Default: docs/gallery in the repository.
-		  --only <text>           Capture only tiles whose name contains the text.
+		  --only <text>           Capture only widget tiles whose name contains the text. Skips the
+		                          composites, the theme previews and the demo screens.
+		  --themes                Render only the theme previews and their sheet.
+		  --looks                 Render only the Bulkhead, Sortie, Phosphor and Monsoon demo screens.
 		  --width <pixels>        Width of the composite images. Default: 1200.
 		  --material-icons <ttf>  A Material icon font for the date picker, file tree and file dialogs.
 		                          Material Symbols covers every glyph they draw; MaterialIcons-Regular.ttf
@@ -65,13 +70,23 @@ internal static class Program
 			Console.WriteLine("Material Icons font not found: the date picker, file tree and file dialogs will show placeholder boxes for their icons.");
 		}
 
+		if (flags.Contains("--themes") || flags.Contains("--looks"))
+		{
+			bool themes = !flags.Contains("--themes") || ThemeGallery.Render(settings);
+			bool looks = !flags.Contains("--looks") || LookGallery.Render(settings);
+			return themes && looks ? 0 : 1;
+		}
+
 		List<GalleryEntry> selected = options.TryGetValue("--only", out string? only)
 			? [.. catalog.Where(entry => entry.Name.Contains(only, StringComparison.OrdinalIgnoreCase))]
 			: [.. catalog];
 
 		try
 		{
-			return Render(selected, settings, writeComposites: only is null) ? 0 : 1;
+			bool widgetsCaptured = Render(selected, settings, writeComposites: only is null);
+			bool themesCaptured = only is not null || ThemeGallery.Render(settings);
+			bool looksCaptured = only is not null || LookGallery.Render(settings);
+			return widgetsCaptured && themesCaptured && looksCaptured ? 0 : 1;
 		}
 		finally
 		{
@@ -95,7 +110,7 @@ internal static class Program
 		{
 			string arg = args[i];
 
-			if (arg is "--check" or "--help" or "-h")
+			if (arg is "--check" or "--themes" or "--looks" or "--help" or "-h")
 			{
 				flags.Add(arg);
 				i++;
@@ -155,14 +170,13 @@ internal static class Program
 
 		if (writeComposites && tiles.Count > 0)
 		{
-			tiles = [.. tiles.Where(tile => tile.Entry.InComposite)];
-			WriteComposite(Path.Join(settings.OutputDirectory, "widgets.png"), "ktsu.ImGui.Widgets", tiles, settings);
+			List<CompositeTile> composite = [.. tiles.Where(tile => tile.Entry.InComposite).Select(CompositeTile.FromWidget)];
+			WriteComposite(Path.Join(settings.OutputDirectory, "widgets.png"), "ktsu.ImGui.Widgets", composite, settings);
 
-			foreach (IGrouping<GalleryCategory, CapturedTile> group in tiles.GroupBy(tile => tile.Entry.Category))
+			foreach (IGrouping<string, CompositeTile> group in composite.GroupBy(tile => tile.Section))
 			{
-				string title = GallerySettings.CategoryTitle(group.Key);
 				WriteComposite(
-					Path.Join(settings.OutputDirectory, "widgets-" + GalleryEntry.MakeSlug(title) + ".png"),
+					Path.Join(settings.OutputDirectory, "widgets-" + GalleryEntry.MakeSlug(group.Key) + ".png"),
 					"ktsu.ImGui.Widgets",
 					[.. group],
 					settings);
@@ -177,7 +191,7 @@ internal static class Program
 		return failures.Count == 0;
 	}
 
-	private static void WriteComposite(string path, string title, IReadOnlyList<CapturedTile> tiles, GallerySettings settings)
+	internal static void WriteComposite(string path, string title, IReadOnlyList<CompositeTile> tiles, GallerySettings settings)
 	{
 		Quietly(() => GalleryCompositor.Compose(title, tiles, settings)).SavePng(path);
 		Console.WriteLine($"Wrote {path}");
@@ -187,7 +201,7 @@ internal static class Program
 	/// Runs a harness with standard output silenced. <c>ImGuiApp</c> logs every extension context it
 	/// creates and destroys to the console, which buries the tool's own progress under six lines a tile.
 	/// </summary>
-	private static T Quietly<T>(Func<T> action)
+	internal static T Quietly<T>(Func<T> action)
 	{
 		TextWriter output = Console.Out;
 		Console.SetOut(TextWriter.Null);

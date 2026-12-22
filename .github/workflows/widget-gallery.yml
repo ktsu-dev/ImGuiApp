@@ -108,12 +108,12 @@ jobs:
       - name: Build the widget gallery tool
         run: dotnet build tools/WidgetGallery/WidgetGallery.csproj -c Release
 
-      # The old images are removed first so that a tile whose widget was renamed or removed goes
-      # with it, rather than lingering beside its replacement. The tool exits non-zero when any
+      # The old images are removed first so that a tile whose widget or theme was renamed or removed
+      # goes with it, rather than lingering beside its replacement. The tool exits non-zero when any
       # tile fails, which fails the job before anything is committed.
       - name: Regenerate the gallery
         run: |
-          rm -f docs/gallery/widgets/*.png docs/gallery/widgets*.png
+          rm -f docs/gallery/widgets/*.png docs/gallery/widgets*.png docs/gallery/themes/*.png docs/gallery/themes.png docs/gallery/looks/*.png
           dotnet run -c Release --no-build --project tools/WidgetGallery -- \
             --material-icons "$RUNNER_TEMP/MaterialSymbolsOutlined.ttf"
 

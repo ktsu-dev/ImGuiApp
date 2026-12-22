@@ -50,6 +50,9 @@ internal sealed class SdlInputContext : IInputContext
 			case SDLEventType.TextInput:
 				keyboard.RaiseText(Marshal.PtrToStringUTF8((nint)sdlEvent.Text.Text));
 				break;
+			case SDLEventType.WindowMouseLeave:
+				mouse.RaiseLeave();
+				break;
 			case SDLEventType.MouseMotion:
 				mouse.RaiseMove(new Vector2(sdlEvent.Motion.X, sdlEvent.Motion.Y));
 				break;
@@ -60,8 +63,11 @@ internal sealed class SdlInputContext : IInputContext
 				mouse.RaiseButton(SdlKeyMap.FromSdlButton(sdlEvent.Button.Button), down: false);
 				break;
 			case SDLEventType.MouseWheel:
-				float direction = sdlEvent.Wheel.Direction == SDLMouseWheelDirection.Flipped ? -1f : 1f;
-				mouse.RaiseScroll(new ScrollWheel(sdlEvent.Wheel.X * direction, sdlEvent.Wheel.Y * direction));
+				// SDL's x is positive to the right; ImGui's wheel_x is positive to the left, so it is
+				// negated, as imgui_impl_sdl3.cpp does. Direction is deliberately ignored: SDL has
+				// already applied the OS natural-scrolling setting to x and y, and Flipped only reports
+				// that it did. Undoing it would scroll against the user's setting.
+				mouse.RaiseScroll(new ScrollWheel(-sdlEvent.Wheel.X, sdlEvent.Wheel.Y));
 				break;
 			default:
 				break;
@@ -123,6 +129,9 @@ internal sealed class SdlMouse(ICursor cursor) : IMouse
 	/// <inheritdoc/>
 	public event Action<IMouse, ScrollWheel>? Scroll;
 
+	/// <inheritdoc/>
+	public event Action<IMouse>? MouseLeave;
+
 	/// <summary>Records the pointer's position and raises <see cref="MouseMove"/>.</summary>
 	/// <param name="position">The position in window units.</param>
 	internal void RaiseMove(Vector2 position)
@@ -139,6 +148,9 @@ internal sealed class SdlMouse(ICursor cursor) : IMouse
 	/// <summary>Raises <see cref="Scroll"/>.</summary>
 	/// <param name="wheel">How far the wheel turned.</param>
 	internal void RaiseScroll(ScrollWheel wheel) => Scroll?.Invoke(this, wheel);
+
+	/// <summary>Raises <see cref="MouseLeave"/>.</summary>
+	internal void RaiseLeave() => MouseLeave?.Invoke(this);
 }
 
 /// <summary>An SDL window's pointer.</summary>

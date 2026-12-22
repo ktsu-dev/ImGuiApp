@@ -134,6 +134,7 @@ internal sealed class ImGuiController : IDisposable
 		_keyboard = _input?.Keyboards[0];
 		_mouse = _input?.Mice[0];
 		_view?.Resize += WindowResized;
+		_view?.FocusChanged += OnFocusChanged;
 
 		if (_keyboard is not null)
 		{
@@ -148,6 +149,7 @@ internal sealed class ImGuiController : IDisposable
 			_mouse.MouseUp += OnMouseUp;
 			_mouse.MouseMove += OnMouseMove;
 			_mouse.Scroll += OnMouseScroll;
+			_mouse.MouseLeave += OnMouseLeave;
 		}
 	}
 
@@ -204,6 +206,29 @@ internal sealed class ImGuiController : IDisposable
 			io.AddMouseButtonEvent((int)imguiMouseButton, down);
 		}
 		// Auxiliary buttons (Button4-Button12, Unknown) are ignored
+	}
+
+	/// <summary>
+	/// Tells ImGui the pointer has left the window, so nothing stays hovered and no tooltip stays
+	/// open until it comes back. ImGui reads a position of <c>-FLT_MAX</c> as "no mouse", as its own
+	/// SDL3 and GLFW backends report it; the sentinel is not scaled like a real position.
+	/// </summary>
+	/// <param name="_">The mouse that left.</param>
+	internal static void OnMouseLeave(IMouse _)
+	{
+		ImGuiApp.OnUserInput();
+		ImGui.GetIO().AddMousePosEvent(-float.MaxValue, -float.MaxValue);
+	}
+
+	/// <summary>
+	/// Tells ImGui the window gained or lost focus. On a loss ImGui releases the keys and buttons it
+	/// thinks are held, since their release events go to whichever app now has focus.
+	/// </summary>
+	/// <param name="focused">Whether the window now has focus.</param>
+	internal static void OnFocusChanged(bool focused)
+	{
+		ImGuiApp.OnUserInput();
+		ImGui.GetIO().AddFocusEvent(focused);
 	}
 
 	internal static void OnMouseMove(IMouse _, Vector2 position)
@@ -334,12 +359,28 @@ internal sealed class ImGuiController : IDisposable
 			return;
 		}
 
-		foreach (char c in _pressedChars)
-		{
-			io.AddInputCharacter(c);
-		}
-
+		AddTypedCharacters(io, _pressedChars);
 		_pressedChars.Clear();
+	}
+
+	/// <summary>
+	/// Queues typed UTF-16 units as ImGui input characters, pairing surrogates into one codepoint.
+	/// </summary>
+	/// <param name="io">ImGui's IO.</param>
+	/// <param name="units">The UTF-16 units, in the order they were typed.</param>
+	/// <remarks>
+	/// SDL hands typed text over as UTF-8 and the keyboard raises it one UTF-16 unit at a time, so a
+	/// character outside the BMP, such as an emoji, arrives as two surrogate halves.
+	/// <c>AddInputCharacter</c> takes each as a codepoint of its own, which InputText stores as two
+	/// invalid 3-byte sequences; <c>AddInputCharacterUTF16</c> holds the high half until the low one
+	/// arrives (ktsu-dev/ImGuiApp#802).
+	/// </remarks>
+	internal static void AddTypedCharacters(ImGuiIOPtr io, IEnumerable<char> units)
+	{
+		foreach (char unit in units)
+		{
+			io.AddInputCharacterUTF16(unit);
+		}
 	}
 
 	internal void PressChar(char keyChar) => _pressedChars.Add(keyChar);
@@ -532,6 +573,7 @@ internal sealed class ImGuiController : IDisposable
 		if (_view is not null && _keyboard is not null && _mouse is not null)
 		{
 			_view.Resize -= WindowResized;
+			_view.FocusChanged -= OnFocusChanged;
 			_keyboard.KeyDown -= OnKeyDown;
 			_keyboard.KeyUp -= OnKeyUp;
 			_keyboard.KeyChar -= OnKeyChar;
@@ -539,6 +581,7 @@ internal sealed class ImGuiController : IDisposable
 			_mouse.MouseUp -= OnMouseUp;
 			_mouse.MouseMove -= OnMouseMove;
 			_mouse.Scroll -= OnMouseScroll;
+			_mouse.MouseLeave -= OnMouseLeave;
 		}
 
 		// The context first: it releases ImGui's textures through the renderer, which has to still

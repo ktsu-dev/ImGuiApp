@@ -51,6 +51,23 @@ public sealed class MarkdownParserTests
 	}
 
 	[TestMethod]
+	public void GetOrParse_PastTheCap_EvictsTheOldestAndKeepsTheNewest()
+	{
+		// Unique sources, so entries other tests cached cannot answer for these.
+		string prefix = $"# Evict {System.Guid.NewGuid():N} ";
+		Markdig.Syntax.MarkdownDocument oldest = MarkdownParser.GetOrParse(prefix + "0");
+		Markdig.Syntax.MarkdownDocument newest = oldest;
+		for (int i = 1; i <= MarkdownParser.MaxCacheEntries; i++)
+		{
+			newest = MarkdownParser.GetOrParse(prefix + i);
+			Assert.IsLessThanOrEqualTo(MarkdownParser.MaxCacheEntries, MarkdownParser.CachedCount);
+		}
+
+		Assert.AreSame(newest, MarkdownParser.GetOrParse(prefix + MarkdownParser.MaxCacheEntries), "the newest parse should still be cached");
+		Assert.AreNotSame(oldest, MarkdownParser.GetOrParse(prefix + "0"), "the oldest parse should have been evicted");
+	}
+
+	[TestMethod]
 	public void Document_ExposesSource()
 	{
 		MarkdownDocument document = new("# Title");

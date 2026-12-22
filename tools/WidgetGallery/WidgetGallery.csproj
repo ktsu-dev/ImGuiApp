@@ -16,11 +16,21 @@
   <ItemGroup>
     <ProjectReference Include="..\..\ImGui.App.Testing\ImGui.App.Testing.csproj" />
     <ProjectReference Include="..\..\ImGui.Widgets\ImGui.Widgets.csproj" />
+    <ProjectReference Include="..\..\ImGui.Styler\ImGui.Styler.csproj" />
+    <ProjectReference Include="..\..\ImGui.Bulkhead\ImGui.Bulkhead.csproj" />
+    <ProjectReference Include="..\..\ImGui.Sortie\ImGui.Sortie.csproj" />
+    <ProjectReference Include="..\..\ImGui.Phosphor\ImGui.Phosphor.csproj" />
+    <ProjectReference Include="..\..\ImGui.Monsoon\ImGui.Monsoon.csproj" />
+    <!-- The demo screens are photographed through each demo's own BuildConfig. -->
+    <ProjectReference Include="..\..\examples\ImGuiSortieDemo\ImGuiSortieDemo.csproj" />
+    <ProjectReference Include="..\..\examples\ImGuiPhosphorDemo\ImGuiPhosphorDemo.csproj" />
+    <ProjectReference Include="..\..\examples\ImGuiMonsoonDemo\ImGuiMonsoonDemo.csproj" />
     <PackageReference Include="Hexa.NET.ImGui" />
     <PackageReference Include="Hexa.NET.ImGui.Widgets" />
     <PackageReference Include="ktsu.Semantics.Color" />
     <PackageReference Include="ktsu.Semantics.Paths" />
     <PackageReference Include="ktsu.Semantics.Strings" />
+    <PackageReference Include="ktsu.ThemeProvider" />
     <PackageReference Include="Polyfill" PrivateAssets="all" />
   </ItemGroup>
 </Project>

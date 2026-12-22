@@ -67,6 +67,10 @@ Bridges the physically-grounded [`ktsu.Semantics.Color`](https://github.com/ktsu
 
 Advanced theming system with 50+ built-in themes, scoped styling, semantic text colors, button alignment, a theme-aware color palette, and an interactive theme browser. Color construction and manipulation are provided by `ImGui.Color`.
 
+![Every built-in ktsu.ImGui.Styler theme](docs/gallery/themes.png)
+
+Each theme's preview on its own is in [`docs/gallery/themes`](docs/gallery/themes). They are rendered headlessly by the same tool as the widget gallery, and `--themes` renders only these.
+
 ### NodeGraph - Node Metadata (UI-Agnostic)
 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.NodeGraph?label=ktsu.NodeGraph&logo=nuget)](https://nuget.org/packages/ktsu.NodeGraph)
@@ -91,11 +95,24 @@ CommonMark markdown renderer built on Markdig, with pipe tables, task lists, and
 
 A phosphor-terminal look inspired by the ship computers of late-70s science fiction: green and amber themes, a CRT overlay with scanlines, vignette and optional flicker, glowing text, readouts, status lights, segment bars, alert banners, an oscilloscope, a radar sweep, a perspective grid, titled frames and a terminal that types its output. An original homage with no bundled fonts or artwork.
 
+![The ImGui.Phosphor demo in its green tint](docs/gallery/looks/phosphor-green.png)
+![The ImGui.Phosphor demo in its amber tint](docs/gallery/looks/phosphor-amber.png)
+
 ### ImGui.Bulkhead - Starship Console Theme
 
 [![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Bulkhead?label=ktsu.ImGui.Bulkhead&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Bulkhead)
 
 An LCARS-inspired look for Dear ImGui: a black-backed theme with warm pastel accents, and widgets drawn from end caps, elbows, pill buttons, segmented gauges and framed panels. See [its README](ImGui.Bulkhead/README.md).
+
+![Every ImGui.Bulkhead widget on one panel](docs/gallery/looks/bulkhead.png)
+
+### ImGui.Monsoon - Neon-Noir Theme and Widgets
+
+[![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Monsoon?label=ktsu.ImGui.Monsoon&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Monsoon)
+
+Magenta, cyan and amber light on blue-black: translucent glass panels with rain running down them, glitching and flickering text, neon signs, dense data readouts, segmented bars, status lamps and a targeting grid. Katakana signs are drawn as vector neon tubes, so no CJK font is needed. `MonsoonEffects.Motion` turns the flicker and glitches down or off for anyone sensitive to flashing. An original homage with no franchise names or artwork.
+
+![The ImGui.Monsoon demo](docs/gallery/looks/monsoon.png)
 
 ### SyntaxHighlighting - Tokenizing (UI-Agnostic)
 
@@ -114,6 +131,9 @@ Draws what `ktsu.SyntaxHighlighting` classifies, inside Dear ImGui: a background
 [![NuGet](https://img.shields.io/nuget/v/ktsu.ImGui.Sortie?label=ktsu.ImGui.Sortie&logo=nuget)](https://nuget.org/packages/ktsu.ImGui.Sortie)
 
 Orange and red on black, with heavy condensed lettering: an EMERGENCY banner with hazard stripes, a seven-segment countdown, a sync-ratio gauge, a clickable hex sector map, framed panels, status lamps, readouts and a pattern monitor. `SortieStyle.Apply` switches every widget between the standby and emergency conditions at once, and `SortieTheme` puts the palette through `ktsu.ImGui.Styler`. An original homage with no franchise names, fonts or artwork.
+
+![The ImGui.Sortie demo in its standby condition](docs/gallery/looks/sortie-standby.png)
+![The ImGui.Sortie demo in its emergency condition](docs/gallery/looks/sortie-emergency.png)
 
 ### Imaging - Image Decoding and Editing (UI-Agnostic)
 

@@ -88,7 +88,7 @@ internal static class InlineRenderer
 	{
 		if (isImage)
 		{
-			MarkdownImageResult? image = config.ImageResolver?.Invoke(text);
+			MarkdownImageResult? image = ImagePolicy.Resolve(text, config);
 			float width = image?.Size.X ?? ImagePlaceholderWidth;
 			float height = image?.Size.Y ?? bodySize;
 			return new Vector2(width, height);
@@ -113,7 +113,7 @@ internal static class InlineRenderer
 
 		if (token.IsImage)
 		{
-			MarkdownImageResult? image = config.ImageResolver?.Invoke(token.Text);
+			MarkdownImageResult? image = ImagePolicy.Resolve(token.Text, config);
 			Vector2 box;
 			if (image.HasValue)
 			{
