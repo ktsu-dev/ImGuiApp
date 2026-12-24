@@ -34,9 +34,24 @@ public class KeyChordMatcherTests
 		Assert.AreEqual(expected, key);
 	}
 
+	/// <summary>
+	/// A keymap can spell a keypad key the way ImGui, WinForms or a browser does, and ktsu.Keybinding may
+	/// store any of them as NUMPAD. Each has to reach the keypad key, not the main-row one.
+	/// </summary>
+	[TestMethod]
+	[DataRow("Ctrl+Keypad1", ImGuiKey.Keypad1)]
+	[DataRow("Ctrl+NumPad1", ImGuiKey.Keypad1)]
+	[DataRow("Ctrl+Numpad0", ImGuiKey.Keypad0)]
+	[DataRow("Ctrl+KeypadEnter", ImGuiKey.KeypadEnter)]
+	[DataRow("Ctrl+NumpadEnter", ImGuiKey.KeypadEnter)]
+	[DataRow("Ctrl+NumpadDecimal", ImGuiKey.KeypadDecimal)]
+	public void TryMapKey_MapsEitherSpellingOfAKeypadKey(string text, ImGuiKey expected) =>
+		Assert.AreEqual(expected, KeyOf(text));
+
 	[TestMethod]
 	[DataRow("LEFTCTRL")]
 	[DataRow("NOTAKEY")]
+	[DataRow("NUMPADNOTAKEY")]
 	public void TryMapKey_RejectsModifiersAndUnknownNames(string name) =>
 		Assert.IsFalse(KeyChordMatcher.TryMapKey(name, out _), $"'{name}' should not map to a key a chord can press.");
 

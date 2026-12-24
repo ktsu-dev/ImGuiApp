@@ -1391,7 +1391,7 @@ public partial class ImGuiPopups
 			{
 				if (!TryGetFileName(fileNameText, out FileName? fileName))
 				{
-					PopupMessageOK.Open("Invalid File Name", "The file name contains a folder separator or a character\nthis system does not allow in file names.");
+					PopupMessageOK.Open("Invalid File Name", "The file name is too long, or contains a folder separator\nor a character this system does not allow in file names.");
 					return;
 				}
 

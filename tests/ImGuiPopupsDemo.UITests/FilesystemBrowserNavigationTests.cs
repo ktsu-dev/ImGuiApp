@@ -307,14 +307,15 @@ public sealed class FilesystemBrowserNavigationTests
 	}
 
 	[TestMethod]
-	public void ANameLongerThanTheNameBoxsOldBuffer_IsSavedWhole()
+	public void ALongMultiByteName_IsSavedWhole()
 	{
 		browser.FileSave("Save", file => chosen = file.ToString(), "*.txt");
 		harness.Step(4);
 
-		// 104 characters, so a valid name, but 304 bytes, past the old 256.
+		// On Windows, 104 characters: a valid name, but 304 bytes, past the name box's old 256. Linux and
+		// macOS count a name in bytes and store 255 at most, so there the name is 84 characters and 244 bytes.
 		harness.Click("filesystem-browser/filename");
-		string name = new string('\u6F22', 100) + ".txt";
+		string name = new string('\u6F22', OperatingSystem.IsWindows() ? 100 : 80) + ".txt";
 		ImGui.GetIO().AddInputCharactersUTF8(name);
 		harness.Step(2);
 		harness.Keyboard.Press(ImGuiKey.Enter);
