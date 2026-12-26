@@ -5,6 +5,7 @@ Changes since v3.0.0:
 - Step through typed text with a while loop instead of moving the for counter (Claude)
 - Test the desktop controller's typed-character queue with an emoji (Claude)
 - Queue a typed emoji as one codepoint, so text fields store valid UTF-8 [patch] (Claude)
+- Consult OnClosing once when the close button is clicked [patch] (Claude)
 - Show the Bulkhead, Sortie, Phosphor and Monsoon looks in the README (Claude)
 - Combine the theme preview's window and tab bar checks (Claude)
 - Render a preview of every built-in theme for the README (Claude)
@@ -13,6 +14,9 @@ Changes since v3.0.0:
 - Test that the controller wires and unwires the leave and focus handlers (Claude)
 - Tell ImGui when the pointer leaves the window and when focus changes (Claude)
 - Scroll in ImGui's horizontal sign and keep natural scrolling under SDL3 (Claude)
+- Test the sequencer adapter's null-guarded Get and UTF-8 label encoding (Claude)
+- Test that disposing ImGuiAppHarness destroys its context and allows a new Start (Claude)
+- [patch] Refuse a root or a trailing-separator path as a file dialog's file (Claude)
 - Test the markdown parse cache's 32-entry bound and oldest-first eviction (Claude)
 - [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
 - Merge main into dependabot/nuget/Polyfill-12.0.0 (Claude)
@@ -445,11 +449,6 @@ Changes since v3.0.0:
 - Compare a reach as a sorted sequence (Claude)
 - Use the comparison asserts rather than Assert.IsTrue on a comparison (Claude)
 - Walk the graph backward as well as forward (Claude)
-- Compute the fan-in target's height in double (Claude)
-- Find the pin's node rather than walking every node past it (Claude)
-- Add a benchmark harness for iterating on layout behaviour (Claude)
-- [minor] Answer a hovered node with the links and reach it has (Claude)
-- Measure repulsion across the clear space between node boxes (Claude)
-- Use Ensure.NotNull f
+- Compute the fan-in target
 
 ... (truncated due to NuGet length limits)
