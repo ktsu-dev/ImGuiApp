@@ -1,4 +1,4 @@
-// Copyright (c) 2023-2026 ktsu-dev contributors
+﻿// Copyright (c) 2023-2026 ktsu-dev contributors
 
 namespace ktsu.ImGui.Widgets;
 
@@ -48,12 +48,26 @@ public static partial class ImGuiWidgets
 	/// Deliberately non-throwing. Hexa hands these values to us from inside its own draw loop, so an
 	/// exception here would unwind through <c>ImGui.End()</c> and Hexa's dialog bookkeeping and
 	/// leave the dialog manager permanently wedged. Hexa does not guarantee an absolute path: a
-	/// bare filename typed into <c>SaveFileDialog</c>'s text box reaches us verbatim.
+	/// bare filename typed into <c>SaveFileDialog</c>'s text box reaches us verbatim. A path that
+	/// names a folder rather than a file, such as a drive or filesystem root (<c>C:\</c>, <c>/</c>,
+	/// <c>\\server\share</c>) or anything ending in a separator, is not a file either.
 	/// </remarks>
 	internal static AbsoluteFilePath? TryParseFilePath(string? raw) =>
-		!string.IsNullOrWhiteSpace(raw) && AbsoluteFilePath.TryCreate(raw, out AbsoluteFilePath? parsed)
+		!string.IsNullOrWhiteSpace(raw)
+		&& !NamesAFolder(raw)
+		&& AbsoluteFilePath.TryCreate(raw, out AbsoluteFilePath? parsed)
 			? parsed
 			: null;
+
+	/// <summary>
+	/// Reports whether a path can only be a folder: it ends in a directory separator, or it is a
+	/// root such as <c>C:\</c>, <c>/</c> or <c>\\server\share</c>.
+	/// </summary>
+	/// <param name="raw">The path to inspect.</param>
+	/// <returns><see langword="true"/> if the path has no file name.</returns>
+	private static bool NamesAFolder(string raw) =>
+		Path.EndsInDirectorySeparator(raw)
+		|| string.Equals(Path.GetPathRoot(raw), raw, StringComparison.Ordinal);
 
 	/// <summary>
 	/// Converts a path string from Hexa into a semantic directory path.

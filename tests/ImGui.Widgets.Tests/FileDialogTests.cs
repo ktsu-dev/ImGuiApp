@@ -1,4 +1,4 @@
-// Copyright (c) 2023-2026 ktsu-dev contributors
+﻿// Copyright (c) 2023-2026 ktsu-dev contributors
 
 namespace ktsu.ImGui.Widgets.Tests;
 
@@ -113,6 +113,116 @@ public sealed class FileDialogTests
 	[TestMethod]
 	public void ResolveSaveTarget_RelativeNameWithRelativeFolder_ReturnsNull() =>
 		Assert.IsNull(ImGuiWidgets.ResolveSaveTarget("example.txt", "sub"));
+
+	// Roots and network shares. Root paths are where directory helpers usually go wrong: the
+	// trailing separator is mandatory there and Path.GetDirectoryName returns null. Each case
+	// either round-trips to an equal path or is refused with null; the test name says which.
+
+	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+	public void TryParseDirectoryPath_UnixRoot_RoundTrips()
+	{
+		AbsoluteDirectoryPath? parsed = ImGuiWidgets.TryParseDirectoryPath("/");
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual("/", parsed.ToString());
+	}
+
+	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+	public void TryParseFilePath_UnixRoot_ReturnsNull()
+	{
+		Assert.IsNull(ImGuiWidgets.TryParseFilePath("/"));
+	}
+
+	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+	public void TryParseFilePath_FileUnderUnixRoot_RoundTrips()
+	{
+		AbsoluteFilePath? parsed = ImGuiWidgets.TryParseFilePath("/example.txt");
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual("/example.txt", parsed.ToString());
+	}
+
+	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+	public void ResolveSaveTarget_BareFilenameInUnixRoot_JoinsWithOneSeparator()
+	{
+		AbsoluteFilePath? resolved = ImGuiWidgets.ResolveSaveTarget("example.txt", "/");
+
+		Assert.IsNotNull(resolved);
+		Assert.AreEqual("/example.txt", resolved.ToString());
+	}
+
+	[TestMethod]
+	public void TryParseFilePath_PathEndingInSeparator_ReturnsNull() =>
+		Assert.IsNull(ImGuiWidgets.TryParseFilePath(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryParseDirectoryPath_DriveRoot_RoundTrips()
+	{
+		AbsoluteDirectoryPath? parsed = ImGuiWidgets.TryParseDirectoryPath(@"C:\");
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual(Normalize(@"C:\"), Normalize(parsed.ToString()));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryParseFilePath_DriveRoot_ReturnsNull()
+	{
+		Assert.IsNull(ImGuiWidgets.TryParseFilePath(@"C:\"));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryParseFilePath_FileUnderDriveRoot_RoundTrips()
+	{
+		AbsoluteFilePath? parsed = ImGuiWidgets.TryParseFilePath(@"C:\example.txt");
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual(Normalize(@"C:\example.txt"), Normalize(parsed.ToString()));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void ResolveSaveTarget_BareFilenameInDriveRoot_JoinsWithOneSeparator()
+	{
+		AbsoluteFilePath? resolved = ImGuiWidgets.ResolveSaveTarget("example.txt", @"C:\");
+
+		Assert.IsNotNull(resolved);
+		Assert.AreEqual(Normalize(@"C:\example.txt"), Normalize(resolved.ToString()));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryParseFilePath_FileOnUncShare_RoundTrips()
+	{
+		AbsoluteFilePath? parsed = ImGuiWidgets.TryParseFilePath(@"\\server\share\example.txt");
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual(@"\\server\share\example.txt", parsed.ToString());
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryParseDirectoryPath_UncShareRoot_RoundTrips()
+	{
+		AbsoluteDirectoryPath? parsed = ImGuiWidgets.TryParseDirectoryPath(@"\\server\share\");
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual(Normalize(@"\\server\share\"), Normalize(parsed.ToString()));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryParseFilePath_UncShareRoot_ReturnsNull()
+	{
+		Assert.IsNull(ImGuiWidgets.TryParseFilePath(@"\\server\share\"));
+		Assert.IsNull(ImGuiWidgets.TryParseFilePath(@"\\server\share"));
+	}
 
 	[TestMethod]
 	public void FileDialogOutcome_DefaultSelection_IsEmptyNotNull()
