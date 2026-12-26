@@ -103,12 +103,13 @@ public static partial class ImGuiWidgets
 	}
 
 	/// <summary>
-	/// Presents a <see cref="SequenceSource"/> to Hexa's sequencer. Kept private so the vendor base
-	/// type never reaches this library's public surface.
+	/// Presents a <see cref="SequenceSource"/> to Hexa's sequencer. Kept internal so the vendor base
+	/// type never reaches this library's public surface; internal rather than private so the tests
+	/// can drive <c>Get</c>'s null guards and the label encoding directly.
 	/// </summary>
 	/// <param name="source">The source to forward to.</param>
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here.", Justification = "Hexa's SequenceInterface is pointer based, so the adapter cannot avoid unsafe. The stored pointer never outlives its pin: Bind is called inside the fixed block and Unbind runs in a finally before that block exits, so the field is null whenever the buffer is unpinned.")]
-	private sealed unsafe class SequenceAdapter(SequenceSource source) : HexaSequenceInterface
+	internal sealed unsafe class SequenceAdapter(SequenceSource source) : HexaSequenceInterface
 	{
 		private SequenceRange* ranges;
 		private int count;
