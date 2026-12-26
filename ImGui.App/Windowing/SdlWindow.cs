@@ -77,6 +77,7 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	private SdlInputContext? input;
 	private bool videoInitialized;
 	private bool disposed;
+	private bool closeRequestedThisPump;
 
 	/// <summary>Gets the native window, which is null until <see cref="Run"/> creates it.</summary>
 	internal SDLWindowPtr Handle { get; private set; } = SDLWindowPtr.Null;
@@ -390,6 +391,10 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 		// A click on an unfocused window reaches it rather than only focusing it, as it did before.
 		SDL.SetHint(SDL.SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
 
+		// Closing the last window raises WindowCloseRequested alone; Quit is left for OS-initiated quits
+		// (ktsu-dev/ImGuiApp#800). HandleEvent also ignores a Quit that follows a close request in one pump.
+		SDL.SetHint(SDL.SDL_HINT_QUIT_ON_LAST_WINDOW_CLOSE, "0");
+
 		if (!SDL.InitSubSystem(SDL.SDL_INIT_VIDEO))
 		{
 			throw new InvalidOperationException($"SDL could not start its video subsystem: {SDL.GetErrorS()}");
@@ -527,12 +532,19 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	[ExcludeFromCodeCoverage(Justification = "Reads SDL's native event queue. What it does with each event is HandleEvent, which is tested.")]
 	private void PumpEvents()
 	{
+		BeginEventPump();
 		SDLEvent sdlEvent = default;
 		while (SDL.PollEvent(ref sdlEvent))
 		{
 			HandleEvent(sdlEvent);
 		}
 	}
+
+	/// <summary>
+	/// Starts handling one drain of SDL's event queue. A close-button click already answered in this drain
+	/// makes a following <see cref="SDLEventType.Quit"/> redundant (ktsu-dev/ImGuiApp#800).
+	/// </summary>
+	internal void BeginEventPump() => closeRequestedThisPump = false;
 
 	/// <summary>Acts on one event from SDL's queue: window events here, input events through the input context.</summary>
 	/// <param name="sdlEvent">The event.</param>
@@ -541,9 +553,20 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	{
 		switch ((SDLEventType)sdlEvent.Type)
 		{
-			case SDLEventType.Quit:
 			case SDLEventType.WindowCloseRequested:
+				closeRequestedThisPump = true;
 				RequestClose();
+				break;
+			case SDLEventType.Quit:
+				// SDL3 posts Quit straight after WindowCloseRequested when the last window is closed. That click
+				// has already been put to the Closing handler, so asking again would show a "Save changes?"
+				// prompt twice, or tear down twice (ktsu-dev/ImGuiApp#800). A Quit on its own, from Cmd+Q,
+				// SIGTERM or logoff, still asks.
+				if (!closeRequestedThisPump)
+				{
+					RequestClose();
+				}
+
 				break;
 			case SDLEventType.WindowResized:
 				Resize?.Invoke(new(sdlEvent.Window.Data1, sdlEvent.Window.Data2));
