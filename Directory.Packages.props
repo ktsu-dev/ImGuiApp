@@ -27,7 +27,7 @@
     <PackageVersion Include="ktsu.TextFilter" Version="1.7.13" />
     <PackageVersion Include="ktsu.UndoRedo" Version="3.4.0" />
     <PackageVersion Include="ktsu.Keybinding" Version="2.1.7" />
-    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="Polyfill" Version="12.0.0" />
     <PackageVersion Include="System.Text.Json" Version="10.0.16" />
