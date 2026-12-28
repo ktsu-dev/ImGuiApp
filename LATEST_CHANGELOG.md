@@ -2,6 +2,7 @@
 
 Changes since v3.0.0:
 
+- Read NUMPAD key names, and keep the save dialog's tests inside the file name limit [patch] (Claude)
 - Step through typed text with a while loop instead of moving the for counter (Claude)
 - Test the desktop controller's typed-character queue with an emoji (Claude)
 - Queue a typed emoji as one codepoint, so text fields store valid UTF-8 [patch] (Claude)
@@ -447,8 +448,6 @@ Changes since v3.0.0:
 - Add a property grid to the widget library (matt-edmondson)
 - Add a scoring and tuning layer over the layout benchmark harness (Claude)
 - Compare a reach as a sorted sequence (Claude)
-- Use the comparison asserts rather than Assert.IsTrue on a comparison (Claude)
-- Walk the graph backward as well as forward (Claude)
-- Compute the fan-in target
+- Use the comparison asserts rather than Assert.IsTrue on a
 
 ... (truncated due to NuGet length limits)

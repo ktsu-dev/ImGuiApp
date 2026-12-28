@@ -2,6 +2,7 @@
 
 Changes since v3.0.0:
 
+- Read NUMPAD key names, and keep the save dialog's tests inside the file name limit [patch] (Claude)
 - Step through typed text with a while loop instead of moving the for counter (Claude)
 - Test the desktop controller's typed-character queue with an emoji (Claude)
 - Queue a typed emoji as one codepoint, so text fields store valid UTF-8 [patch] (Claude)
