@@ -26,6 +26,8 @@ public static class KeyChordMatcher
 	private const string Alt = "ALT";
 	private const string Shift = "SHIFT";
 	private const string Meta = "META";
+	private const string NumpadPrefix = "NUMPAD";
+	private const string KeypadPrefix = "Keypad";
 
 	// The symbol keys, named by the symbol a chord is written with. A chord written Ctrl+= or Ctrl+/
 	// keeps the symbol as the note's name, ImGui only knows these keys by their spelled-out names, and
@@ -296,6 +298,13 @@ public static class KeyChordMatcher
 		if (Symbols.TryGetValue(name, out key) || Aliases.TryGetValue(name, out key))
 		{
 			return true;
+		}
+
+		// ktsu.Keybinding names every framework's keypad keys NUMPAD<x>, which is also how a keymap
+		// written for WinForms or a browser spells them. ImGui calls the same keys Keypad<x>.
+		if (name.StartsWith(NumpadPrefix, StringComparison.OrdinalIgnoreCase))
+		{
+			name = string.Concat(KeypadPrefix, name.AsSpan(NumpadPrefix.Length));
 		}
 
 		// Everything else by ImGui's own name, such as TAB, DELETE, BACKSPACE, F5, PAGEUP and COMMA, but
