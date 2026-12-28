@@ -1,7 +1,8 @@
-## v4.0.1 (patch)
+## v4.1.0 (minor)
 
 Changes since v4.0.0:
 
+- [minor] Keep pixel art sharp and asset browser previews in shape (Claude)
 - Close the window after the frame that calls Stop [patch] (Claude)
 - Read NUMPAD key names, and keep the save dialog's tests inside the file name limit [patch] (Claude)
 - Step through typed text with a while loop instead of moving the for counter (Claude)
