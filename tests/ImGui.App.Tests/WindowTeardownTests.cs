@@ -5,6 +5,7 @@ namespace ktsu.ImGui.App.Tests;
 using System.Runtime.InteropServices;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using ktsu.ImGui.App.Tests.Windowing;
 using ktsu.ImGui.App.Windowing;
 
 /// <summary>
@@ -97,6 +98,46 @@ public sealed class WindowTeardownTests
 		Assert.IsNull(ImGuiApp.renderer);
 		Assert.IsNull(ImGuiApp.gl);
 		Assert.IsNull(ImGuiApp.glProvider);
+	}
+
+	[TestMethod]
+	public void StopDuringAFrameTearsDownOnlyAfterTheFrame()
+	{
+		// File > Exit calls Stop from inside the menu, so the frame still has menus and windows to end. They
+		// crashed the process when Stop had already destroyed the ImGui context (ktsu-dev/ImGuiApp#799).
+		using SdlWindow sdlWindow = new(new SdlWindowOptions());
+		using OpenWindow open = new(sdlWindow);
+		Mock<IInputContext> mockInput = new();
+		ImGuiApp.window = sdlWindow;
+		ImGuiApp.inputContext = mockInput.Object;
+		ImGuiApp.SetupWindowClosingHandler();
+
+		ImGuiApp.Stop();
+
+		mockInput.Verify(i => i.Dispose(), Times.Never, "The rest of the frame still needs what the teardown frees.");
+
+		sdlWindow.BeginEventPump();
+
+		mockInput.Verify(i => i.Dispose(), Times.Once);
+		Assert.IsTrue(sdlWindow.IsClosing, "The run loop ends once the teardown has run.");
+	}
+
+	[TestMethod]
+	public void OnClosingCanStillCancelAStop()
+	{
+		using SdlWindow sdlWindow = new(new SdlWindowOptions());
+		using OpenWindow open = new(sdlWindow);
+		Mock<IInputContext> mockInput = new();
+		ImGuiApp.Config = new ImGuiAppConfig { OnClosing = () => false };
+		ImGuiApp.window = sdlWindow;
+		ImGuiApp.inputContext = mockInput.Object;
+		ImGuiApp.SetupWindowClosingHandler();
+
+		ImGuiApp.Stop();
+		sdlWindow.BeginEventPump();
+
+		mockInput.Verify(i => i.Dispose(), Times.Never);
+		Assert.IsFalse(sdlWindow.IsClosing, "The run loop carries on.");
 	}
 
 	[TestMethod]

@@ -79,6 +79,65 @@ public sealed class SdlWindowTests : IDisposable
 	}
 
 	[TestMethod]
+	public void ClosingWhileOpen_WaitsForTheNextPumpToRaiseClosing()
+	{
+		// An application's File > Exit calls Close in the middle of a frame, and the Closing handler frees
+		// what the rest of that frame draws with (ktsu-dev/ImGuiApp#799).
+		using OpenWindow open = new(window);
+		int closingRaised = 0;
+		window.Closing += () => closingRaised++;
+
+		window.Close();
+
+		Assert.AreEqual(0, closingRaised, "The frame that asked to close is still being drawn.");
+		Assert.IsFalse(window.IsClosing);
+
+		window.BeginEventPump();
+
+		Assert.AreEqual(1, closingRaised);
+		Assert.IsTrue(window.IsClosing);
+	}
+
+	[TestMethod]
+	public void ClosingTwiceInOneFrame_ConsultsTheClosingHandlerOnce()
+	{
+		using OpenWindow open = new(window);
+		int attempts = 0;
+		window.Closing += () => attempts++;
+
+		window.Close();
+		window.Close();
+		window.BeginEventPump();
+
+		Assert.AreEqual(1, attempts);
+	}
+
+	[TestMethod]
+	public void ACancelledClose_IsNotAskedAgainUntilCloseIsCalledAgain()
+	{
+		using OpenWindow open = new(window);
+		int attempts = 0;
+		window.Closing += () =>
+		{
+			attempts++;
+			window.IsClosing = attempts > 1;
+		};
+
+		window.Close();
+		window.BeginEventPump();
+		window.BeginEventPump();
+
+		Assert.AreEqual(1, attempts);
+		Assert.IsFalse(window.IsClosing, "The handler kept the window open.");
+
+		window.Close();
+		window.BeginEventPump();
+
+		Assert.AreEqual(2, attempts);
+		Assert.IsTrue(window.IsClosing);
+	}
+
+	[TestMethod]
 	[DataRow((int)SDLEventType.WindowCloseRequested)]
 	[DataRow((int)SDLEventType.Quit)]
 	public void ACloseRequest_RaisesClosingWithTheWindowMarkedClosing(int eventType)

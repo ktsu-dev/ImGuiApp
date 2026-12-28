@@ -85,7 +85,10 @@ internal interface IWindow : IDisposable
 	/// <summary>Creates the window and runs its loop until it closes.</summary>
 	public void Run();
 
-	/// <summary>Asks the window to close, as its close button would.</summary>
+	/// <summary>
+	/// Asks the window to close, as its close button would. Safe to call during a frame: an open window
+	/// raises <see cref="Closing"/> once the frame has ended, not from inside this call.
+	/// </summary>
 	public void Close();
 
 	/// <summary>Brings the window to the front and gives it keyboard focus.</summary>
