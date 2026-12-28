@@ -110,6 +110,18 @@ internal sealed class OpenGLRenderer : IRendererBackend, IRenderer3D, IHalfFloat
 	}
 
 	/// <inheritdoc />
+	/// <remarks>Only enlarging changes: every texture is created with linear filtering where it is drawn smaller.</remarks>
+	public bool SetTextureFilter(nint id, TextureFilter filter)
+	{
+		// Preserve whatever was bound — the caller may be mid-frame.
+		int previousTextureId = _gl.GetInteger(GLEnum.TextureBinding2D);
+		_gl.BindTexture(GLEnum.Texture2D, (uint)id);
+		_gl.SetBoundTextureMagFilter(filter == TextureFilter.PixelArt ? GLTextureMagFilter.Nearest : GLTextureMagFilter.Linear);
+		_gl.BindTexture(GLEnum.Texture2D, (uint)previousTextureId);
+		return true;
+	}
+
+	/// <inheritdoc />
 	/// <exception cref="ArgumentException">
 	/// <paramref name="id"/> is a render target. Its texture name comes from the same namespace as
 	/// <see cref="CreateTexture(ReadOnlySpan{byte}, int, int)"/>'s, so deleting it here would free a live target's colour attachment;

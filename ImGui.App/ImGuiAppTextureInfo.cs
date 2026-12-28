@@ -36,4 +36,10 @@ public class ImGuiAppTextureInfo
 	/// Gets or sets the height of the texture.
 	/// </summary>
 	public int Height { get; set; }
+
+	/// <summary>
+	/// Gets how the texture looks when it is drawn at a size other than its own. On the desktop,
+	/// <c>ImGuiApp.SetTextureFilter</c> changes it.
+	/// </summary>
+	public TextureFilter Filter { get; internal set; }
 }

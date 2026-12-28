@@ -90,6 +90,12 @@ internal sealed class FakeGLRenderer : IGLRenderer
 		return name;
 	}
 
+	/// <summary>Gets the magnification filter set on each texture, by its name.</summary>
+	public Dictionary<uint, GLTextureMagFilter> MagFilters { get; } = [];
+
+	public void SetBoundTextureMagFilter(GLTextureMagFilter filter) =>
+		MagFilters[(uint)GetInteger(GLEnum.TextureBinding2D)] = filter;
+
 	public void ReplaceBoundTexture(int width, int height, ReadOnlySpan<byte> rgba) =>
 		TextureWrites.Add(((uint)GetInteger(GLEnum.TextureBinding2D), width, height, rgba.Length));
 

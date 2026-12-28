@@ -99,6 +99,7 @@ public static partial class ImGuiApp
 				SetTexture(textureInfo, halfFloat.CreateTexture(pixels, width, height));
 				textureInfo.Width = width;
 				textureInfo.Height = height;
+				RestoreTextureFilter(textureInfo);
 				return;
 			}
 

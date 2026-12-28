@@ -53,6 +53,17 @@ public static partial class ImGuiWidgets
 		/// <summary>Gets the tooltip for an item, or <see langword="null"/> to show a clipped label in full.</summary>
 		public Func<int, string>? Tooltip { get; init; }
 
+		/// <summary>
+		/// Gets the size of an item's thumbnail in pixels, so it is drawn centered at its own aspect ratio,
+		/// or <see langword="null"/> to stretch every thumbnail over the tile's square.
+		/// </summary>
+		/// <remarks>
+		/// The browser is handed bare texture ids, which don't say how large a texture is. Called only for
+		/// thumbnails that are drawn, so it must be as cheap as resolving one. An item whose size is not
+		/// positive and finite fills the square.
+		/// </remarks>
+		public Func<int, Vector2>? ThumbnailSize { get; init; }
+
 		/// <summary>Gets the callback raised when an item is double-clicked, or Enter is pressed on the focused one.</summary>
 		public Action<int>? OnActivate { get; init; }
 	}
@@ -67,7 +78,8 @@ public static partial class ImGuiWidgets
 	/// <param name="getLabel">Returns the label for an item. Called only for tiles on screen.</param>
 	/// <param name="resolveThumbnail">
 	/// Returns the texture for an item, or zero for none, which draws an empty frame. Called only for
-	/// tiles on screen, so it can load lazily. An exception it throws is not caught.
+	/// tiles on screen, so it can load lazily. An exception it throws is not caught. The texture is
+	/// stretched over a square unless <see cref="AssetBrowserOptions.ThumbnailSize"/> gives its size.
 	/// </param>
 	/// <param name="state">The selection and focus, which the caller owns.</param>
 	/// <param name="options">The options, or <see langword="null"/> for defaults kept per browser.</param>
@@ -315,7 +327,7 @@ public static partial class ImGuiWidgets
 			float padding = style.FramePadding.X;
 			float thumbnail = Math.Max(grid.TileSize - (2f * padding), 1f);
 			Vector2 thumbMin = min + new Vector2((grid.TileSize - thumbnail) * 0.5f, padding);
-			DrawThumbnail(drawList, resolveThumbnail(index), thumbMin, thumbMin + new Vector2(thumbnail, thumbnail));
+			DrawThumbnail(drawList, resolveThumbnail(index), thumbMin, thumbnail, index, options);
 
 			string text = getLabel(index) ?? string.Empty;
 			float lineHeight = ImGui.GetTextLineHeight();
@@ -408,7 +420,7 @@ public static partial class ImGuiWidgets
 			{
 				unsafe
 				{
-					ImGui.Image(new ImTextureRef(texId: thumbnail), new Vector2(DragThumbnailSize, DragThumbnailSize));
+					ImGui.Image(new ImTextureRef(texId: thumbnail), FittedSize(index, DragThumbnailSize, options));
 				}
 
 				ImGui.SameLine();
@@ -422,18 +434,35 @@ public static partial class ImGuiWidgets
 		}
 
 		[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "Required for native Hexa.NET.ImGui image interop (ImTextureRef); the block is scoped to the draw call and retains no pointers.")]
-		private static void DrawThumbnail(ImDrawListPtr drawList, nint texture, Vector2 min, Vector2 max)
+		private static void DrawThumbnail(ImDrawListPtr drawList, nint texture, Vector2 squareMin, float edge, int index, AssetBrowserOptions options)
 		{
 			if (texture == 0)
 			{
-				drawList.AddRect(min, max, ImGui.GetColorU32(ImGuiCol.Border));
+				drawList.AddRect(squareMin, squareMin + new Vector2(edge), ImGui.GetColorU32(ImGuiCol.Border));
 				return;
 			}
 
+			Vector2 drawn = FittedSize(index, edge, options);
+			Vector2 min = squareMin + ((new Vector2(edge) - drawn) * 0.5f);
 			unsafe
 			{
-				drawList.AddImage(new ImTextureRef(texId: texture), min, max);
+				drawList.AddImage(new ImTextureRef(texId: texture), min, min + drawn);
 			}
+		}
+
+		/// <summary>
+		/// Returns the size to draw an item's thumbnail at: as large as fits a square at its own aspect
+		/// ratio, or the whole square when its size isn't known or usable.
+		/// </summary>
+		private static Vector2 FittedSize(int index, float edge, AssetBrowserOptions options)
+		{
+			if (options.ThumbnailSize?.Invoke(index) is not Vector2 size
+				|| !float.IsFinite(size.X) || !float.IsFinite(size.Y) || size.X <= 0f || size.Y <= 0f)
+			{
+				return new Vector2(edge);
+			}
+
+			return size * (edge / Math.Max(size.X, size.Y));
 		}
 
 		private static bool HandleKeys(int count, AssetBrowserState state, AssetBrowserOptions options, Grid grid)

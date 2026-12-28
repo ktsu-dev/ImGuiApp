@@ -95,11 +95,12 @@ public static partial class SoftwareRasterizer
 		bool uniformColor = v0.Color == v1.Color && v1.Color == v2.Color;
 		bool uniformUv = v0.Uv == v1.Uv && v1.Uv == v2.Uv;
 		bool constantSource = uniformColor && (texture is null || uniformUv);
+		bool nearest = texture is { Filter: TextureFilter.PixelArt } && IsEnlarged(texture, v0, v1, v2, area);
 
 		Rgba32 flat = default;
 		if (constantSource)
 		{
-			flat = texture is null ? v0.Color : Modulate(v0.Color, texture.Sample(v0.Uv.X, v0.Uv.Y));
+			flat = texture is null ? v0.Color : Modulate(v0.Color, SampleTexture(texture, v0.Uv, nearest));
 		}
 
 		bool opaqueFlat = constantSource && flat.A == 255;
@@ -171,7 +172,7 @@ public static partial class SoftwareRasterizer
 					if (texture is not null)
 					{
 						Vector2 uv = (v0.Uv * l0) + (v1.Uv * l1) + (v2.Uv * l2);
-						source = Modulate(source, texture.Sample(uv.X, uv.Y));
+						source = Modulate(source, SampleTexture(texture, uv, nearest));
 					}
 				}
 
@@ -192,6 +193,28 @@ public static partial class SoftwareRasterizer
 			}
 		}
 	}
+
+	private static Rgba32 SampleTexture(TextureSource texture, Vector2 uv, bool nearest) =>
+		nearest ? texture.SampleNearest(uv.X, uv.Y) : texture.Sample(uv.X, uv.Y);
+
+	/// <summary>
+	/// Whether a triangle shows its texture at its own size or larger, which is where a GPU applies
+	/// the magnification filter: a step of one pixel in either direction covers at most one texel.
+	/// </summary>
+	private static bool IsEnlarged(TextureSource texture, Vertex v0, Vertex v1, Vertex v2, float area)
+	{
+		Vector2 texels = new(texture.Pixels.Width, texture.Pixels.Height);
+		Vector2 uv1 = (v1.Uv - v0.Uv) * texels;
+		Vector2 uv2 = (v2.Uv - v0.Uv) * texels;
+		Vector2 edge1 = v1.Position - v0.Position;
+		Vector2 edge2 = v2.Position - v0.Position;
+		Vector2 across = ((uv1 * edge2.Y) - (uv2 * edge1.Y)) / area;
+		Vector2 down = ((uv2 * edge1.X) - (uv1 * edge2.X)) / area;
+		return Math.Max(across.Length(), down.Length()) <= 1f + ScaleTolerance;
+	}
+
+	/// <summary>Keeps rounding from taking a texture drawn at exactly its own size for a smaller one.</summary>
+	private const float ScaleTolerance = 1e-3f;
 
 	/// <summary>Multiplies two colors channel by channel.</summary>
 	/// <param name="a">First color.</param>

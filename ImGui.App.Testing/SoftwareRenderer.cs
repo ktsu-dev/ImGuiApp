@@ -90,7 +90,25 @@ public sealed partial class SoftwareRenderer(int width, int height) : IRendererB
 	{
 		RasterizeDeferredDrawData();
 		halfFloatPixels.Remove(id);
-		textures[id] = new TextureSource(ToBitmap(rgba, width, height));
+		TextureFilter filter = textures.TryGetValue(id, out TextureSource? previous) ? previous.Filter : TextureFilter.Smooth;
+		textures[id] = new TextureSource(ToBitmap(rgba, width, height)) { Filter = filter };
+		return true;
+	}
+
+	/// <summary>Sets how a texture is sampled when ImGui draws it larger than it is.</summary>
+	/// <remarks>Triangles drawn through the 3D path are always smoothed here, whatever the filter.</remarks>
+	/// <param name="id">A handle returned by <see cref="CreateTexture(ReadOnlySpan{byte}, int, int)"/>.</param>
+	/// <param name="filter">The filter.</param>
+	/// <returns>Whether the texture exists.</returns>
+	public bool SetTextureFilter(nint id, TextureFilter filter)
+	{
+		if (!textures.TryGetValue(id, out TextureSource? texture))
+		{
+			return false;
+		}
+
+		RasterizeDeferredDrawData();
+		texture.Filter = filter;
 		return true;
 	}
 

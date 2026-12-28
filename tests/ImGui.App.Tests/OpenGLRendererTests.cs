@@ -70,6 +70,24 @@ public sealed class OpenGLRendererTests
 	}
 
 	[TestMethod]
+	[DataRow(TextureFilter.PixelArt, GLTextureMagFilter.Nearest)]
+	[DataRow(TextureFilter.Smooth, GLTextureMagFilter.Linear)]
+	public void SetTextureFilter_SetsHowTheNamedTextureIsEnlarged_AndKeepsTheCallersBinding(TextureFilter filter, GLTextureMagFilter expected)
+	{
+		FakeGLRenderer gl = new();
+		using OpenGLRenderer renderer = RendererOver(gl);
+		nint id = renderer.CreateTexture(new byte[4], 1, 1);
+		gl.Integers[GLEnum.TextureBinding2D] = 9;
+
+		bool isSet = renderer.SetTextureFilter(id, filter);
+
+		Assert.IsTrue(isSet);
+		Assert.AreEqual(expected, gl.MagFilters[(uint)id]);
+		Assert.HasCount(1, gl.MagFilters, "No other texture changes.");
+		Assert.AreEqual(9, gl.GetInteger(GLEnum.TextureBinding2D), "The caller may be mid-frame, so its binding must survive.");
+	}
+
+	[TestMethod]
 	public void UpdateTexture_WritesTheNamedTexture_AndKeepsTheCallersBinding()
 	{
 		FakeGLRenderer gl = new();

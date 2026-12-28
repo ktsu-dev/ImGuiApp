@@ -2262,12 +2262,56 @@ public static partial class ImGuiApp
 
 			textureInfo.Width = width;
 			textureInfo.Height = height;
+			RestoreTextureFilter(textureInfo);
 
 			foreach (AbsoluteFilePath key in publishedKeys)
 			{
 				Textures[key] = textureInfo;
 			}
 		});
+	}
+
+	/// <summary>
+	/// Sets how a texture looks when it is drawn at a size other than its own, for instance to keep
+	/// the pixels of a sprite sharp where it is enlarged.
+	/// </summary>
+	/// <param name="textureInfo">
+	/// The texture, from any <c>CreateTexture</c> overload or from <see cref="GetOrLoadTexture(AbsoluteFilePath)"/>.
+	/// A loaded texture is shared by everything that loads the same path, and so is its filter.
+	/// </param>
+	/// <param name="filter">The filter. Textures start at <see cref="TextureFilter.Smooth"/>.</param>
+	/// <remarks>
+	/// The filter lasts as long as <paramref name="textureInfo"/> does, across <c>UpdateTexture</c> and the
+	/// reload of cached textures after a renderer restart. A renderer that can't change its sampling keeps
+	/// smoothing. Safe to call from any thread, like the uploads.
+	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="textureInfo"/> is null.</exception>
+	/// <exception cref="InvalidOperationException">The renderer backend is not initialized.</exception>
+	public static void SetTextureFilter(ImGuiAppTextureInfo textureInfo, TextureFilter filter)
+	{
+		Ensure.NotNull(textureInfo);
+		Invoker.Invoke(() =>
+		{
+			if (renderer is null)
+			{
+				throw new InvalidOperationException("Renderer backend is not initialized.");
+			}
+
+			textureInfo.Filter = filter;
+			_ = renderer.SetTextureFilter(textureInfo.TextureId, filter);
+		});
+	}
+
+	/// <summary>
+	/// Gives a texture that was just remade the filter it had before. A new texture is smooth already,
+	/// so nothing reaches the backend for the ones nobody set a filter on.
+	/// </summary>
+	private static void RestoreTextureFilter(ImGuiAppTextureInfo textureInfo)
+	{
+		if (textureInfo.Filter != TextureFilter.Smooth)
+		{
+			SetTextureFilter(textureInfo, textureInfo.Filter);
+		}
 	}
 
 	private static void ValidatePixelSpan(ReadOnlySpan<byte> rgba, int width, int height)
@@ -2883,6 +2927,7 @@ public static partial class ImGuiApp
 							oldInfo.TextureRef = new ImTextureRef(default, oldInfo.TextureId);
 						}
 					});
+					RestoreTextureFilter(oldInfo);
 
 					// No need to delete old texture as the context is already gone
 				}

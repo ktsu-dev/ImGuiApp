@@ -1255,7 +1255,8 @@ Things that bite here, beyond the demo-suite list above:
   pump, so it is covered by the unit tests around `EvaluateFallbackTick` instead.
 - **The rasterizer follows a GPU's rules wherever Dear ImGui relies on them.** A pixel centre on
   an edge two triangles share goes to one of them (the top-left rule), and textures are sampled
-  bilinearly with clamp-to-edge, which is how every `ktsu.ImGui.App` backend configures them. ImGui
+  bilinearly with clamp-to-edge, which is how every `ktsu.ImGui.App` backend configures them unless
+  an application calls `ImGuiApp.SetTextureFilter` with `TextureFilter.PixelArt`. ImGui
   draws every rectangle as two triangles and anti-aliases thick lines through its texture, so
   without the first a translucent rectangle shows its diagonal, and without the second a thick
   line comes out as a staircase with hard edges. The widget gallery is the quickest way to see a

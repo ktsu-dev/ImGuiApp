@@ -467,7 +467,7 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 	{
 		public int CreateTextureCallCount { get; private set; }
 		public int DeleteTextureCallCount { get; private set; }
-		public nint NextHandle { get; init; }
+		public nint NextHandle { get; set; }
 		public nint LastUpdatedTextureId { get; private set; }
 		public byte[] LastUpdatedPixels { get; private set; } = [];
 		public bool UpdateTextureResult { get; init; } = true;
@@ -488,6 +488,15 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 			LastUpdateThreadId = Environment.CurrentManagedThreadId;
 			LastUpdatedPixels = rgba.ToArray();
 			return UpdateTextureResult;
+		}
+
+		/// <summary>Gets the filters set, by handle, in the order they were set.</summary>
+		public List<(nint Id, TextureFilter Filter)> Filters { get; } = [];
+
+		public bool SetTextureFilter(nint id, TextureFilter filter)
+		{
+			Filters.Add((id, filter));
+			return true;
 		}
 
 		public void DeleteTexture(nint id) => DeleteTextureCallCount++;
@@ -531,6 +540,86 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 
 		Assert.AreEqual(1, backend.CreateTextureCallCount, "Upload should route through the registered backend");
 		Assert.AreEqual(7, id, "Returned texture id should come from the backend");
+	}
+
+	/// <summary>A backend written before there were filters, which has no <c>SetTextureFilter</c> of its own.</summary>
+	private sealed class BackendWithoutFilters : IRendererBackend
+	{
+		public nint CreateTexture(ReadOnlySpan<byte> rgba, int width, int height) => 1;
+		public bool UpdateTexture(nint id, ReadOnlySpan<byte> rgba, int width, int height) => true;
+		public void DeleteTexture(nint id) { }
+		public void RenderDrawData(Hexa.NET.ImGui.ImDrawDataPtr drawData) { }
+		public void Dispose() { }
+	}
+
+	private static FakeRendererBackend InstallFakeBackend(nint firstHandle, bool updatesInPlace = true)
+	{
+		ResetState();
+		ImGuiApp.Invoker = new Invoker.Invoker();
+		FakeRendererBackend backend = new() { NextHandle = firstHandle, UpdateTextureResult = updatesInPlace };
+		ImGuiApp.renderer = backend;
+		ImGuiApp.controller = null;
+		return backend;
+	}
+
+	[TestMethod]
+	public void SetTextureFilter_ReachesTheBackend()
+	{
+		FakeRendererBackend backend = InstallFakeBackend(firstHandle: 5);
+		ImGuiAppTextureInfo texture = ImGuiApp.CreateTexture(new byte[4], 1, 1);
+		Assert.AreEqual(TextureFilter.Smooth, texture.Filter);
+
+		ImGuiApp.SetTextureFilter(texture, TextureFilter.PixelArt);
+
+		Assert.AreEqual(TextureFilter.PixelArt, texture.Filter);
+		CollectionAssert.AreEqual(new List<(nint, TextureFilter)> { (5, TextureFilter.PixelArt) }, backend.Filters);
+	}
+
+	[TestMethod]
+	public void SetTextureFilter_SurvivesATextureBeingRemadeAtAnotherSize()
+	{
+		FakeRendererBackend backend = InstallFakeBackend(firstHandle: 5);
+		ImGuiAppTextureInfo texture = ImGuiApp.CreateTexture(new byte[4], 1, 1);
+		ImGuiApp.SetTextureFilter(texture, TextureFilter.PixelArt);
+		backend.NextHandle = 6;
+
+		ImGuiApp.UpdateTexture(texture, new byte[2 * 2 * 4], 2, 2);
+
+		CollectionAssert.AreEqual(new List<(nint, TextureFilter)> { (5, TextureFilter.PixelArt), (6, TextureFilter.PixelArt) }, backend.Filters);
+	}
+
+	[TestMethod]
+	public void SetTextureFilter_LeavesOtherTexturesAlone()
+	{
+		FakeRendererBackend backend = InstallFakeBackend(firstHandle: 5);
+		ImGuiAppTextureInfo texture = ImGuiApp.CreateTexture(new byte[4], 1, 1);
+
+		ImGuiApp.UpdateTexture(texture, new byte[2 * 2 * 4], 2, 2);
+
+		Assert.IsEmpty(backend.Filters, "A texture nobody set a filter on is made as it always was.");
+	}
+
+	[TestMethod]
+	public void SetTextureFilter_OnABackendWithoutFilters_KeepsWorking()
+	{
+		_ = InstallFakeBackend(firstHandle: 5);
+		ImGuiApp.renderer = new BackendWithoutFilters();
+		ImGuiAppTextureInfo texture = ImGuiApp.CreateTexture(new byte[4], 1, 1);
+
+		ImGuiApp.SetTextureFilter(texture, TextureFilter.PixelArt);
+		ImGuiApp.UpdateTexture(texture, new byte[2 * 2 * 4], 2, 2);
+
+		Assert.AreEqual(2, texture.Width);
+	}
+
+	[TestMethod]
+	public void SetTextureFilter_WithoutATextureOrARenderer_Throws()
+	{
+		_ = InstallFakeBackend(firstHandle: 5);
+		Assert.ThrowsExactly<ArgumentNullException>(() => ImGuiApp.SetTextureFilter(null!, TextureFilter.PixelArt));
+
+		ImGuiApp.renderer = null;
+		Assert.ThrowsExactly<InvalidOperationException>(() => ImGuiApp.SetTextureFilter(new ImGuiAppTextureInfo(), TextureFilter.PixelArt));
 	}
 
 	[TestMethod]
@@ -609,7 +698,8 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 				Path = path,
 				TextureId = 1001,
 				Width = 1,
-				Height = 1
+				Height = 1,
+				Filter = TextureFilter.PixelArt,
 			};
 			ImGuiApp.Textures[path] = texture;
 
@@ -626,6 +716,7 @@ callsAfterForced, "Forced validation should cause additional monitor access");
 
 			Assert.AreEqual(1, backend.CreateTextureCallCount, "Replacing the GL should reload the tracked textures");
 			Assert.AreEqual(2001, texture.TextureId, "The tracked texture should carry the id the new context handed back");
+			CollectionAssert.AreEqual(new List<(nint, TextureFilter)> { (2001, TextureFilter.PixelArt) }, backend.Filters, "The new texture should be drawn the way the old one was");
 		}
 		finally
 		{
