@@ -229,6 +229,12 @@ public static partial class ImGuiApp
 	/// <summary>
 	/// Stops the ImGui application by closing the window.
 	/// </summary>
+	/// <remarks>
+	/// Safe to call from anywhere on the window thread, including a menu item or
+	/// <see cref="ImGuiAppConfig.OnRender"/>. The current frame finishes first, and then
+	/// <see cref="ImGuiAppConfig.OnClosing"/> is asked and the window closes, so this returns before
+	/// either has happened.
+	/// </remarks>
 	/// <exception cref="InvalidOperationException">Thrown when the application is not running.</exception>
 	public static void Stop()
 	{

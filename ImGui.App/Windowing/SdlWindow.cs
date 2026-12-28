@@ -78,9 +78,13 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	private bool videoInitialized;
 	private bool disposed;
 	private bool closeRequestedThisPump;
+	private bool closePending;
 
-	/// <summary>Gets the native window, which is null until <see cref="Run"/> creates it.</summary>
-	internal SDLWindowPtr Handle { get; private set; } = SDLWindowPtr.Null;
+	/// <summary>
+	/// Gets the native window, which is null until <see cref="Run"/> creates it. Only the tests set it from
+	/// outside, to stand in for an open window.
+	/// </summary>
+	internal SDLWindowPtr Handle { get; set; } = SDLWindowPtr.Null;
 
 	/// <inheritdoc/>
 	public string Title
@@ -262,17 +266,13 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 			long now = Stopwatch.GetTimestamp();
 			Update?.Invoke(Stopwatch.GetElapsedTime(lastUpdate, now).TotalSeconds);
 			lastUpdate = now;
-			if (IsClosing)
-			{
-				break;
-			}
 
 			now = Stopwatch.GetTimestamp();
 			Render?.Invoke(Stopwatch.GetElapsedTime(lastRender, now).TotalSeconds);
 			lastRender = now;
 
-			// A Closing handler raised during the frame may already have released the context.
-			if (!IsClosing && ShouldSwapAutomatically)
+			// Closing is only raised while pumping, never during the frame, so the context is still here.
+			if (ShouldSwapAutomatically)
 			{
 				SDL.GLSwapWindow(Handle);
 			}
@@ -288,7 +288,9 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 			return;
 		}
 
-		RequestClose();
+		// Usually called from inside a frame, by a menu's Exit item. The Closing handler destroys the ImGui
+		// context, and the rest of that frame would crash without it (ktsu-dev/ImGuiApp#799).
+		closePending = true;
 	}
 
 	/// <inheritdoc/>
@@ -533,6 +535,11 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	private void PumpEvents()
 	{
 		BeginEventPump();
+		if (IsClosing)
+		{
+			return;
+		}
+
 		SDLEvent sdlEvent = default;
 		while (SDL.PollEvent(ref sdlEvent))
 		{
@@ -541,10 +548,19 @@ internal sealed unsafe class SdlWindow(SdlWindowOptions options) : IWindow
 	}
 
 	/// <summary>
-	/// Starts handling one drain of SDL's event queue. A close-button click already answered in this drain
+	/// Starts handling one drain of SDL's event queue, first raising <see cref="Closing"/> for a
+	/// <see cref="Close"/> called since the last one. A close-button click already answered in this drain
 	/// makes a following <see cref="SDLEventType.Quit"/> redundant (ktsu-dev/ImGuiApp#800).
 	/// </summary>
-	internal void BeginEventPump() => closeRequestedThisPump = false;
+	internal void BeginEventPump()
+	{
+		closeRequestedThisPump = false;
+		if (closePending)
+		{
+			closePending = false;
+			RequestClose();
+		}
+	}
 
 	/// <summary>Acts on one event from SDL's queue: window events here, input events through the input context.</summary>
 	/// <param name="sdlEvent">The event.</param>
