@@ -1,7 +1,8 @@
-## v4.0.0 (major)
+## v4.0.1 (patch)
 
-Changes since v3.0.0:
+Changes since v4.0.0:
 
+- Close the window after the frame that calls Stop [patch] (Claude)
 - Read NUMPAD key names, and keep the save dialog's tests inside the file name limit [patch] (Claude)
 - Step through typed text with a while loop instead of moving the for counter (Claude)
 - Test the desktop controller's typed-character queue with an emoji (Claude)
@@ -19,8 +20,13 @@ Changes since v3.0.0:
 - Test that disposing ImGuiAppHarness destroys its context and allows a new Start (Claude)
 - [patch] Refuse a root or a trailing-separator path as a file dialog's file (Claude)
 - Test the markdown parse cache's 32-entry bound and oldest-first eviction (Claude)
-- [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
 - Merge main into dependabot/nuget/Polyfill-12.0.0 (Claude)
+
+## v4.0.0 (major)
+
+Changes since v3.0.0:
+
+- [patch] Add package validation suppressions for ImGui.Bulkhead (Claude)
 - [patch] Cover every key position and the window's layout and monitor logic (Claude)
 - Merge claude/silk-free-public-api into claude/hexa-sdl3 (Claude)
 - Merge main into claude/silk-free-public-api (Claude)
