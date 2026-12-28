@@ -58,6 +58,18 @@ public interface IRendererBackend : IDisposable
 	public bool UpdateTexture(nint id, ReadOnlySpan<byte> rgba, int width, int height);
 
 	/// <summary>
+	/// Sets how a texture is sampled when it is drawn at a size other than its own. A texture starts
+	/// at <see cref="TextureFilter.Smooth"/>, and an in-place update keeps what was set.
+	/// </summary>
+	/// <param name="id">The handle returned by <see cref="CreateTexture"/>.</param>
+	/// <param name="filter">The filter.</param>
+	/// <returns>
+	/// <see langword="true"/> if the texture is drawn that way from now on. <see langword="false"/>, the
+	/// default, if this backend always samples the same way.
+	/// </returns>
+	public bool SetTextureFilter(nint id, TextureFilter filter) => false;
+
+	/// <summary>
 	/// Releases a texture previously returned by <see cref="CreateTexture"/>.
 	/// </summary>
 	/// <param name="id">The handle returned by <see cref="CreateTexture"/>.</param>

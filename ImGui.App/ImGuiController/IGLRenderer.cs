@@ -48,6 +48,9 @@ internal interface IGLRenderer
 	/// <returns>The texture's name.</returns>
 	public uint CreateTexture(int width, int height, ReadOnlySpan<byte> rgba);
 
+	/// <summary>Sets how the texture bound to <see cref="GLEnum.Texture2D"/> is sampled where it is enlarged.</summary>
+	public void SetBoundTextureMagFilter(GLTextureMagFilter filter);
+
 	/// <summary>Replaces the whole of the texture bound to <see cref="GLEnum.Texture2D"/>.</summary>
 	public void ReplaceBoundTexture(int width, int height, ReadOnlySpan<byte> rgba);
 

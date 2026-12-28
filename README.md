@@ -547,6 +547,7 @@ Application lifecycle and utilities.
 | `UpdateTexture(ImGuiAppTextureInfo, ReadOnlySpan<byte>, int, int, PixelLayout, int)` | `void` | Replace a texture's pixels from any `PixelLayout`, with optional row padding |
 | `CreateTexture(ReadOnlySpan<Half>, int, int)` | `ImGuiAppTextureInfo` | Upload half-float pixels that can be brighter than white on an HDR screen |
 | `UpdateTexture(ImGuiAppTextureInfo, ReadOnlySpan<Half>, int, int)` | `void` | Replace a half-float texture's pixels |
+| `SetTextureFilter(ImGuiAppTextureInfo, TextureFilter)` | `void` | Keep the pixels of enlarged pixel art sharp instead of smoothing them |
 | `DeleteTexture(nint)` | `void` | Remove texture from GPU |
 | `EmsToPx(float)` | `int` | Convert EMs to pixels |
 | `PtsToPx(int)` | `int` | Convert points to pixels |

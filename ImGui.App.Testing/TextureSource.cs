@@ -21,10 +21,22 @@ public sealed class TextureSource
 	/// <summary>Gets the underlying pixels.</summary>
 	public Bitmap32 Pixels { get; }
 
+	/// <summary>Gets how the texture is sampled where it is enlarged.</summary>
+	public TextureFilter Filter { get; internal set; }
+
+	/// <summary>Returns the one texel a coordinate falls in, with clamp-to-edge addressing.</summary>
+	/// <param name="u">Horizontal coordinate, normalized.</param>
+	/// <param name="v">Vertical coordinate, normalized.</param>
+	/// <returns>The texel.</returns>
+	internal Rgba32 SampleNearest(float u, float v) => Pixels.GetPixel(
+		Math.Clamp((int)MathF.Floor(u * Pixels.Width), 0, Pixels.Width - 1),
+		Math.Clamp((int)MathF.Floor(v * Pixels.Height), 0, Pixels.Height - 1));
+
 	/// <summary>
 	/// Samples the texture with bilinear filtering and clamp-to-edge addressing, which is how every
-	/// backend in <c>ktsu.ImGui.App</c> samples: the OpenGL controller and the Metal backend set
-	/// linear filtering on the font atlas and on application textures alike.
+	/// backend in <c>ktsu.ImGui.App</c> samples unless an application asks for
+	/// <see cref="TextureFilter.PixelArt"/>: the OpenGL controller and the Metal backend set linear
+	/// filtering on the font atlas and on application textures alike.
 	/// </summary>
 	/// <remarks>
 	/// Nearest-neighbour sampling is not a neutral simplification of that. Dear ImGui draws thick

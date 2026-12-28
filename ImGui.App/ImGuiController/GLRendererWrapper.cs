@@ -59,6 +59,9 @@ internal sealed class GLRendererWrapper : IGLRenderer
 		}
 	}
 
+	public void SetBoundTextureMagFilter(GLTextureMagFilter filter) =>
+		gl.TexParameteri(GLTextureTarget.Texture2D, GLTextureParameterName.MagFilter, (int)filter);
+
 	[SuppressMessage("Major Code Smell", "S6640:Make sure that using \"unsafe\" is safe here", Justification = "The pixels are pinned for the upload only and the pointer is not retained.")]
 	public unsafe void ReplaceBoundTexture(int width, int height, ReadOnlySpan<byte> rgba)
 	{

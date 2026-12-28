@@ -329,4 +329,86 @@ public sealed class AssetBrowserTests : WidgetTest
 		Assert.AreEqual(2, state.FocusIndex);
 		Assert.IsFalse(IsVisible(Tile(5)));
 	}
+
+	/// <summary>Returns the bounds of <c>CreateTestTexture</c>'s orange inside an area.</summary>
+	private Rectangle OrangeWithin(Rectangle area)
+	{
+		CapturedFrame frame = Harness.Capture();
+		(int minX, int minY, int maxX, int maxY) = (area.MaxX, area.MaxY, area.MinX, area.MinY);
+		for (int y = area.MinY; y < area.MaxY; y++)
+		{
+			for (int x = area.MinX; x < area.MaxX; x++)
+			{
+				if (frame.GetPixel(x, y) is { R: > 200, G: > 80 and < 170, B: < 60 })
+				{
+					(minX, minY, maxX, maxY) = (Math.Min(minX, x), Math.Min(minY, y), Math.Max(maxX, x + 1), Math.Max(maxY, y + 1));
+				}
+			}
+		}
+
+		Assert.IsLessThan(maxX, minX, "No thumbnail was drawn.");
+		return new Rectangle(minX, minY, maxX, maxY);
+	}
+
+	private void StartBrowserWithThumbnailsOf(Vector2 size)
+	{
+		options = new()
+		{
+			Size = options.Size,
+			TileSize = TileSize,
+			ThumbnailSize = _ => size,
+		};
+		StartBrowser();
+	}
+
+	[TestMethod]
+	[DataRow(320f, 160f, 2f)]
+	[DataRow(10f, 40f, 0.25f)]
+	[DataRow(64f, 64f, 1f)]
+	public void AssetBrowser_ThumbnailWithASize_KeepsItsShapeInTheMiddleOfTheSquare(float width, float height, float expectedRatio)
+	{
+		StartBrowser();
+		Rectangle square = OrangeWithin(RectOf(Tile(0)));
+		DisposeHarness();
+
+		StartBrowserWithThumbnailsOf(new Vector2(width, height));
+		Rectangle drawn = OrangeWithin(RectOf(Tile(0)));
+
+		Assert.AreEqual(expectedRatio, (float)drawn.Width / drawn.Height, 0.1f);
+		Assert.AreEqual(square.Width, Math.Max(drawn.Width, drawn.Height), 1f, "The longer side fills the square, however small the picture is.");
+		Assert.AreEqual(square.MinX + square.MaxX, drawn.MinX + drawn.MaxX, 2f, "Centered across.");
+		Assert.AreEqual(square.MinY + square.MaxY, drawn.MinY + drawn.MaxY, 2f, "Centered down.");
+	}
+
+	[TestMethod]
+	[DataRow(0f, 0f)]
+	[DataRow(-5f, 10f)]
+	[DataRow(float.NaN, 10f)]
+	[DataRow(float.PositiveInfinity, 10f)]
+	public void AssetBrowser_ThumbnailWithAnUnusableSize_FillsTheSquare(float width, float height)
+	{
+		StartBrowserWithThumbnailsOf(new Vector2(width, height));
+
+		Rectangle drawn = OrangeWithin(RectOf(Tile(0)));
+
+		Assert.AreEqual(drawn.Width, drawn.Height);
+	}
+
+	[TestMethod]
+	public void AssetBrowser_ThumbnailUnderADrag_KeepsItsShape()
+	{
+		StartBrowserWithThumbnailsOf(new Vector2(320f, 160f));
+		Vector2 from = CenterOf(Tile(0));
+
+		Harness.Mouse.MoveTo(from.X, from.Y);
+		Step();
+		HarnessMouse.Down(0);
+		Step();
+		Harness.Mouse.MoveTo(450f, 400f);
+		Step(2);
+		Rectangle dragged = OrangeWithin(new Rectangle(420, 320, 640, 480));
+		HarnessMouse.Up(0);
+
+		Assert.AreEqual(2f, (float)dragged.Width / dragged.Height, 0.1f);
+	}
 }

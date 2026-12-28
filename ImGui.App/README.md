@@ -248,6 +248,11 @@ Things to know:
   afterwards. Called from inside `OnRender`, the pixels go straight to the GPU with no copy.
 - **The texture is yours.** It is not added to the path-keyed cache, so call `DeleteTexture` when you
   are done with it, and upload its contents again if the renderer restarts.
+- **Enlarged textures are smoothed unless you ask otherwise.** For sprites and other pixel art, call
+  `SetTextureFilter(texture, TextureFilter.PixelArt)` once: enlarged pixels stay sharp squares, and the
+  texture is still smoothed where it is drawn smaller than its own size. Enlarge by a whole number to
+  give every pixel the same size. It works on textures from `GetOrLoadTexture` too, and lasts across
+  `UpdateTexture`.
 - **Alpha is taken as straight, not premultiplied.** A premultiplied source still displays, but its
   translucent edges come out darker than intended.
 
@@ -623,6 +628,7 @@ The main entry point for creating and managing ImGui applications.
 | `UpdateTexture` | `ImGuiAppTextureInfo textureInfo, ReadOnlySpan<byte> pixels, int width, int height, PixelLayout layout, int rowStride = 0` | `void` | As above, from BGRA, RGB, BGR or greyscale pixels, with optional row padding |
 | `CreateTexture` | `ReadOnlySpan<Half> rgba, int width, int height` | `ImGuiAppTextureInfo` | Uploads half-float pixels encoded by `HdrEncoding`, which can hold values above white |
 | `UpdateTexture` | `ImGuiAppTextureInfo textureInfo, ReadOnlySpan<Half> rgba, int width, int height` | `void` | Replaces a half-float texture's pixels |
+| `SetTextureFilter` | `ImGuiAppTextureInfo textureInfo, TextureFilter filter` | `void` | Sets whether a texture is smoothed (`Smooth`, the default) or keeps sharp pixels (`PixelArt`) where it is enlarged; callable from any thread |
 | `DeleteTexture` | `nint textureId` | `void` | Deletes a texture and frees its resources |
 | `DeleteTexture` | `ImGuiAppTextureInfo textureInfo` | `void` | Deletes a texture and frees its resources (convenience overload) |
 | `CleanupAllTextures` | | `void` | Cleans up all loaded textures |
