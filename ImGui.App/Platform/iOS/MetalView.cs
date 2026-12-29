@@ -4,6 +4,8 @@
 
 namespace ktsu.ImGui.App;
 
+using System.Diagnostics.CodeAnalysis;
+
 using CoreAnimation;
 
 using CoreGraphics;
@@ -40,6 +42,7 @@ internal sealed class MetalView : UIView
 
 	/// <summary>Creates the view at the given frame and configures its Metal layer.</summary>
 	/// <param name="frame">The initial frame, in points.</param>
+	[SuppressMessage("Interoperability", "CA1422:Validate platform compatibility", Justification = "UIScreen.MainScreen is obsoleted at iOS 26+ in favor of the window scene's screen. ImGuiAppDelegate runs a single window with no scene, so there is none to ask. Multi-scene support is a documented post-v1 follow-up in the iOS port plan.")]
 	public MetalView(CGRect frame)
 		: base(frame)
 	{

@@ -75,6 +75,7 @@ public static partial class ImGuiApp
 	/// Gets the current window state. iOS owns window sizing, so this reports the screen's native
 	/// size at origin (0, 0); there is no separate layout state on iOS.
 	/// </summary>
+	[SuppressMessage("Interoperability", "CA1422:Validate platform compatibility", Justification = "UIScreen.MainScreen is obsoleted at iOS 26+ in favor of the window scene's screen. ImGuiAppDelegate runs a single window with no scene, so there is none to ask. Multi-scene support is a documented post-v1 follow-up in the iOS port plan.")]
 	public static ImGuiAppWindowState WindowState
 	{
 		get

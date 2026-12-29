@@ -45,6 +45,7 @@ public class ImGuiAppViewController : UIViewController
 	private int smokeFramesRemaining;
 
 	/// <summary>Installs the Metal-backed view as the controller's root view before it loads.</summary>
+	[SuppressMessage("Interoperability", "CA1422:Validate platform compatibility", Justification = "UIScreen.MainScreen is obsoleted at iOS 26+ in favor of the window scene's screen. ImGuiAppDelegate runs a single window with no scene, so there is none to ask. Multi-scene support is a documented post-v1 follow-up in the iOS port plan.")]
 	public override void LoadView() => View = new MetalView(UIScreen.MainScreen.Bounds);
 
 	/// <summary>
