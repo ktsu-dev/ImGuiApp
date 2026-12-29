@@ -29,7 +29,11 @@ jobs:
     # No tests — Apple Simulator boot from CI is a separate problem (see plan §5 Task 2).
     # Runs independently; failure here does not gate release.
     name: Build net10.0-ios (macOS)
-    runs-on: macos-14
+    # The floating label rather than a numbered one. This job was pinned to macos-14, and when GitHub
+    # retired that image every run was canceled before a runner picked it up, which also held back
+    # Dependabot's auto-merge. It needs no particular macOS or Xcode, so nothing is lost by following
+    # the label, and it is the one the test matrix's macOS cell already runs on.
+    runs-on: macos-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -113,7 +117,7 @@ jobs:
     # Microsoft.iOS 26.5.10301 requires Xcode 26.6). macos-26 (Tahoe) carries several side-by-side
     # Xcodes; the "Resolve and pin" step below selects the newest installed one so it satisfies the
     # workload's minimum regardless of which band Microsoft last shipped.
-    # (The compile-only ios-build job needs no Xcode, so it stays on macos-14.)
+    # (The compile-only ios-build job needs no particular Xcode, so it runs on macos-latest.)
     runs-on: macos-26
     timeout-minutes: 50
     # The .NET 10 + Xcode 26 symlinked-developer-dir bug that broke native linking
