@@ -114,11 +114,13 @@ jobs:
     name: iOS Simulator Smoke Test
     # The .NET 10 iOS workload requires a matching Xcode to build a runnable .app, and the required
     # version tracks whatever Microsoft ships in the latest `dotnet workload install ios` (e.g.
-    # Microsoft.iOS 26.5.10301 requires Xcode 26.6). macos-26 (Tahoe) carries several side-by-side
-    # Xcodes; the "Resolve and pin" step below selects the newest installed one so it satisfies the
-    # workload's minimum regardless of which band Microsoft last shipped.
+    # Microsoft.iOS 27.3.10074 requires Xcode 27.3). A macOS image carries only one major version of
+    # Xcode, so macos-26 stops at 26.6 and GitHub publishes the 27s under their own label. xcode-27
+    # carries several side by side; the "Resolve and pin" step below selects the newest installed one
+    # so it satisfies the workload's minimum regardless of which band Microsoft last shipped. When the
+    # workload moves to the next major Xcode, this label has to move with it.
     # (The compile-only ios-build job needs no particular Xcode, so it runs on macos-latest.)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 50
     # The .NET 10 + Xcode 26 symlinked-developer-dir bug that broke native linking
     # (`xcodebuild -find` -> errno=Invalid argument) is worked around by the "Resolve and pin the
@@ -172,8 +174,8 @@ jobs:
 
       # Pin the newest installed Xcode. The required Xcode is a MOVING TARGET: `dotnet workload
       # install ios` pulls the latest Microsoft.iOS band, whose minimum-Xcode check bumps ahead of
-      # the runner's *default* Xcode (macos-26 defaults to 26.5 but installs 26.6 side-by-side, and
-      # the 26.5.10301 workload requires 26.6). Selecting the highest-versioned /Applications/Xcode_*.app
+      # the runner's *default* Xcode (xcode-27 defaults to 27.1 but installs 27.3 side-by-side, and
+      # the 27.3.10074 workload requires 27.3). Selecting the highest-versioned /Applications/Xcode_*.app
       # tracks the workload without hardcoding a version that goes stale on the next monthly bump.
       #
       # ROOT CAUSE for the readlink step: the hosted Xcode_*.app entries are SYMLINKS, and on
