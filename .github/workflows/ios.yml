@@ -229,13 +229,10 @@ jobs:
       # The smoke app is Microsoft.NET.Sdk, but it references ImGui.App (ktsu.Sdk), which forces a
       # desktop RuntimeIdentifiers matrix whose Mono RID packs 404 on macOS (see the ios-build job).
       # Clearing RuntimeIdentifiers and pinning the single simulator RID sidesteps that while still
-      # producing a runnable .app bundle. The install step provisions the iossimulator-x64 Mono
-      # runtime, so we target that RID; workload restore pulls the matching Microsoft.iOS runtime pack.
-      - name: Restore iOS workload packs for the smoke app
-        # Without the flag this moves on to the newest workload set and uninstalls the pinned one.
-        run: dotnet workload restore tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj --skip-manifest-update
-        continue-on-error: true
-
+      # producing a runnable .app bundle. The install step provisions the simulator's
+      # Mono runtime and the matching Microsoft.iOS runtime pack. There is no `dotnet workload restore`
+      # because it moves on to the newest workload set and uninstalls the pinned one.
+      #
       # The referenced ImGui.App is a *library*; in .NET 10 libraries default to the OLDEST iOS
       # platform version (_26.0), whose runtime packs aren't installed on the runner (only the
       # latest _26.5 packs are) — hence NU1102 on ImGui.App.csproj. UseFloatingTargetPlatformVersion
