@@ -112,15 +112,16 @@ jobs:
     # cold-cache worst case.
     if: github.event_name == 'workflow_dispatch'
     name: iOS Simulator Smoke Test
-    # The .NET 10 iOS workload requires a matching Xcode to build a runnable .app, and the required
-    # version tracks whatever Microsoft ships in the latest `dotnet workload install ios` (e.g.
-    # Microsoft.iOS 27.3.10074 requires Xcode 27.3). A macOS image carries only one major version of
-    # Xcode, so macos-26 stops at 26.6 and GitHub publishes the 27s under their own label. xcode-27
-    # carries several side by side; the "Resolve and pin" step below selects the newest installed one
-    # so it satisfies the workload's minimum regardless of which band Microsoft last shipped. When the
-    # workload moves to the next major Xcode, this label has to move with it.
+    # The .NET 10 iOS workload requires a matching Xcode to build a runnable .app, so the runner and
+    # IOS_WORKLOAD_SET below go together. macos-26 carries the Xcode 26s side by side, up to 26.6; the
+    # "Resolve and pin" step selects the newest installed one, which is what Microsoft.iOS 26.5 needs.
+    #
+    # The pin holds this job on the iOS 26 SDK, because an app built with the iOS 27 SDK has to use the
+    # UIKit scene lifecycle or it crashes at launch (MT7199), and ImGuiAppDelegate creates its window
+    # without a scene. Once the iOS head has a scene delegate, drop the pin and move to the xcode-27
+    # runner, which is where GitHub publishes the 27s.
     # (The compile-only ios-build job needs no particular Xcode, so it runs on macos-latest.)
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 50
     # The .NET 10 + Xcode 26 symlinked-developer-dir bug that broke native linking
     # (`xcodebuild -find` -> errno=Invalid argument) is worked around by the "Resolve and pin the
@@ -133,6 +134,9 @@ jobs:
     # See the ios-build job: the iOS head is opt-in, and this is the other job that opts in.
     env:
       IncludeIosTargets: "true"
+      # The newest workload set for the .NET 10.0.4xx SDKs that still ships the iOS 26 SDK
+      # (Microsoft.iOS 26.5.10318). A newer SDK band needs that band's own set.
+      IOS_WORKLOAD_SET: "10.0.401"
 
     steps:
       - name: Checkout Repository
@@ -149,7 +153,7 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}.x
 
       - name: Install iOS workload
-        run: dotnet workload install ios
+        run: dotnet workload install ios --version "$IOS_WORKLOAD_SET"
 
       # Diagnostics: this job can only be debugged from CI (no local Mac), so dump the runner's
       # actual SDK, workload, iOS runtime-pack, Xcode, and simulator state up front. Never fails.
@@ -174,8 +178,8 @@ jobs:
 
       # Pin the newest installed Xcode. The required Xcode is a MOVING TARGET: `dotnet workload
       # install ios` pulls the latest Microsoft.iOS band, whose minimum-Xcode check bumps ahead of
-      # the runner's *default* Xcode (xcode-27 defaults to 27.1 but installs 27.3 side-by-side, and
-      # the 27.3.10074 workload requires 27.3). Selecting the highest-versioned /Applications/Xcode_*.app
+      # the runner's *default* Xcode (macos-26 defaults to 26.5 but installs 26.6 side-by-side, and
+      # the 26.5.10301 workload requires 26.6). Selecting the highest-versioned /Applications/Xcode_*.app
       # tracks the workload without hardcoding a version that goes stale on the next monthly bump.
       #
       # ROOT CAUSE for the readlink step: the hosted Xcode_*.app entries are SYMLINKS, and on
