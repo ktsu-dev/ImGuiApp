@@ -29,7 +29,11 @@ jobs:
     # No tests — Apple Simulator boot from CI is a separate problem (see plan §5 Task 2).
     # Runs independently; failure here does not gate release.
     name: Build net10.0-ios (macOS)
-    runs-on: macos-14
+    # The floating label rather than a numbered one. This job was pinned to macos-14, and when GitHub
+    # retired that image every run was canceled before a runner picked it up, which also held back
+    # Dependabot's auto-merge. It needs no particular macOS or Xcode, so nothing is lost by following
+    # the label, and it is the one the test matrix's macOS cell already runs on.
+    runs-on: macos-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -108,12 +112,15 @@ jobs:
     # cold-cache worst case.
     if: github.event_name == 'workflow_dispatch'
     name: iOS Simulator Smoke Test
-    # The .NET 10 iOS workload requires a matching Xcode to build a runnable .app, and the required
-    # version tracks whatever Microsoft ships in the latest `dotnet workload install ios` (e.g.
-    # Microsoft.iOS 26.5.10301 requires Xcode 26.6). macos-26 (Tahoe) carries several side-by-side
-    # Xcodes; the "Resolve and pin" step below selects the newest installed one so it satisfies the
-    # workload's minimum regardless of which band Microsoft last shipped.
-    # (The compile-only ios-build job needs no Xcode, so it stays on macos-14.)
+    # The .NET 10 iOS workload requires a matching Xcode to build a runnable .app, so the runner and
+    # IOS_WORKLOAD_SET below go together. macos-26 carries the Xcode 26s side by side, up to 26.6; the
+    # "Resolve and pin" step selects the newest installed one, which is what Microsoft.iOS 26.5 needs.
+    #
+    # The pin holds this job on the iOS 26 SDK, because an app built with the iOS 27 SDK has to use the
+    # UIKit scene lifecycle or it crashes at launch (MT7199), and ImGuiAppDelegate creates its window
+    # without a scene. Once the iOS head has a scene delegate, drop the pin and move to the xcode-27
+    # runner, which is where GitHub publishes the 27s.
+    # (The compile-only ios-build job needs no particular Xcode, so it runs on macos-latest.)
     runs-on: macos-26
     timeout-minutes: 50
     # The .NET 10 + Xcode 26 symlinked-developer-dir bug that broke native linking
@@ -127,6 +134,9 @@ jobs:
     # See the ios-build job: the iOS head is opt-in, and this is the other job that opts in.
     env:
       IncludeIosTargets: "true"
+      # The newest workload set for the .NET 10.0.4xx SDKs that still ships the iOS 26 SDK
+      # (Microsoft.iOS 26.5.10318). A newer SDK band needs that band's own set.
+      IOS_WORKLOAD_SET: "10.0.401"
 
     steps:
       - name: Checkout Repository
@@ -143,7 +153,7 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}.x
 
       - name: Install iOS workload
-        run: dotnet workload install ios
+        run: dotnet workload install ios --version "$IOS_WORKLOAD_SET"
 
       # Diagnostics: this job can only be debugged from CI (no local Mac), so dump the runner's
       # actual SDK, workload, iOS runtime-pack, Xcode, and simulator state up front. Never fails.
@@ -219,12 +229,10 @@ jobs:
       # The smoke app is Microsoft.NET.Sdk, but it references ImGui.App (ktsu.Sdk), which forces a
       # desktop RuntimeIdentifiers matrix whose Mono RID packs 404 on macOS (see the ios-build job).
       # Clearing RuntimeIdentifiers and pinning the single simulator RID sidesteps that while still
-      # producing a runnable .app bundle. The install step provisions the iossimulator-x64 Mono
-      # runtime, so we target that RID; workload restore pulls the matching Microsoft.iOS runtime pack.
-      - name: Restore iOS workload packs for the smoke app
-        run: dotnet workload restore tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj
-        continue-on-error: true
-
+      # producing a runnable .app bundle. The install step provisions the simulator's
+      # Mono runtime and the matching Microsoft.iOS runtime pack. There is no `dotnet workload restore`
+      # because it moves on to the newest workload set and uninstalls the pinned one.
+      #
       # The referenced ImGui.App is a *library*; in .NET 10 libraries default to the OLDEST iOS
       # platform version (_26.0), whose runtime packs aren't installed on the runner (only the
       # latest _26.5 packs are) — hence NU1102 on ImGui.App.csproj. UseFloatingTargetPlatformVersion
@@ -238,8 +246,13 @@ jobs:
       - name: Restore smoke app (net10.0-ios, simulator RID)
         run: dotnet restore tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -r iossimulator-arm64
 
+      # TargetFrameworks has to match the restore above. ImGui.App references projects with no
+      # iOS target of their own (Imaging, ImGui.Probes, ImGui.Rendering), and the restore wrote their
+      # assets for net10.0-ios only. Without the property here they build as net10.0 and fail with
+      # NETSDK1005.
+      # The demo app further down is built the same way for the same reason.
       - name: Build smoke app (.app for simulator)
-        run: dotnet build tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj -c Release -f net10.0-ios -r iossimulator-arm64 -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -p:EnforceCodeStyleInBuild=false --no-restore
+        run: dotnet build tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj -c Release -f net10.0-ios -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -p:EnforceCodeStyleInBuild=false --no-restore
 
       - name: Locate built .app bundle
         id: findapp
@@ -283,7 +296,7 @@ jobs:
         run: dotnet restore examples/ImGuiAppDemo.iOS/ImGuiAppDemo.iOS.csproj -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -r iossimulator-arm64
 
       - name: Build demo app (.app for simulator)
-        run: dotnet build examples/ImGuiAppDemo.iOS/ImGuiAppDemo.iOS.csproj -c Release -f net10.0-ios -r iossimulator-arm64 -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -p:EnforceCodeStyleInBuild=false --no-restore
+        run: dotnet build examples/ImGuiAppDemo.iOS/ImGuiAppDemo.iOS.csproj -c Release -f net10.0-ios -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -p:EnforceCodeStyleInBuild=false --no-restore
 
       - name: Locate built demo .app bundle
         id: finddemo
