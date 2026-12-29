@@ -232,7 +232,8 @@ jobs:
       # producing a runnable .app bundle. The install step provisions the iossimulator-x64 Mono
       # runtime, so we target that RID; workload restore pulls the matching Microsoft.iOS runtime pack.
       - name: Restore iOS workload packs for the smoke app
-        run: dotnet workload restore tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj
+        # Without the flag this moves on to the newest workload set and uninstalls the pinned one.
+        run: dotnet workload restore tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj --skip-manifest-update
         continue-on-error: true
 
       # The referenced ImGui.App is a *library*; in .NET 10 libraries default to the OLDEST iOS
@@ -248,9 +249,10 @@ jobs:
       - name: Restore smoke app (net10.0-ios, simulator RID)
         run: dotnet restore tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -r iossimulator-arm64
 
-      # TargetFrameworks has to match the restore above. ImGui.App references projects that target
-      # net10.0 alone (Imaging, ImGui.Probes, ImGui.Rendering), and the restore wrote their assets for
-      # net10.0-ios only. Without the property here they build as net10.0 and fail with NETSDK1005.
+      # TargetFrameworks has to match the restore above. ImGui.App references projects with no
+      # iOS target of their own (Imaging, ImGui.Probes, ImGui.Rendering), and the restore wrote their
+      # assets for net10.0-ios only. Without the property here they build as net10.0 and fail with
+      # NETSDK1005.
       # The demo app further down is built the same way for the same reason.
       - name: Build smoke app (.app for simulator)
         run: dotnet build tests/ImGui.App.iOS.SmokeTest/ImGui.App.iOS.SmokeTest.csproj -c Release -f net10.0-ios -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifiers= -p:RuntimeFrameworkVersion= -p:UseFloatingTargetPlatformVersion=true -p:EnforceCodeStyleInBuild=false --no-restore
