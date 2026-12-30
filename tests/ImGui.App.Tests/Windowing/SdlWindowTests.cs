@@ -2,6 +2,8 @@
 
 namespace ktsu.ImGui.App.Tests.Windowing;
 
+using System.Numerics;
+
 using Hexa.NET.SDL3;
 
 using ktsu.ImGui.App.Windowing;
@@ -263,7 +265,7 @@ public sealed class SdlWindowTests : IDisposable
 	public void FilesDroppedTogether_ArriveAsOneDrop()
 	{
 		List<string[]> drops = [];
-		window.FileDrop += drops.Add;
+		window.FileDrop += (paths, _) => drops.Add(paths);
 
 		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
 		SdlEvents.WithUtf8("/photos/a.png", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
@@ -276,10 +278,27 @@ public sealed class SdlWindowTests : IDisposable
 	}
 
 	[TestMethod]
+	public void ADrop_CarriesTheDropEventsPosition_NotThePointersLastMove()
+	{
+		IInputContext input = window.CreateInput();
+		window.HandleEvent(SdlEvents.Motion(1270, 300));
+		List<Vector2> positions = [];
+		window.FileDrop += (_, position) => positions.Add(position);
+
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
+		SdlEvents.WithUtf8("/photos/a.png", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8, 100, 40)));
+		window.HandleEvent(SdlEvents.Of(SDLEventType.DropComplete));
+
+		Assert.AreEqual(new Vector2(1270, 300), input.Mice[0].Position, "The mouse never moved to the drop point.");
+		Vector2[] expected = [new(100, 40)];
+		CollectionAssert.AreEqual(expected, positions);
+	}
+
+	[TestMethod]
 	public void ADropWithNoFiles_RaisesNothing()
 	{
 		int drops = 0;
-		window.FileDrop += _ => drops++;
+		window.FileDrop += (_, _) => drops++;
 
 		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
 		window.HandleEvent(SdlEvents.DropFile(0));
@@ -293,7 +312,7 @@ public sealed class SdlWindowTests : IDisposable
 	public void ANewDrop_ForgetsPathsFromOneThatNeverCompleted()
 	{
 		List<string[]> drops = [];
-		window.FileDrop += drops.Add;
+		window.FileDrop += (paths, _) => drops.Add(paths);
 
 		window.HandleEvent(SdlEvents.Of(SDLEventType.DropBegin));
 		SdlEvents.WithUtf8("/abandoned.png", utf8 => window.HandleEvent(SdlEvents.DropFile(utf8)));
