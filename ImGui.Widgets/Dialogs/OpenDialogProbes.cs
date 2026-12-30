@@ -21,6 +21,9 @@ internal static class OpenDialogProbes
 {
 	private static readonly List<Entry> Entries = [];
 
+	/// <summary>Gets a value indicating whether any dialog is open.</summary>
+	public static bool AnyOpen => Entries.Count > 0;
+
 	/// <summary>Registers an open dialog until <see cref="Remove"/> is called with the same owner.</summary>
 	/// <param name="owner">The dialog instance, which identifies the entry.</param>
 	/// <param name="probeName">The name the dialog is marked under.</param>

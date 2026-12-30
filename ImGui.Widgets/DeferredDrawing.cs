@@ -28,6 +28,12 @@ public static partial class ImGuiWidgets
 		/// Gets or sets a value indicating whether a pump has ever run.
 		/// </summary>
 		public bool HasEverPumped { get; set; }
+
+		/// <summary>
+		/// Gets or sets a value indicating whether a skipped pump has already been reported, so a
+		/// deliberate pause warns once rather than on every gap.
+		/// </summary>
+		public bool HasReportedSkippedPump { get; set; }
 	}
 
 	/// <summary>
@@ -170,16 +176,84 @@ public static partial class ImGuiWidgets
 	}
 
 	/// <summary>
-	/// Evaluates the pump for this frame and traces a warning if it was already pumped.
+	/// Reports whether the pump about to run follows frames on which no pump ran while a dialog
+	/// was open. Call before <see cref="EvaluatePump"/>, which overwrites the frame it compares
+	/// against.
+	/// </summary>
+	/// <param name="currentFrame">The current ImGui frame number.</param>
+	/// <param name="dialogOpen">Whether any dialog is open, and so was open during the gap.</param>
+	/// <param name="tracker">The pump tracker. Records the report, so it is made only once.</param>
+	/// <returns><see langword="true"/> the first time a skipped pump is found with a dialog open.</returns>
+	/// <remarks>
+	/// The gap is detected on the next pump, the first code that runs after the skipped frames. A
+	/// frame counter that went backwards (a recreated ImGui context) is not a gap.
+	/// </remarks>
+	internal static bool EvaluateSkippedPump(int currentFrame, bool dialogOpen, ref PumpTracker tracker)
+	{
+		if (!tracker.HasEverPumped || tracker.HasReportedSkippedPump || !dialogOpen)
+		{
+			return false;
+		}
+
+		if ((long)currentFrame - tracker.LastFrame <= 1)
+		{
+			return false;
+		}
+
+		tracker.HasReportedSkippedPump = true;
+		return true;
+	}
+
+	/// <summary>
+	/// Warning traced when a pump follows frames on which no pump ran while a dialog was open.
+	/// </summary>
+	internal const string SkippedPumpWarning =
+		"ImGuiWidgets: a deferred-drawing pump skipped at least one frame while a dialog was " +
+		"open, so the dialog was not drawn on those frames and flickered or vanished. Call " +
+		"ImGuiWidgets.DrawDeferred() (or DrawDeferredDocked()) on every frame, outside any " +
+		"branch, early return, tab or conditional block. This warning is shown once.";
+
+	/// <summary>
+	/// Warning traced when a second pump runs in the same frame.
+	/// </summary>
+	internal const string DoublePumpWarning =
+		"ImGuiWidgets: a deferred-drawing pump already ran this frame. DrawDeferred() and " +
+		"DrawDeferredDocked() are mutually exclusive - DrawDeferredDocked() already draws " +
+		"everything DrawDeferred() does. Every dialog is being drawn twice this frame.";
+
+	/// <summary>
+	/// Updates the pump tracker for this pump and chooses the warning to trace, if any.
+	/// </summary>
+	/// <param name="currentFrame">The current ImGui frame number.</param>
+	/// <param name="dialogOpen">Whether any dialog is open.</param>
+	/// <param name="tracker">The tracker to update.</param>
+	/// <returns>
+	/// <see cref="SkippedPumpWarning"/>, <see cref="DoublePumpWarning"/>, or <see langword="null"/>
+	/// when there is nothing to report. A gap and a repeat of the same frame cannot both hold.
+	/// </returns>
+	internal static string? EvaluatePumpWarning(int currentFrame, bool dialogOpen, ref PumpTracker tracker)
+	{
+		bool skipped = EvaluateSkippedPump(currentFrame, dialogOpen, ref tracker);
+		bool doublePumped = EvaluatePump(currentFrame, ref tracker) == PumpState.DoublePumped;
+
+		if (skipped)
+		{
+			return SkippedPumpWarning;
+		}
+
+		return doublePumped ? DoublePumpWarning : null;
+	}
+
+	/// <summary>
+	/// Evaluates the pump for this frame and traces a warning if it was already pumped, or if it
+	/// skipped frames while a dialog was open.
 	/// </summary>
 	private static void ReportPumpState()
 	{
-		if (EvaluatePump(ImGui.GetFrameCount(), ref pumpTracker) == PumpState.DoublePumped)
+		string? warning = EvaluatePumpWarning(ImGui.GetFrameCount(), OpenDialogProbes.AnyOpen, ref pumpTracker);
+		if (warning is not null)
 		{
-			Trace.TraceWarning(
-				"ImGuiWidgets: a deferred-drawing pump already ran this frame. DrawDeferred() and " +
-				"DrawDeferredDocked() are mutually exclusive - DrawDeferredDocked() already draws " +
-				"everything DrawDeferred() does. Every dialog is being drawn twice this frame.");
+			Trace.TraceWarning(warning);
 		}
 	}
 
