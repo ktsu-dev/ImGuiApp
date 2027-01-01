@@ -706,7 +706,7 @@ public partial class ImGuiPopups
 			}
 			else if (BrowserTarget == FilesystemBrowserTarget.File && (System.IO.File.Exists(path) || BrowserMode == FilesystemBrowserMode.Save) && System.IO.Directory.Exists(Path.GetDirectoryName(path)))
 			{
-				AbsoluteDirectoryPath folder = Path.GetDirectoryName(path)!.As<AbsoluteDirectoryPath>();
+				AbsoluteDirectoryPath folder = Path.GetDirectoryName(path).As<AbsoluteDirectoryPath>();
 				if (folder != CurrentDirectory)
 				{
 					NavigateTo(folder);
