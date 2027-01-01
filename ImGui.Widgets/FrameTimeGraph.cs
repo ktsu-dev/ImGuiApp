@@ -145,7 +145,7 @@ public static partial class ImGuiWidgets
 
 			if (options.ShowStatistics)
 			{
-				using (new ScopedId(label))
+				using (ScopedId.Push(label))
 				{
 					UnformattedText.Disabled(FrameTimeGraphMath.FormatStatistics(visible, budget));
 					ImGuiProbes.MarkItem("stats");

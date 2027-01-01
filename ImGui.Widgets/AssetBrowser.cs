@@ -150,7 +150,7 @@ public static partial class ImGuiWidgets
 			// Keyboard navigation is the browser's own, so ImGui's would move a second focus through the
 			// tiles on the same key press if a host turned it on.
 			ImGui.BeginChild(label, options.Size, ImGuiChildFlags.Borders, ImGuiWindowFlags.NoNavInputs);
-			using (new ScopedId(label))
+			using (ScopedId.Push(label))
 			{
 				changed |= DrawContents(count, getLabel, resolveThumbnail, state, options);
 			}

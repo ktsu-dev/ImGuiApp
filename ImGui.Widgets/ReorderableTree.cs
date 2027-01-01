@@ -83,7 +83,7 @@ public static partial class ImGuiWidgets
 
 			ReorderableTreeRowSpan[] spans = new ReorderableTreeRowSpan[rows.Count];
 
-			using (new ScopedId(label))
+			using (ScopedId.Push(label))
 			{
 				for (int i = 0; i < rows.Count; i++)
 				{

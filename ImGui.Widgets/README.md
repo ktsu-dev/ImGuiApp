@@ -719,11 +719,15 @@ Three things to know when using it:
 The scoped ID utility class helps in creating scoped IDs for ImGui elements and ensuring they get popped appropriately:
 
 ```csharp
-using (new ImGuiWidgets.ScopedId())
+using (ImGuiWidgets.ScopedId.Push("section"))
 {
     ImGui.Button("Hello, Scoped ID!");
 }
 ```
+
+`ScopedId.Push` takes a `string` or an `int` and returns a `ScopedIdRef` ref struct: it pushes the ID
+and the UI-probe scope, pops both on dispose, and never allocates on the managed heap. The
+class-based `new ScopedId("section")` still works but allocates a scope object per use.
 
 ### Scoped Disable
 
@@ -733,7 +737,7 @@ Temporarily disable UI elements within a scope. Disabled elements are visually g
 bool shouldDisable = true;
 
 // Disable buttons within this scope
-using (new ScopedDisable(shouldDisable))
+using (ScopedDisable.Push(shouldDisable))
 {
     ImGui.Button("I'm disabled!");
     ImGui.InputText("Disabled Input", ref someText, 256);

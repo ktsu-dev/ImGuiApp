@@ -299,20 +299,31 @@ using (Indent.By(40.0f))
 ```
 
 #### Scoped Style Variables
+`ScopedStyleVar.Push` is the allocation-free way to scope a style variable: it returns a
+`ScopedStyleVarRef` ref struct that pops the variable on dispose and never allocates on the managed
+heap. The class-based `new ScopedStyleVar(...)` constructor still works, but allocates a scope object
+per use.
+
 ```csharp
-// Rounded buttons
-using (new ScopedStyleVar(ImGuiStyleVar.FrameRounding, 8.0f))
+// Rounded buttons, allocation-free
+using (ScopedStyleVar.Push(ImGuiStyleVar.FrameRounding, 8.0f))
 {
     ImGui.Button("Rounded Button");
 }
 
 // Multiple style modifications
-using (new ScopedStyleVar(ImGuiStyleVar.FrameRounding, 12.0f))
-using (new ScopedStyleVar(ImGuiStyleVar.FramePadding, new Vector2(20, 10)))
-using (new ScopedStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(10, 8)))
+using (ScopedStyleVar.Push(ImGuiStyleVar.FrameRounding, 12.0f))
+using (ScopedStyleVar.Push(ImGuiStyleVar.FramePadding, new Vector2(20, 10)))
+using (ScopedStyleVar.Push(ImGuiStyleVar.ItemSpacing, new Vector2(10, 8)))
 {
     ImGui.Button("Highly Styled Button");
     ImGui.Button("Another Styled Button");
+}
+
+// A scope can be switched off without an if around the block
+using (ScopedStyleVar.Push(ImGuiStyleVar.Alpha, 0.5f, enabled: !isDimmed))
+{
+    ImGui.Text("Body text");
 }
 ```
 
@@ -327,6 +338,17 @@ using (new ScopedThemeColor(Color.Primary))
 using (new ScopedThemeColor(Color.Secondary))
 {
     ImGui.Button("Secondary theme button");
+}
+
+// Allocation-free: Push returns a ref struct and never allocates
+using (ScopedThemeColor.Push(Color.Primary))
+{
+    ImGui.Text("Primary theme color");
+}
+
+using (ScopedTheme.Push(nord))
+{
+    // The nord theme's colors apply to everything inside
 }
 ```
 
@@ -397,14 +419,24 @@ Color construction and manipulation live in `ktsu.Semantics.Color` and the `ktsu
 
 ### Scoped Classes
 - `new ScopedColor(ImGuiCol col, ImColor color)` - Scoped color application (also accepts a semantic `Color` or `Srgb`)
+- `ScopedColor.Push(ImGuiCol col, ImColor color)` - Allocation-free scoped color application (#816 pattern); `Push` also has overloads taking a semantic `Color` or `Srgb`, and one that targets `ImGuiCol.Button` with no column argument
 - `new ScopedTextColor(ImColor color)` - Scoped text color (also accepts a semantic `Color` or `Srgb`)
-- `new ScopedStyleVar(ImGuiStyleVar var, float value)` - Scoped style variable
+- `ScopedStyleVar.Push(ImGuiStyleVar var, float value, bool enabled = true)` - Allocation-free scoped style variable (#816)
+- `ScopedStyleVar.Push(ImGuiStyleVar var, Vector2 value, bool enabled = true)` - Allocation-free scoped style variable (#816)
+- `new ScopedStyleVar(ImGuiStyleVar var, float value)` - Scoped style variable (class-based; allocates per use)
 - `new ScopedTheme(ISemanticTheme theme)` - Scoped theme application
+- `ScopedTheme.Push(ISemanticTheme theme)` - Allocation-free scoped theme application (#816 pattern)
 - `new ScopedThemeColor(Color semanticColor)` - Scoped semantic color
+- `ScopedThemeColor.Push(ImColor baseColor, bool enabled = true)` - Allocation-free scoped theme color (#816 pattern)
+
+Every `Push` above returns a `readonly ref struct` (`ScopedColorRef`, `ScopedThemeRef`,
+`ScopedThemeColorRef`) that pops the style state on dispose and never allocates on the managed heap.
+They can be used in a `using` statement like the classes they mirror, and a `default(...)` value is a
+no-op. Copying a ref struct and disposing both copies pops twice, so do not copy them.
 
 ### Button Class
-- `Button.Alignment.Left()` - Left-align button text
-- `Button.Alignment.Center()` - Center-align button text
+- `Button.Alignment.Left()` - Left-align button text (allocation-free scope)
+- `Button.Alignment.Center()` - Center-align button text (allocation-free scope)
 
 ### Text Class
 - `Text.Color.Normal()` - Apply normal text color

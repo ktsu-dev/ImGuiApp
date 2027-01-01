@@ -79,7 +79,7 @@ public static partial class ImGuiWidgets
 			bool changed = false;
 			int removeAt = -1;
 
-			using (new ScopedDisable(Options.ReadOnly))
+			using (ScopedDisable.Push(Options.ReadOnly))
 			{
 				ImGui.SameLine(0f, spacing);
 				ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Math.Max(0f, ImGui.GetContentRegionAvail().X - buttonWidth));
@@ -97,7 +97,7 @@ public static partial class ImGuiWidgets
 
 			if (open)
 			{
-				using (new ScopedId(label))
+				using (ScopedId.Push(label))
 				{
 					for (int i = 0; i < items.Count; i++)
 					{
@@ -115,7 +115,7 @@ public static partial class ImGuiWidgets
 							changed = true;
 						}
 
-						using (new ScopedDisable(Options.ReadOnly))
+						using (ScopedDisable.Push(Options.ReadOnly))
 						{
 							ImGui.SameLine(0f, spacing);
 							if (ImGui.Button($"x##remove{i}", new Vector2(buttonWidth, 0f)))

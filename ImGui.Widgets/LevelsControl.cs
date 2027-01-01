@@ -68,7 +68,7 @@ public static partial class ImGuiWidgets
 			LevelsAdjustment original = levels;
 			levels = levels.Normalized();
 
-			using (new ScopedId(label))
+			using (ScopedId.Push(label))
 			{
 				Histogram("histogram", bins, seriesCount, size, seriesColors);
 				Vector2 min = ImGui.GetItemRectMin();

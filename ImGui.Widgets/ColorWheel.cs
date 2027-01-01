@@ -67,7 +67,7 @@ public static partial class ImGuiWidgets
 
 		// The master slider is scoped under the wheel's own label, so it is probed as label/master
 		// and two wheels' sliders stay distinct.
-		using (new ScopedId(label))
+		using (ScopedId.Push(label))
 		{
 			changed |= ColorWheelImpl.MasterSlider(state, ref value, side);
 		}
@@ -98,7 +98,7 @@ public static partial class ImGuiWidgets
 		bool changed = false;
 		Vector2 origin = ImGui.GetCursorScreenPos();
 
-		using (new ScopedId(label))
+		using (ScopedId.Push(label))
 		{
 			changed |= ColorWheelImpl.Captioned("Lift", ref lift, side);
 			ImGui.SameLine();

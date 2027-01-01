@@ -97,7 +97,7 @@ public static partial class ImGuiWidgets
 
 			bool changed;
 
-			using (new ScopedId(label))
+			using (ScopedId.Push(label))
 			{
 				state.Update(entries);
 

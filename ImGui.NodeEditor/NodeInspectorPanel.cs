@@ -62,7 +62,7 @@ public static class NodeInspectorPanel
 		PinValueKind kind = PinValueKinds.Classify(pin.DataType);
 		bool editable = kind != PinValueKind.Unsupported && !engine.IsPinConnected(pin.Id);
 
-		using (new ScopedDisable(!editable))
+		using (ScopedDisable.Push(!editable))
 		{
 			string label = pin.EffectiveDisplayName;
 			object? current = engine.GetPinValue(pin.Id);
