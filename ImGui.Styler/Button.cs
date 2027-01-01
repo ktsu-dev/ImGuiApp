@@ -19,17 +19,19 @@ public static class Button
 		/// <summary>
 		/// Aligns the button text to the left.
 		/// </summary>
-		/// <returns>A scoped button alignment with left alignment.</returns>
-		public static ScopedButtonAlignment Left() => new(new(0f, 0.5f));
+		/// <returns>An allocation-free scope that restores the alignment on dispose (#816).</returns>
+		public static ScopedStyleVarRef Left() => ScopedStyleVar.Push(ImGuiStyleVar.ButtonTextAlign, new Vector2(0f, 0.5f));
 
 		/// <summary>
 		/// Aligns the button text to the center.
 		/// </summary>
-		/// <returns>A scoped button alignment with center alignment.</returns>
-		public static ScopedButtonAlignment Center() => new(new(0.5f, 0.5f));
+		/// <returns>An allocation-free scope that restores the alignment on dispose (#816).</returns>
+		public static ScopedStyleVarRef Center() => ScopedStyleVar.Push(ImGuiStyleVar.ButtonTextAlign, new Vector2(0.5f, 0.5f));
 
 		/// <summary>
-		/// Represents a scoped button alignment.
+		/// Represents a scoped button alignment. Kept for compatibility; the
+		/// <see cref="Alignment.Left"/> and <see cref="Alignment.Center"/> factories now return the
+		/// allocation-free <see cref="ScopedStyleVarRef"/> instead (#816).
 		/// </summary>
 		/// <param name="vector">The alignment vector.</param>
 		public class ScopedButtonAlignment(Vector2 vector) : ScopedStyleVar(ImGuiStyleVar.ButtonTextAlign, vector)

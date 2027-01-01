@@ -410,7 +410,7 @@ public static partial class ImGuiWidgets
 			ImGuiProbes.MarkItem(VisibleLabel(label));
 
 			ImGui.SameLine(0f, spacing);
-			using (new ScopedDisable(Options.OnBrowse is null))
+			using (ScopedDisable.Push(Options.OnBrowse is null))
 			{
 				// The id carries the row's label: every browse button in a grid shares one id stack,
 				// so a constant one would make them all the same item to ImGui.

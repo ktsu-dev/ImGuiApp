@@ -400,7 +400,7 @@ public static partial class ImGuiWidgets
 			{
 				if (removed > 0)
 				{
-					using (new ScopedColor(ImGuiCol.Text, Palette.Semantic.Error))
+					using (ScopedColor.Push(ImGuiCol.Text, Palette.Semantic.Error))
 					{
 						ImGui.TextUnformatted(new string('-', removed));
 					}
@@ -413,7 +413,7 @@ public static partial class ImGuiWidgets
 						ImGui.SameLine();
 					}
 
-					using (new ScopedColor(ImGuiCol.Text, Palette.Semantic.Success))
+					using (ScopedColor.Push(ImGuiCol.Text, Palette.Semantic.Success))
 					{
 						ImGui.TextUnformatted(new string('+', added));
 					}

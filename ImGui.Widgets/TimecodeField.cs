@@ -149,7 +149,7 @@ public static partial class ImGuiWidgets
 			TimecodeFieldState state = StateFor(label);
 			int before = frame;
 
-			using (new ScopedId(label))
+			using (ScopedId.Push(label))
 			{
 				ImGuiStylePtr style = ImGui.GetStyle();
 				float height = ImGui.GetFrameHeight();
@@ -157,7 +157,7 @@ public static partial class ImGuiWidgets
 				bool shift = ImGui.GetIO().KeyShift;
 				int stepSize = shift ? TimecodeFieldState.OneSecond(rate) : 1;
 
-				using (new ScopedDisable(frame <= min))
+				using (ScopedDisable.Push(frame <= min))
 				{
 					if (StepperImpl.RepeatButton("-##dec", buttonSize))
 					{
@@ -183,7 +183,7 @@ public static partial class ImGuiWidgets
 
 				ImGui.SameLine(0.0f, style.ItemInnerSpacing.X);
 
-				using (new ScopedDisable(frame >= max))
+				using (ScopedDisable.Push(frame >= max))
 				{
 					if (StepperImpl.RepeatButton("+##inc", buttonSize))
 					{

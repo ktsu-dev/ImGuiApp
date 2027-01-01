@@ -167,4 +167,86 @@ public sealed class ScopeUtilityTests : WidgetTest
 			Harness.Probe.KnownNames.Any(name => name.EndsWith("##mainWindow/After", StringComparison.Ordinal)),
 			$"The scope leaked past its block. Recorded: {string.Join(", ", Harness.Probe.KnownNames)}.");
 	}
+
+	[TestMethod]
+	public void ScopedDisable_PushBehavesLikeTheClassScope()
+	{
+		Start(() =>
+		{
+			using (ScopedDisable.Push(true))
+			{
+				clicked |= ImGui.Button("Apply", new Vector2(120f, 32f));
+				Mark("Apply");
+			}
+
+			clicked |= ImGui.Button("Outside", new Vector2(120f, 32f));
+			Mark("Outside");
+		});
+
+		Click("Apply");
+		Assert.IsFalse(clicked, "A button inside an allocation-free disable scope reported a click.");
+
+		Click("Outside");
+		Assert.IsTrue(clicked, "A button after an allocation-free disable scope was still disabled.");
+	}
+
+	[TestMethod]
+	public void ScopedId_PushQualifiesProbeNamesLikeTheClassScope()
+	{
+		Start(() =>
+		{
+			using (ImGuiWidgets.ScopedId.Push("left"))
+			{
+				ImGui.Button("Delete", new Vector2(100f, 30f));
+				Mark("Delete");
+			}
+
+			ImGui.Button("Delete", new Vector2(100f, 30f));
+			Mark("Delete");
+		});
+
+		Assert.IsTrue(
+			Harness.Probe.KnownNames.Any(name => name.EndsWith("left/Delete", StringComparison.Ordinal)),
+			$"The allocation-free scope's button was not qualified. Recorded: {string.Join(", ", Harness.Probe.KnownNames)}.");
+	}
+
+	[TestMethod]
+	public void ScopedPushPaths_DoNotAllocateOnTheManagedHeap()
+	{
+		const int iterations = 10_000;
+		long allocated = -1;
+
+		Start(() =>
+		{
+			if (allocated >= 0)
+			{
+				return;
+			}
+
+			// Warm up so any one-time JIT or thread-initialisation work is not counted.
+			for (int i = 0; i < iterations; i++)
+			{
+				using (ScopedDisable.Push(true))
+				using (ImGuiWidgets.ScopedId.Push("scope"))
+				{
+				}
+			}
+
+			long before = GC.GetAllocatedBytesForCurrentThread();
+			for (int i = 0; i < iterations; i++)
+			{
+				using (ScopedDisable.Push(true))
+				using (ImGuiWidgets.ScopedId.Push("scope"))
+				{
+				}
+			}
+
+			allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+		});
+
+		Step(2);
+
+		// A per-scope allocation must fail this; a small constant for one-time runtime work does not.
+		Assert.IsTrue(allocated is >= 0 and <= 1_024, $"The Push paths allocated {allocated} bytes across {iterations * 2} scopes; they must not allocate per scope.");
+	}
 }
